@@ -13,6 +13,7 @@
 - **Paredes / Perímetros:** `3` líneas
 - **Relleno (Infill):** `20%` (patrón Gyroid o Grid)
 - **Soportes:** **DESACTIVADOS (NINGUNO)** — _Crítico: la torre de ángulos y el puente deben imprimirse al aire para medir el límite real de la impresora._
+- **Detección por IA (Cámara SPARKX i7):** Desactivar temporalmente la **pausa automática por IA** (o dejar solo aviso). Los voladizos de `55°` y `65°` pueden soltar algún hilo leve por debajo de forma intencional para ver el límite de la máquina; no queremos que la impresora aborte sola antes de terminar.
 - **Adherencia a cama (Brim / Raft):** **Ninguna** (usar solo Skirt si se desea purgar boquilla). Todas las piezas ya están apoyadas en `Z = 0` y tienen chaflán anti *elephant's foot*.
 - **Orientación:** Tal como se importa el `.STL` (no rotar).
 
