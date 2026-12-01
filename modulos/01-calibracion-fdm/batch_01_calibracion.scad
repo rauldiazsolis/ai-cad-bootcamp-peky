@@ -3,8 +3,8 @@
 // Impresora destino: Creality SPARKX i7
 //
 // Contenido de la placa única (.STL):
-//   1. Peine de tolerancias (6 orificios con holguras +0.10 a +0.40 mm)
-//   2. Perno de prueba (eje nominal) + barra de referencia X/Y/Z (20x20x10 mm)
+//   1. Peine de tolerancias (6 orificios pasantes con holguras +0.10 a +0.40 mm)
+//   2. Perno de prueba (eje nominal) + bloque de referencia X/Y/Z (20x20x10 mm)
 //   3. Torre de voladizos (30°, 45°, 55°, 65°) + puente de 20 mm
 // =============================================================================
 
@@ -31,40 +31,38 @@ angulos_voladizo = [30, 45, 55, 65];
 chaflan_elefante = 0.4; // Compensa aplastamiento de primera capa
 
 // -----------------------------------------------------------------------------
-// MÓDULO 1: Peine de tolerancias
+// MÓDULO 1: Peine de tolerancias (orificios pasantes + etiquetas grabadas)
 // -----------------------------------------------------------------------------
 module peine_tolerancias(d_nom, espesor, lista_holguras) {
     paso_x = d_nom + 8;
     ancho_x = len(lista_holguras) * paso_x + 6;
     prof_y = d_nom + 14;
 
-    diff() {
-        cuboid([ancho_x, prof_y, espesor], rounding=2, edges="Z", anchor=BOTTOM) {
-            for (i = [0 : len(lista_holguras) - 1]) {
-                h = lista_holguras[i];
-                pos_x = -ancho_x/2 + 3 + paso_x/2 + i * paso_x;
+    difference() {
+        cuboid([ancho_x, prof_y, espesor], rounding=2, edges="Z", anchor=BOTTOM);
 
-                // Orificio pasante = diámetro nominal + holgura
-                tag("remove")
-                    translate([pos_x, -2, -0.1])
-                        cyl(h=espesor + 0.2, d=d_nom + h, chamfer=-chaflan_elefante, anchor=BOTTOM);
+        for (i = [0 : len(lista_holguras) - 1]) {
+            h = lista_holguras[i];
+            pos_x = -ancho_x/2 + 3 + paso_x/2 + i * paso_x;
 
-                // Etiqueta grabada en la cara superior (ej: "10", "15", ...)
-                tag("remove")
-                    translate([pos_x, prof_y/2 - 4.5, espesor - 0.8])
-                        linear_extrude(height=1.0)
-                            text(str(round(h * 100)), size=3.8, halign="center", valign="center", font="Liberation Sans:style=Bold");
-            }
+            // Orificio pasante = diámetro nominal + holgura
+            translate([pos_x, -3, -0.1])
+                cyl(h=espesor + 0.2, d=d_nom + h, chamfer=-chaflan_elefante, anchor=BOTTOM);
+
+            // Etiqueta grabada en la cara superior ("10", "15", ..., "40")
+            translate([pos_x, prof_y/2 - 4.5, espesor - 0.8])
+                linear_extrude(height=1.0)
+                    text(str(round(h * 100)), size=4.0, halign="center", valign="center", font="Liberation Sans:style=Bold");
         }
     }
 }
 
 // -----------------------------------------------------------------------------
-// MÓDULO 2: Perno de prueba (eje nominal + mango de agarre)
+// MÓDULO 2: Perno de prueba (eje nominal + mango hexagonal)
 // -----------------------------------------------------------------------------
 module perno_prueba(d_nom, largo_eje) {
     union() {
-        // Base/mango hexagonal para agarrar y girar con los dedos
+        // Mango hexagonal para agarrar y girar con los dedos
         cyl(h=6, d=d_nom + 6, $fn=6, chamfer1=chaflan_elefante, anchor=BOTTOM);
         // Eje calibrado al diámetro nominal exacto
         translate([0, 0, 6])
@@ -73,17 +71,16 @@ module perno_prueba(d_nom, largo_eje) {
 }
 
 // -----------------------------------------------------------------------------
-// MÓDULO 3: Cubo/barra de referencia dimensional (20 x 20 x 10 mm)
+// MÓDULO 3: Bloque de referencia dimensional (20 x 20 x 10 mm)
 // -----------------------------------------------------------------------------
 module referencia_dimensional() {
-    diff() {
-        cuboid([20, 20, 10], chamfer=0.4, edges=BOTTOM, anchor=BOTTOM) {
-            // Marca de eje X para orientar al medir con el calibre
-            tag("remove")
-                translate([0, 0, 10 - 0.8])
-                    linear_extrude(height=1.0)
-                        text("X>", size=6, halign="center", valign="center", font="Liberation Sans:style=Bold");
-        }
+    difference() {
+        cuboid([20, 20, 10], chamfer=0.4, edges=BOTTOM, anchor=BOTTOM);
+
+        // Marca de eje X para orientar al medir con el calibre
+        translate([0, 0, 10 - 0.8])
+            linear_extrude(height=1.0)
+                text("X>", size=6, halign="center", valign="center", font="Liberation Sans:style=Bold");
     }
 }
 
@@ -103,17 +100,19 @@ module test_voladizos_y_puente(angulos, puente_len) {
             desplazamiento_y = alto_torre * tan(ang);
 
             translate([pos_x, 0, 0]) {
-                // Base de anclaje
-                cuboid([ancho_ala, 12, 3], anchor=BOTTOM+FRONT);
-                // Columna inclinada (voladizo)
+                // Base extendida hacia el frente para alojar la etiqueta sin que la tape el voladizo
+                cuboid([ancho_ala, 16, 3], anchor=BOTTOM+FRONT);
+
+                // Columna inclinada (arranca en y = 6, dejando 6 mm libres al frente para el número)
                 hull() {
-                    translate([0, 0, 0])
+                    translate([0, 6, 0])
                         cuboid([ancho_ala, 6, 3], anchor=BOTTOM+FRONT);
-                    translate([0, desplazamiento_y, alto_torre - 3])
+                    translate([0, 6 + desplazamiento_y, alto_torre - 3])
                         cuboid([ancho_ala, 6, 3], anchor=BOTTOM+FRONT);
                 }
-                // Etiqueta del ángulo en la base
-                translate([0, 2.5, 3])
+
+                // Etiqueta del ángulo grabada en la zona frontal despejada
+                translate([0, 3, 3])
                     linear_extrude(height=0.8)
                         text(str(ang), size=3.5, halign="center", valign="center", font="Liberation Sans:style=Bold");
             }
@@ -121,13 +120,13 @@ module test_voladizos_y_puente(angulos, puente_len) {
 
         // Puente horizontal (bridge) al costado derecho
         offset_puente_x = len(angulos) * (ancho_ala + 2) + 4;
-        translate([offset_puente_x, 0, 0]) {
+        translate([offset_puente_x, 6, 0]) {
             // Pilar izquierdo
             cuboid([6, 10, alto_torre], anchor=BOTTOM+FRONT+LEFT);
             // Pilar derecho
             translate([6 + puente_len, 0, 0])
                 cuboid([6, 10, alto_torre], anchor=BOTTOM+FRONT+LEFT);
-            // Viga puente superior (2 mm de espesor)
+            // Viga puente superior (2.4 mm de espesor)
             translate([0, 0, alto_torre])
                 cuboid([12 + puente_len, 10, 2.4], anchor=BOTTOM+FRONT+LEFT);
         }
@@ -147,7 +146,7 @@ module batch_01() {
     translate([-32, 24, 0])
         perno_prueba(diametro_nominal, espesor_placa + 4);
 
-    // 3. Barra de referencia 20x20x10 mm
+    // 3. Bloque de referencia 20x20x10 mm
     translate([-8, 24, 0])
         referencia_dimensional();
 
@@ -157,4 +156,3 @@ module batch_01() {
 }
 
 batch_01();
-

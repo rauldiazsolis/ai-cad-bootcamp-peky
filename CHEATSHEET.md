@@ -31,7 +31,12 @@ _(En OpenSCAD puedes verificar la ruta exacta desde `File` → `Show Library Fol
 | :--- | :--- |
 | `F5` | Preview rápido (OpenCSG) |
 | `F6` | Render completo (CGAL / Manifold — necesario antes de exportar `.stl`) |
-| `F7` | Exportar a `.STL` *(en OpenSCAD Nightly: usar formato **Binary STL** para archivos livianos y descarga directa en GitHub)* |
+| `F7` | Exportar a `.STL` *(usar **Binary STL** para archivos livianos y descarga directa en GitHub)* |
+
+### Exportación Binary STL por CLI (PowerShell)
+```powershell
+& "C:\Program Files\OpenSCAD (Nightly)\openscad.com" --backend=manifold --export-format binstl -o modelo.stl modelo.scad
+```
 
 ---
 
@@ -79,6 +84,7 @@ mitad_ancho = ancho / 2;
 ### Booleanas (Operadores de Conjuntos)
 - **Nativo:** `union()`, `difference()` (el **primer** hijo es la base; los siguientes se restan), `intersection()`.
 - **BOSL2 declarativo:** `diff() { base(); tag("remove") resta(); }` — evita anidar `difference()` profundos.
+  - ⚠️ **Gotcha de scope/origen en BOSL2:** Dentro de `cuboid(..., anchor=BOTTOM) { ... }`, el origen local `(0,0,0)` de los hijos es el **centro** del cuboid (`z = alto/2`), no la base. Para coordenadas absolutas desde `Z = 0`, usa `difference()` clásico o `position(TOP)` / `position(BOTTOM)` en BOSL2.
 - **Regla anti Z-fighting:** En `difference()` / `diff()`, las piezas a restar deben sobresalir `0.1–0.2 mm` de las caras externas para evitar caras coplanares.
 
 ---

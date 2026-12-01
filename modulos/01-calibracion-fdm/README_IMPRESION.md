@@ -6,6 +6,8 @@
 - **Impresora:** Creality SPARKX i7
 - **Estimación previa:** ~18–23 g PLA (~6–7.7 m) | ~35–55 min
 
+![Vista previa de la placa — Batch #1](./preview_batch_01.png)
+
 ---
 
 ## 1. Parámetros para el Slicer (Creality Print / OrcaSlicer)
