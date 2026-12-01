@@ -4,7 +4,7 @@
 
 - **Archivo:** `batch_01_calibracion.stl`
 - **Impresora:** Creality SPARKX i7
-- **Estimación previa:** ~18–23 g PLA (~6–7.7 m) | ~35–55 min
+- **Estimación previa:** ≈ 18–23 g PLA (6–7.7 m) | ≈ 35–55 min
 
 ![Vista previa de la placa — Batch #1](./preview_batch_01.png)
 
@@ -27,8 +27,8 @@
 
 | Dato | Estimado | Real (Slicer / Máquina) |
 | :--- | :--- | :--- |
-| **Tiempo de impresión** | ~35–55 min | `___ h ___ min` |
-| **Consumo de filamento** | ~18–23 g (~6–7.7 m) | `___ g` (`___ m`) |
+| **Tiempo de impresión** | ≈ 35–55 min | `___ h ___ min` |
+| **Consumo de filamento** | ≈ 18–23 g (6–7.7 m) | `___ g` (`___ m`) |
 | **Material / Marca / Temp.** | PLA 200–210 °C / cama 60 °C | `_______________` |
 | **Incidencias (IA, despegue, hilos)** | — | `_______________` |
 

@@ -155,14 +155,57 @@
       color: #ffffff;
     }
 
-    select.theme-select {
-      padding: 0.35rem 0.55rem;
-      font-size: 0.82rem;
-      border-radius: 6px;
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
+      border-radius: 6px;
+      background: var(--surface-alt);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 26px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
       cursor: pointer;
+      padding: 0;
+    }
+
+    .theme-btn:hover { color: var(--text); }
+
+    .theme-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .module-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-left: 0.6rem;
+      padding: 0.15rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      vertical-align: middle;
+      text-decoration: none;
+    }
+
+    .module-link-pill:hover {
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
     }
 
     main {
@@ -420,11 +463,17 @@
         <a class="nav-btn" href="?doc=SYLLABUS.md" data-doc="SYLLABUS.md">Syllabus</a>
         <a class="nav-btn" href="?doc=CALIBRACION.md" data-doc="CALIBRACION.md">Calibración</a>
         <a class="nav-btn" href="?doc=CHEATSHEET.md" data-doc="CHEATSHEET.md">Cheat Sheet</a>
-        <select class="theme-select" id="themeSelect" aria-label="Tema visual">
-          <option value="auto">Tema: Sistema</option>
-          <option value="light">Tema: Claro</option>
-          <option value="dark">Tema: Oscuro</option>
-        </select>
+        <div class="theme-switch" id="themeSwitch" role="group" aria-label="Tema visual">
+          <button class="theme-btn" type="button" data-theme-val="auto" title="Tema del sistema" aria-label="Tema del sistema">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </button>
+          <button class="theme-btn" type="button" data-theme-val="light" title="Tema claro" aria-label="Tema claro">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button class="theme-btn" type="button" data-theme-val="dark" title="Tema oscuro" aria-label="Tema oscuro">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
       </nav>
     </div>
   </header>
@@ -436,16 +485,17 @@
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script>
     const RAW_BASE = "https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/";
-    const themeSelect = document.getElementById("themeSelect");
+    const themeBtns = document.querySelectorAll(".theme-btn");
     const savedTheme = localStorage.getItem("cad_theme") || "auto";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    themeSelect.value = savedTheme;
 
-    themeSelect.addEventListener("change", (e) => {
-      const val = e.target.value;
+    function applyTheme(val) {
       document.documentElement.setAttribute("data-theme", val);
       localStorage.setItem("cad_theme", val);
-    });
+      themeBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.themeVal === val));
+    }
+
+    applyTheme(savedTheme);
+    themeBtns.forEach((btn) => btn.addEventListener("click", () => applyTheme(btn.dataset.themeVal)));
 
     const params = new URLSearchParams(window.location.search);
     const docPath = params.get("doc");
@@ -540,9 +590,11 @@
 
       const mdText = await mdRes.text();
       let batchMeta = null;
+      let allBatches = [];
       if (batchesRes && batchesRes.ok) {
         const bData = await batchesRes.json();
-        batchMeta = bData.batches.find((b) => b.readme === path) || null;
+        allBatches = bData.batches || [];
+        batchMeta = allBatches.find((b) => b.readme === path) || null;
       }
 
       const renderer = new marked.Renderer();
@@ -573,6 +625,22 @@
       `;
 
       app.innerHTML = `${bannerHtml}<article class="markdown-body">${html}</article>`;
+
+      if (path === "SYLLABUS.md" && allBatches.length) {
+        app.querySelectorAll(".markdown-body h2").forEach((h2) => {
+          const codeEl = h2.querySelector("code");
+          if (!codeEl) return;
+          const folder = codeEl.textContent.trim();
+          const match = allBatches.find((b) => b.readme.startsWith(folder));
+          if (match) {
+            const link = document.createElement("a");
+            link.className = "module-link-pill";
+            link.href = `?doc=${encodeURIComponent(match.readme)}`;
+            link.textContent = "Abrir página del módulo →";
+            h2.appendChild(link);
+          }
+        });
+      }
     }
 
     setActiveNav();
