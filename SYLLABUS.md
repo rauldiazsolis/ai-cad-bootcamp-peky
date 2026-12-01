@@ -2,7 +2,7 @@
 
 ## Estado Actual
 
-- **Módulo activo:** Onboarding / Módulo 0
+- **Módulo activo:** Módulo 0: Configuración de Entorno (`modulos/00-entorno/`)
 - **Batch pendiente de impresión:** Ninguno
 
 ---
@@ -11,7 +11,7 @@
 
 - [ ] Instalar OpenSCAD y configurar _Automatic Reload and Preview_ (modo visor acoplado al IDE).
 - [ ] Instalar la biblioteca **BOSL2** en la ruta de bibliotecas de OpenSCAD.
-- [ ] Crear y compilar `test_entorno.scad` usando primitivas de BOSL2.
+- [ ] Crear y compilar `test_entorno.scad` usando primitivas de BOSL2, convención **Customizer** (`/* [Grupo] */`, `// [min:paso:max]`) y separación de constantes globales vs. módulos puros.
 - [ ] **Cierre Módulo 0:** Commit de entorno operativo en GitHub.
 
 ## Módulo 1: Fundamentos de OpenSCAD y Calibración Física (`modulos/01-calibracion-fdm/`)
@@ -35,7 +35,7 @@
 
 - [ ] Uso de BOSL2 (`cuboid` con chaflanes/redondeos, _snap-fits_, postes para tornillos e insertos _heat-set_).
 - [ ] Ciencia de materiales: Cuándo migrar de PLA a PETG, ASA (calor/UV exterior) o TPU (flexible). Elección de boquillas.
-- [ ] Programar **Batch #3**: Prototipo de carcasa ergonómica con tapa a presión y alojamiento para componentes.
+- [ ] Programar **Batch #3**: Prototipo de carcasa ergonómica para microcontrolador / módulo de teclado (alojamiento de PCB, recorte USB-C, tapa a presión o tornillos).
 - [ ] _[Ciclo Físico]_ Validar ergonomía, cierre de tapa y calce.
 - [ ] **Cierre Módulo 3:** Commit de carcasa prototipo.
 

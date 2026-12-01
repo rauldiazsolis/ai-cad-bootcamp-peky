@@ -1,31 +1,31 @@
 # Perfil del Estudiante y Entorno
 
-- **Estado del perfil:** PENDIENTE _(Cambiar a COMPLETADO tras el onboarding)_
+- **Estado del perfil:** COMPLETADO
 
 ## 1. Perfil Técnico
 
-- **Nivel de programación:** [Ej: Programador TypeScript/C# / Sin experiencia previa]
-- **Nivel de diseño 3D / CAD:** [Ej: Principiante / Uso básico de Blender]
-- **Estilo de aprendizaje preferido:** [Ej: Progresivo con teoría corta / Práctico directo]
+- **Nivel de programación:** Programador (TypeScript, C#, C/C++ para microcontroladores).
+- **Nivel de diseño 3D / CAD:** Principiante en CAD programático (OpenSCAD + BOSL2).
+- **Estilo de aprendizaje preferido:** Directo y técnico, usando analogías de desarrollo de software (modularidad, variables paramétricas, scopes, inmutabilidad). Código limpio, documentado y sin relleno conversacional.
 
 ## 2. Entorno de Software y Hardware
 
-- **Sistema Operativo:** [Ej: Windows 11]
-- **IDE / Editor:** [Ej: Antigravity IDE + Claude Code]
-- **Visor CAD:** OpenSCAD + Biblioteca BOSL2
-- **Instrumentos de medición:** [Ej: Calibre / pie de rey]
-- **Impresora 3D destino:** [Ej: Creality SPARKX i7]
-- **Materiales disponibles:** [Ej: PLA (boquilla estándar 0.4 mm)]
+- **Sistema Operativo:** Windows 11
+- **IDE / Editor:** Antigravity IDE + Claude Code
+- **Visor CAD:** OpenSCAD (modo visor en tiempo real / *Automatic Reload and Preview*) + Biblioteca **BOSL2**
+- **Instrumentos de medición:** Calibre (pie de rey)
+- **Impresora 3D destino:** Creality SPARKX i7
+- **Materiales disponibles:** PLA (boquilla estándar 0.4 mm)
 
 ## 3. Logística de Impresión
 
-- **Modalidad:** [Ej: Operador de impresión externo / Impresora propia en casa]
-- **Tiempo de ciclo físico:** [Ej: 1 día por tanda -> Usar estrategia de Batches agrupados]
+- **Modalidad:** Operador de impresión externo (sobrino)
+- **Tiempo de ciclo físico:** 1 día por tanda -> Estrategia de **Batches agrupados** (una sola placa `.STL` por módulo + `README_IMPRESION.md` con orientación, soportes y relleno)
 
 ## 4. Objetivos Principales
 
-- [ ] [Objetivo 1: ej. Repuestos del hogar y automotor]
-- [ ] [Objetivo 2: ej. Carcasas y teclados ergonómicos]
-- [ ] [Objetivo 3: ej. Mecanismos y robótica]
-- [ ] [Objetivo 4: ej. Matrices/moldes para vaciado]
-- [ ] [Objetivo 5: ej. Fotogrametría híbrida]
+- [ ] Repuestos del hogar y automotor
+- [ ] Carcasas y teclados ergonómicos (electrónica / microcontroladores)
+- [ ] Mecanismos y robótica
+- [ ] Matrices/moldes para vaciado
+- [ ] Fotogrametría híbrida
