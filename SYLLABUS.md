@@ -2,17 +2,17 @@
 
 ## Estado Actual
 
-- **Módulo activo:** Módulo 0: Configuración de Entorno (`modulos/00-entorno/`)
+- **Módulo activo:** Módulo 1: Fundamentos de OpenSCAD y Calibración Física (`modulos/01-calibracion-fdm/`)
 - **Batch pendiente de impresión:** Ninguno
 
 ---
 
 ## Módulo 0: Configuración de Entorno (`modulos/00-entorno/`)
 
-- [ ] Instalar OpenSCAD y configurar _Automatic Reload and Preview_ (modo visor acoplado al IDE).
-- [ ] Instalar la biblioteca **BOSL2** en la ruta de bibliotecas de OpenSCAD.
-- [ ] Crear y compilar `test_entorno.scad` usando primitivas de BOSL2, convención **Customizer** (`/* [Grupo] */`, `// [min:paso:max]`) y separación de constantes globales vs. módulos puros.
-- [ ] **Cierre Módulo 0:** Commit de entorno operativo en GitHub.
+- [x] Instalar OpenSCAD y configurar _Automatic Reload and Preview_ (modo visor acoplado al IDE).
+- [x] Instalar la biblioteca **BOSL2** en la ruta de bibliotecas de OpenSCAD.
+- [x] Crear y compilar `test_entorno.scad` usando primitivas de BOSL2, convención **Customizer** (`/* [Grupo] */`, `// [min:paso:max]`) y separación de constantes globales vs. módulos puros.
+- [x] **Cierre Módulo 0:** Commit de entorno operativo en GitHub.
 
 ## Módulo 1: Fundamentos de OpenSCAD y Calibración Física (`modulos/01-calibracion-fdm/`)
 
