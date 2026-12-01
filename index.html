@@ -379,6 +379,71 @@
       border: 1px solid var(--border);
     }
 
+    .markdown-body img.clickable-3d {
+      cursor: zoom-in;
+      transition: opacity 0.15s ease;
+    }
+
+    .markdown-body img.clickable-3d:hover { opacity: 0.92; }
+
+    .stl-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .stl-modal.open { display: flex; }
+
+    .stl-modal-box {
+      width: min(1100px, 96vw);
+      height: min(760px, 90vh);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .stl-modal-header {
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .stl-modal-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stl-viewport {
+      flex: 1;
+      position: relative;
+      background: var(--surface-alt);
+      min-height: 0;
+    }
+
+    .stl-status {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
     .markdown-body blockquote {
       margin: 1rem 0;
       padding: 0.5rem 1rem;
@@ -436,7 +501,7 @@
         --code-bg: #f5f5f5;
       }
 
-      .topbar, .doc-banner-actions, .no-print {
+      .topbar, .doc-banner-actions, .no-print, .stl-modal {
         display: none !important;
       }
 
@@ -481,6 +546,24 @@
   <main id="app">
     <div class="empty-msg">Cargando...</div>
   </main>
+
+  <div class="stl-modal" id="stlModal" role="dialog" aria-modal="true" aria-label="Visor 3D STL">
+    <div class="stl-modal-box">
+      <div class="stl-modal-header">
+        <div>
+          <strong id="stlModalTitle">Visor 3D</strong>
+          <div class="stl-modal-hint">Arrastrar: rotar · Rueda: zoom · Click der.: mover · Esc: cerrar</div>
+        </div>
+        <div class="doc-banner-actions">
+          <button class="btn" type="button" id="stlResetBtn">Centrar vista</button>
+          <button class="btn" type="button" id="stlCloseBtn">✕ Cerrar</button>
+        </div>
+      </div>
+      <div class="stl-viewport" id="stlViewport">
+        <div class="stl-status" id="stlStatus">Cargando visor 3D...</div>
+      </div>
+    </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script>
@@ -618,6 +701,7 @@
           </div>
           <div class="doc-banner-actions">
             <a class="btn" href="./">← Índice</a>
+            ${batchMeta && batchMeta.stl ? `<button class="btn" type="button" id="open3dBtn">Vista 3D</button>` : ""}
             ${batchMeta && batchMeta.stl ? `<a class="btn btn-primary" href="${RAW_BASE + batchMeta.stl}" download>Descargar STL</a>` : ""}
             <button class="btn" type="button" onclick="window.print()">Imprimir / PDF</button>
           </div>
@@ -625,6 +709,16 @@
       `;
 
       app.innerHTML = `${bannerHtml}<article class="markdown-body">${html}</article>`;
+
+      if (batchMeta && batchMeta.stl) {
+        const openBtn = document.getElementById("open3dBtn");
+        if (openBtn) openBtn.addEventListener("click", () => openStlModal(batchMeta.stl, batchMeta.titulo));
+        app.querySelectorAll(".markdown-body img").forEach((img) => {
+          img.classList.add("clickable-3d");
+          img.title = "Clic para abrir visor 3D interactivo";
+          img.addEventListener("click", () => openStlModal(batchMeta.stl, batchMeta.titulo));
+        });
+      }
 
       if (path === "SYLLABUS.md" && allBatches.length) {
         app.querySelectorAll(".markdown-body h2").forEach((h2) => {
@@ -640,6 +734,122 @@
             h2.appendChild(link);
           }
         });
+      }
+    }
+
+    const stlModal = document.getElementById("stlModal");
+    const stlViewport = document.getElementById("stlViewport");
+    const stlStatus = document.getElementById("stlStatus");
+    const stlModalTitle = document.getElementById("stlModalTitle");
+    let threeCtx = null;
+
+    function closeStlModal() {
+      stlModal.classList.remove("open");
+    }
+
+    document.getElementById("stlCloseBtn").addEventListener("click", closeStlModal);
+    stlModal.addEventListener("click", (e) => { if (e.target === stlModal) closeStlModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && stlModal.classList.contains("open")) closeStlModal(); });
+
+    async function openStlModal(stlPath, title) {
+      stlModalTitle.textContent = title || stlPath;
+      stlModal.classList.add("open");
+      stlStatus.style.display = "flex";
+      stlStatus.textContent = "Cargando modelo 3D...";
+
+      try {
+        if (!threeCtx) {
+          const [THREE, { OrbitControls }, { STLLoader }] = await Promise.all([
+            import("https://esm.sh/three@0.170.0"),
+            import("https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js"),
+            import("https://esm.sh/three@0.170.0/examples/jsm/loaders/STLLoader.js")
+          ]);
+
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(45, stlViewport.clientWidth / stlViewport.clientHeight, 0.1, 2000);
+          const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          renderer.setSize(stlViewport.clientWidth, stlViewport.clientHeight);
+          stlViewport.appendChild(renderer.domElement);
+
+          const controls = new OrbitControls(camera, renderer.domElement);
+          controls.enableDamping = true;
+
+          scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+          const dir1 = new THREE.DirectionalLight(0xffffff, 0.9);
+          dir1.position.set(1, 1.5, 1.2);
+          scene.add(dir1);
+          const dir2 = new THREE.DirectionalLight(0xffffff, 0.45);
+          dir2.position.set(-1, -1, -0.5);
+          scene.add(dir2);
+
+          const grid = new THREE.GridHelper(220, 22, 0x888888, 0xcccccc);
+          grid.material.opacity = 0.25;
+          grid.material.transparent = true;
+          scene.add(grid);
+
+          const loader = new STLLoader();
+          let mesh = null;
+          let defaultDist = 140;
+
+          const resetCamera = () => {
+            camera.position.set(defaultDist * 0.75, defaultDist * 0.65, defaultDist * 0.85);
+            controls.target.set(0, 0, 0);
+            controls.update();
+          };
+
+          document.getElementById("stlResetBtn").addEventListener("click", resetCamera);
+          window.addEventListener("resize", () => {
+            if (!stlModal.classList.contains("open")) return;
+            camera.aspect = stlViewport.clientWidth / stlViewport.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(stlViewport.clientWidth, stlViewport.clientHeight);
+          });
+
+          (function animate() {
+            requestAnimationFrame(animate);
+            if (stlModal.classList.contains("open")) {
+              controls.update();
+              renderer.render(scene, camera);
+            }
+          })();
+
+          threeCtx = {
+            load(url) {
+              return new Promise((resolve, reject) => {
+                loader.load(url, (geom) => {
+                  if (mesh) {
+                    scene.remove(mesh);
+                    mesh.geometry.dispose();
+                  }
+                  geom.computeBoundingBox();
+                  const center = new THREE.Vector3();
+                  geom.boundingBox.getCenter(center);
+                  // OpenSCAD usa Z-up; rotar -90° en X para alinear con Y-up de Three.js
+                  geom.rotateX(-Math.PI / 2);
+                  geom.computeBoundingBox();
+                  geom.boundingBox.getCenter(center);
+                  geom.translate(-center.x, -geom.boundingBox.min.y, -center.z);
+
+                  const size = new THREE.Vector3();
+                  geom.boundingBox.getSize(size);
+                  defaultDist = Math.max(size.x, size.y, size.z) * 1.45;
+
+                  const mat = new THREE.MeshStandardMaterial({ color: 0xf4c430, roughness: 0.45, metalness: 0.08 });
+                  mesh = new THREE.Mesh(geom, mat);
+                  scene.add(mesh);
+                  resetCamera();
+                  resolve();
+                }, undefined, reject);
+              });
+            }
+          };
+        }
+
+        await threeCtx.load(stlPath + "?t=" + Date.now());
+        stlStatus.style.display = "none";
+      } catch (err) {
+        stlStatus.textContent = "Error al cargar el STL: " + (err.message || err);
       }
     }
 
