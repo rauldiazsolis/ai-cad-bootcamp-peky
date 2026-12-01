@@ -31,7 +31,7 @@ _(En OpenSCAD puedes verificar la ruta exacta desde `File` → `Show Library Fol
 | :--- | :--- |
 | `F5` | Preview rápido (OpenCSG) |
 | `F6` | Render completo (CGAL / Manifold — necesario antes de exportar `.stl`) |
-| `F7` | Exportar a `.STL` |
+| `F7` | Exportar a `.STL` *(en OpenSCAD Nightly: usar formato **Binary STL** para archivos livianos y descarga directa en GitHub)* |
 
 ---
 

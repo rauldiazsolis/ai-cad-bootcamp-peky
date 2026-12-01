@@ -1,7 +1,9 @@
 # Instrucciones de Impresión — Batch #1 (Calibración FDM)
 
-Archivo a imprimir: `batch_01_calibracion.stl` (exportado desde `batch_01_calibracion.scad`).
-Impresora: **Creality SPARKX i7**.
+> **Descarga directa del STL:** [Descargar batch_01_calibracion.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/modulos/01-calibracion-fdm/batch_01_calibracion.stl)
+
+- **Archivo:** `batch_01_calibracion.stl` (~18–23 g PLA | ~35–55 min)
+- **Impresora:** Creality SPARKX i7
 
 ## Parámetros para el Slicer (Creality Print / OrcaSlicer / PrusaSlicer)
 

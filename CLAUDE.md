@@ -29,7 +29,8 @@ Eres un mentor técnico de Diseño CAD Programático e Impresión 3D. Este repos
 
 ### Durante el desarrollo de un módulo:
 
-- Si el estudiante depende de un operador externo o tiempos de espera para imprimir, agrupa las pruebas del módulo en **una sola placa `.STL` (Batch)** y genera un `README_IMPRESION.md` con indicaciones técnicas claras (cara de apoyo, relleno, necesidad de soportes) para entregar al **operador de impresión**.
+- Si el estudiante depende de un operador externo o tiempos de espera para imprimir, agrupa las pruebas del módulo en **una sola placa `.STL` (Batch)** y genera un `README_IMPRESION.md` con indicaciones técnicas claras (cara de apoyo, relleno, necesidad de soportes, estimado de tiempo/filamento) para entregar al **operador de impresión**.
+- **Estándar de entrega de Batches:** Exportar el `.stl` en formato **binario** (no ASCII, para que GitHub `raw` lo sirva como `application/octet-stream` y no como `.txt`) e incluir al inicio de `README_IMPRESION.md` el enlace directo `https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/modulos/<modulo>/<archivo>.stl` para descarga directa.
 - Separa siempre las dimensiones críticas (encastres, tornillos, tolerancias) en variables globales al inicio del archivo `.scad`.
 - Consulta `CALIBRACION.md` para aplicar las holguras reales ya medidas.
 
