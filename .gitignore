@@ -1,0 +1,40 @@
+# --- OpenSCAD ---
+# Archivos de respaldo automático generados por OpenSCAD
+*.scad.bak
+*.scad~
+*.csg
+
+# --- Impresión 3D y Laminadores (Slicers) ---
+# Los archivos .gcode son muy pesados y específicos de cada impresora; mejor ignorarlos
+*.gcode
+*.gco
+*.g
+# Archivos temporales de proyecto de laminadores (descomenta si prefieres versionarlos)
+# *.3mf
+
+# --- Escaneos 3D / Fotogrametría ---
+# Las mallas crudas de fotogrametría suelen pesar decenas o cientos de MB
+*raw*.obj
+*raw*.ply
+*scan_crudo*
+
+# --- Windows 11 ---
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# --- IDEs y Editores ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Temporales generales ---
+*.tmp
+*.temp
+*.log
