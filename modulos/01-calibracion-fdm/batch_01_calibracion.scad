@@ -118,18 +118,19 @@ module test_voladizos_y_puente(angulos, puente_len) {
             }
         }
 
-        // Puente horizontal (bridge) al costado derecho
+        // Puente horizontal (bridge) al costado derecho, rotado 90° para compactar la placa
         offset_puente_x = len(angulos) * (ancho_ala + 2) + 4;
-        translate([offset_puente_x, 6, 0]) {
-            // Pilar izquierdo
-            cuboid([6, 10, alto_torre], anchor=BOTTOM+FRONT+LEFT);
-            // Pilar derecho
-            translate([6 + puente_len, 0, 0])
+        translate([offset_puente_x + 10, 6, 0])
+            rotate([0, 0, 90]) {
+                // Pilar izquierdo
                 cuboid([6, 10, alto_torre], anchor=BOTTOM+FRONT+LEFT);
-            // Viga puente superior (2.4 mm de espesor)
-            translate([0, 0, alto_torre])
-                cuboid([12 + puente_len, 10, 2.4], anchor=BOTTOM+FRONT+LEFT);
-        }
+                // Pilar derecho
+                translate([6 + puente_len, 0, 0])
+                    cuboid([6, 10, alto_torre], anchor=BOTTOM+FRONT+LEFT);
+                // Viga puente superior (2.4 mm de espesor)
+                translate([0, 0, alto_torre])
+                    cuboid([12 + puente_len, 10, 2.4], anchor=BOTTOM+FRONT+LEFT);
+            }
     }
 }
 
@@ -138,21 +139,24 @@ module test_voladizos_y_puente(angulos, puente_len) {
 // Todas las piezas apoyadas en Z = 0 listas para exportar a un único .STL
 // -----------------------------------------------------------------------------
 module batch_01() {
-    // 1. Peine de tolerancias en la parte frontal
-    translate([0, 0, 0])
-        peine_tolerancias(diametro_nominal, espesor_placa, holguras);
+    // Centrado global del conjunto en X/Y alrededor de (0, 0) -> ~117 x 71 mm
+    translate([-19.5, -24.5, 0]) {
+        // 1. Peine de tolerancias centrado debajo de la fila superior
+        translate([19.5, 0, 0])
+            peine_tolerancias(diametro_nominal, espesor_placa, holguras);
 
-    // 2. Perno de prueba a la izquierda detrás del peine
-    translate([-32, 24, 0])
-        perno_prueba(diametro_nominal, espesor_placa + 4);
+        // 2. Perno de prueba a la izquierda
+        translate([-32, 24, 0])
+            perno_prueba(diametro_nominal, espesor_placa + 4);
 
-    // 3. Bloque de referencia 20x20x10 mm
-    translate([-8, 24, 0])
-        referencia_dimensional();
+        // 3. Bloque de referencia 20x20x10 mm
+        translate([-8, 24, 0])
+            referencia_dimensional();
 
-    // 4. Test de voladizos y puente a la derecha
-    translate([16, 18, 0])
-        test_voladizos_y_puente(angulos_voladizo, largo_puente);
+        // 4. Test de voladizos y puente a la derecha
+        translate([16, 18, 0])
+            test_voladizos_y_puente(angulos_voladizo, largo_puente);
+    }
 }
 
 batch_01();
