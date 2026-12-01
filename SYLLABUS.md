@@ -3,7 +3,7 @@
 ## Estado Actual
 
 - **Módulo activo:** Módulo 1: Fundamentos de OpenSCAD y Calibración Física (`modulos/01-calibracion-fdm/`)
-- **Batch pendiente de impresión:** Ninguno
+- **Batch pendiente de impresión:** Batch #1 (`batch_01_calibracion.scad`) — Listo para exportar `.stl` y enviar a operador
 
 ---
 
@@ -16,10 +16,10 @@
 
 ## Módulo 1: Fundamentos de OpenSCAD y Calibración Física (`modulos/01-calibracion-fdm/`)
 
-- [ ] Comprender primitivas, transformaciones (`translate`, `rotate`), operaciones booleanas (`union`, `difference`, `intersection`) y variables paramétricas.
-- [ ] Teoría aplicada: Propiedades del filamento base (PLA), contracción, voladizos a 45° y resistencia entre capas.
-- [ ] Programar **Batch #1 (`batch_01_calibracion.scad`)**: Peine de tolerancias (3–10 mm con holguras `+0.1` a `+0.4 mm`) + puente de voladizos.
-- [ ] Exportar `.stl` y redactar `README_IMPRESION.md` para el operador de impresión.
+- [x] Comprender primitivas, transformaciones (`translate`, `rotate`), operaciones booleanas (`union`, `difference`, `intersection`) y variables paramétricas.
+- [x] Teoría aplicada: Propiedades del filamento base (PLA), contracción, voladizos a 45° y resistencia entre capas.
+- [x] Programar **Batch #1 (`batch_01_calibracion.scad`)**: Peine de tolerancias (3–10 mm con holguras `+0.1` a `+0.4 mm`) + puente de voladizos.
+- [x] Exportar `.stl` y redactar `README_IMPRESION.md` para el operador de impresión.
 - [ ] _[Ciclo Físico]_ Recibir piezas, medir con calibre y registrar resultados en `CALIBRACION.md`.
 - [ ] **Cierre Módulo 1:** Commit de calibración completada.
 

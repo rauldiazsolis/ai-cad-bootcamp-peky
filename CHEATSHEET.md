@@ -65,8 +65,28 @@ mitad_ancho = ancho / 2;
 
 ---
 
-## 3. Primitivas y BOSL2 _(Se irá completando desde Módulo 0–1)_
+## 3. Primitivas, Transformaciones y Booleanas (Módulo 1)
 
-- `cuboid([x, y, z], rounding=r, edges=...)`: reemplazo ergonómico de `cube()` con chaflanes/redondeos nativos y centrado por defecto (`anchor=CENTER`).
-- `cyl(h=..., d=..., chamfer=...)`: reemplazo de `cylinder()` con chaflanes en tapas para evitar *elephant's foot*.
+### Primitivas BOSL2 (preferidas sobre nativas)
+- `cuboid([x, y, z], rounding=r, chamfer=c, edges=..., anchor=BOTTOM)`: reemplazo ergonómico de `cube()` con chaflanes/redondeos nativos y anclaje explícito (`CENTER`, `BOTTOM`, `TOP`, `LEFT`, `RIGHT`, `FRONT`, `BACK`).
+- `cyl(h=..., d=..., chamfer1=..., chamfer2=..., anchor=BOTTOM)`: reemplazo de `cylinder()` con chaflanes en base/tapa para evitar *elephant's foot*.
+- `text(str(...), size=..., halign="center", valign="center")`: texto 2D; requiere `linear_extrude(height=...)` para pasar a 3D.
+
+### Transformaciones (Decorators del árbol CSG)
+- En OpenSCAD, `translate([x, y, z])` y `rotate([rx, ry, rz])` envuelven a sus nodos hijos. Se aplican **de adentro hacia afuera** (el nodo más cercano al hijo actúa primero).
+- Ejemplo: `translate([10, 0, 0]) rotate([0, 0, 45]) cuboid(...)` primero rota sobre el origen, luego traslada.
+
+### Booleanas (Operadores de Conjuntos)
+- **Nativo:** `union()`, `difference()` (el **primer** hijo es la base; los siguientes se restan), `intersection()`.
+- **BOSL2 declarativo:** `diff() { base(); tag("remove") resta(); }` — evita anidar `difference()` profundos.
+- **Regla anti Z-fighting:** En `difference()` / `diff()`, las piezas a restar deben sobresalir `0.1–0.2 mm` de las caras externas para evitar caras coplanares.
+
+---
+
+## 4. Reglas Físicas FDM — PLA 0.4 mm
+
+- **Anisotropía:** Alta resistencia a tracción en el plano `X/Y` (filamento continuo); menor resistencia en `Z` (adhesión entre capas). Orienta los esfuerzos paralelos a la cama.
+- **Contracción de agujeros:** Los orificios impresos tienden a cerrar `~0.1–0.2 mm` respecto al CAD por aplastamiento del perímetro. Se compensa con `holgura` calibrada (`CALIBRACION.md`).
+- **Voladizos (*Overhangs*):** Regla segura `≤ 45°` respecto a la vertical sin soportes.
+- **Elephant's foot:** La primera capa se aplasta contra la cama caliente. Agrega un chaflán inferior (`chamfer1=0.4`) en piezas que deban encastrar desde abajo.
 
