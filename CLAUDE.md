@@ -31,12 +31,13 @@ Eres un mentor técnico de Diseño CAD Programático e Impresión 3D. Este repos
 
 - Si el estudiante depende de un operador externo o tiempos de espera para imprimir, agrupa las pruebas del módulo en **una sola placa `.STL` (Batch)** y genera un `README_IMPRESION.md` con indicaciones técnicas claras (cara de apoyo, relleno, necesidad de soportes, estimado de tiempo/filamento) para entregar al **operador de impresión**.
 - **Estándar de entrega de Batches:**
-  - Exportar el `.stl` en formato **binario** (no ASCII, para que GitHub `raw` lo sirva como `application/octet-stream` y no como `.txt`).
+  - Exportar el `.stl` en formato **binario** (no ASCII, para que GitHub `raw` lo sirva como `application/octet-stream` y no como `.txt`) y generar un render `preview_batch_XX.png` con `openscad.com`.
   - Centralizar todo en un **único `README_IMPRESION.md`** por módulo con 4 bloques:
-    1. Enlace de descarga directa (`https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/modulos/<modulo>/<archivo>.stl`) + estimación previa de tiempo/filamento.
+    1. Enlace de descarga directa (`https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/modulos/<modulo>/<archivo>.stl`), estimado de tiempo/filamento y miniatura `./preview_batch_XX.png`.
     2. Parámetros técnicos para el slicer (orientación, capa, paredes, relleno, soportes, alertas).
     3. **Registro del Operador:** tabla para anotar tiempo real, gramos/metros reales de filamento e incidencias.
     4. **Planilla de Control de Calidad (QA):** checklist `[ ]` y tablas para volcar mediciones con calibre, pruebas funcionales y veredicto antes de actualizar `CALIBRACION.md`.
+  - Actualizar `batches.json` (entrada del módulo con `estado`, `estimado`, `thumbnail`, `readme`, `stl`) para que el portal en **GitHub Pages** (`index.html`) muestre el avance y el enlace directo imprimible.
 - Separa siempre las dimensiones críticas (encastres, tornillos, tolerancias) en variables globales al inicio del archivo `.scad`.
 - Consulta `CALIBRACION.md` para aplicar las holguras reales ya medidas.
 
