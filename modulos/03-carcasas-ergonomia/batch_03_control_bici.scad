@@ -1,6 +1,6 @@
 // =============================================================================
 // BATCH #3 (Módulo 3): Control Remoto BLE para Manillar de Bicicleta
-// Fase 1 — Paso 2: Bahía electrónica (LiPo + PCB + USB-C + ref. botones)
+// Fase 1 — Paso 3: Fijación anti-empuje + Tapa snap-fit + Orificios de botones
 // =============================================================================
 
 include <BOSL2/std.scad>
@@ -37,13 +37,23 @@ usbc_alto       = 5.0;
 usbc_radio      = 1.5;
 usbc_offset_z   = 2.6;  // Centro del conector sobre la base del PCB
 
-// Pulsadores táctiles de referencia (3 en fila)
+// Tapa y encastre snap-fit
+espesor_tapa    = 2.0;
+alto_labio      = 3.0;  // Profundidad del faldón guía que entra en la carcasa
+espesor_labio   = 1.4;
+snap_saliente   = 0.6;  // Diente del clip lateral (en mm)
+snap_largo      = 8.0;
+
+// Pulsadores táctiles (3 en fila) y orificios de tapa
 btn_lado        = 6.0;
 btn_alto        = 4.5;
 btn_paso_y      = 12.0;
+btn_orificio_d  = 7.2;  // Diámetro del hueco para que asome la tapita (keycap)
 
-// Ayudas visuales (solo preview F5, dejar en false antes de exportar)
+// Modo de visualización y ayudas (en Fase 2 exportar en modo "impresion")
+modo_vista              = "ensamblado"; // "ensamblado" | "impresion"
 ver_corte_mitad         = false;
+ver_tapa                = true;
 mostrar_electronica_ref = true;
 
 $fn = 48;
@@ -62,10 +72,14 @@ angulo_pendiente = atan2(alto_atras - alto_frente, ext_largo);
 
 // Posiciones en Z e Y de la bahía electrónica
 holgura_pcb     = profile_holgura_deslizante(perfil_material);
+holgura_tapa    = profile_holgura_presion(perfil_material);
 z_base_bat      = espesor_piso;
 z_base_pcb      = z_base_bat + bat_alto + 1.0; // 1.0 mm de margen sobre la LiPo
 y_centro_pcb    = int_largo / 2 - pcb_largo / 2 - holgura_pcb;
 y_centro_bat    = -int_largo / 2 + bat_largo / 2 + 1.5;
+
+// Centro Y de los 3 pulsadores (en coordenadas de la tapa inclinada)
+y_centro_btns   = -2.0;
 
 // -----------------------------------------------------------------------------
 // 3. MÓDULOS DE GEOMETRÍA
@@ -140,6 +154,11 @@ module rieles_pcb() {
         translate([sx * (int_ancho / 2 - ancho_rieles / 2), y_centro_pcb, z_base_pcb])
             cuboid([ancho_rieles + 0.2, pcb_largo, alto_guia], anchor=BOTTOM);
     }
+
+    // Tope frontal en Y- para que al enchufar el USB-C el PCB no se deslice hacia adentro
+    y_tope_frontal = y_centro_pcb - pcb_largo / 2 - holgura_pcb - 0.8;
+    translate([0, y_tope_frontal, z_base_pcb])
+        cuboid([pcb_ancho * 0.6, 1.6, alto_guia], rounding=0.4, edges="Z", anchor=BOTTOM);
 }
 
 // Volumen de corte para el puerto USB-C en la pared trasera (Y+)
@@ -168,14 +187,68 @@ module electronica_referencia() {
         translate([0, y_centro_pcb + pcb_largo / 2 - 3.5, z_base_pcb + 1.6])
             cuboid([9.0, 7.5, 3.2], rounding=1.0, edges="Y", anchor=BOTTOM);
 
-    // 3 pulsadores táctiles orientados según la pendiente superior (referencia para Paso 3)
+    // 3 pulsadores táctiles orientados según la pendiente superior
     %color("Crimson", 0.75)
-        translate([0, -2.0, (alto_frente + alto_atras) / 2 - 3.5])
+        translate([0, y_centro_btns, (alto_frente + alto_atras) / 2 - 3.5])
             rotate([angulo_pendiente, 0, 0])
                 for (i = [-1, 0, 1]) {
                     translate([0, i * btn_paso_y, 0])
                         cuboid([btn_lado, btn_lado, btn_alto], anchor=TOP);
                 }
+}
+
+// Muescas internas en las paredes laterales de la carcasa donde encastran los clips
+module muescas_snap_carcasa() {
+    z_media = (alto_frente + alto_atras) / 2;
+    translate([0, 0, z_media])
+        rotate([angulo_pendiente, 0, 0])
+            for (sx = [-1, 1]) {
+                translate([sx * (int_ancho / 2 + snap_saliente / 2 - 0.1), 0, -alto_labio + 1.1])
+                    cuboid([snap_saliente + 0.4, snap_largo + 2 * holgura_tapa, 1.4], anchor=CENTER);
+            }
+}
+
+// Tapa superior inclinada (en su sistema local: Z=0 es la cara exterior lisa, Z+ entra en la caja)
+module tapa_superior_local() {
+    // El ancho/largo en el plano inclinado se compensa por cos(angulo_pendiente) en Y;
+    // al faldón le restamos alto_labio*tan(angulo) para que no muerda la pared vertical al bajar inclinado.
+    largo_plano = ext_largo / cos(angulo_pendiente);
+    int_largo_plano = int_largo / cos(angulo_pendiente) - 2 * holgura_tapa - alto_labio * tan(angulo_pendiente);
+    int_ancho_tapa  = int_ancho - 2 * holgura_tapa;
+    radio_labio     = max(1.0, radio_borde - espesor_pared);
+
+    difference() {
+        union() {
+            // Placa exterior de la tapa (cara externa en Z = 0..espesor_tapa)
+            cuboid([ext_ancho, largo_plano, espesor_tapa],
+                   rounding=radio_borde, edges="Z", anchor=BOTTOM);
+
+            // Faldón/labio perimetral hueco que guía la tapa dentro de la carcasa
+            translate([0, 0, espesor_tapa])
+                difference() {
+                    cuboid([int_ancho_tapa, int_largo_plano, alto_labio],
+                           rounding=radio_labio, edges="Z", anchor=BOTTOM);
+                    translate([0, 0, -$profile_eps])
+                        cuboid([int_ancho_tapa - 2 * espesor_labio,
+                                int_largo_plano - 2 * espesor_labio,
+                                alto_labio + 2 * $profile_eps],
+                               rounding=max(0.5, radio_labio - espesor_labio), edges="Z", anchor=BOTTOM);
+                }
+
+            // 2 pestañas snap-fit laterales con bisel de entrada (chamfer)
+            for (sx = [-1, 1]) {
+                translate([sx * (int_ancho_tapa / 2 + snap_saliente / 2 - 0.1), 0, espesor_tapa + alto_labio - 1.1])
+                    cuboid([snap_saliente + 0.2, snap_largo, 1.1],
+                           chamfer=0.4, edges="Y", anchor=CENTER);
+            }
+        }
+
+        // 3 orificios circulares para los botones
+        for (i = [-1, 0, 1]) {
+            translate([0, y_centro_btns + i * btn_paso_y, -$profile_eps])
+                cyl(h=espesor_tapa + alto_labio + 2 * $profile_eps, d=btn_orificio_d, anchor=BOTTOM);
+        }
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -189,20 +262,45 @@ module carcasa_completa() {
             rieles_pcb();
         }
         calado_usbc();
+        muescas_snap_carcasa();
     }
 }
 
-if (mostrar_electronica_ref) {
+module tapa_ensamblada() {
+    z_media = (alto_frente + alto_atras) / 2;
+    color("SteelBlue")
+        translate([0, 0, z_media])
+            rotate([angulo_pendiente, 0, 0])
+                translate([0, 0, espesor_tapa])
+                    rotate([180, 0, 0])
+                        tapa_superior_local();
+}
+
+module escena_completa() {
+    if (modo_vista == "impresion") {
+        carcasa_completa();
+        color("SteelBlue")
+            translate([ext_ancho + 8.0, 0, 0])
+                tapa_superior_local();
+    } else {
+        carcasa_completa();
+        if (ver_tapa) {
+            tapa_ensamblada();
+        }
+    }
+}
+
+if (mostrar_electronica_ref && modo_vista == "ensamblado") {
     electronica_referencia();
 }
 
 if (ver_corte_mitad) {
     difference() {
-        carcasa_completa();
-        translate([0, -ext_largo / 2 - $profile_eps, -$profile_eps])
-            cube([ext_ancho, ext_largo + 2 * $profile_eps, alto_atras + 10]);
+        escena_completa();
+        translate([0, -ext_largo, -$profile_eps])
+            cube([ext_ancho * 2, ext_largo * 2, alto_atras + 20]);
     }
 } else {
-    carcasa_completa();
+    escena_completa();
 }
 
