@@ -17,10 +17,10 @@
     {
       "id": "batch-02",
       "modulo": "Módulo 2 · Ingeniería Inversa",
-      "titulo": "Batch #2: Tapa de Salero (2 Variantes de Tolerancia)",
-      "descripcion": "Réplica paramétrica por revolución (rotate_extrude) con ala redondeada y variantes A (31.22 mm firme) y B (31.50 mm suave) para los 5 relieves del cuello.",
+      "titulo": "Batch #2: Tapa de Salero \"pokitín\"",
+      "descripcion": "Réplica paramétrica de doble pared (tubo funcional abierto + carcasa Bézier G1 + marca curva 'pokitín' en relieve), imprimible boca abajo sin soportes.",
       "estado": "pendiente",
-      "estimado": "≈ 13–17 g PLA (4.3–5.7 m) · ≈ 25–40 min",
+      "estimado": "≈ 5.5–6.5 g PLA (1.8–2.2 m) · ≈ 15–25 min",
       "thumbnail": "modulos/02-ingenieria-inversa/preview_batch_02.png",
       "readme": "modulos/02-ingenieria-inversa/README_IMPRESION.md",
       "stl": "modulos/02-ingenieria-inversa/batch_02_tapa_salero.stl",
