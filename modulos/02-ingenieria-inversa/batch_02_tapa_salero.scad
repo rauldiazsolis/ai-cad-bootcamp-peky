@@ -1,10 +1,13 @@
 // =============================================================================
 // Módulo 2 - Batch #2: Tapa de Salero ("Sombrerito")
-// Paso 1: Parte Funcional (Tapón cilíndrico interior)
+// Modelo paramétrico mínimo y acoplado (8 parámetros físicos + perfil):
+//   - d_int_tapon = d_cuello + 2 * saliente_relieve + holgura_deslizante
+//   - d_ext_base  = d_int_tapon + 6 * espesor_pared  (pared + aire + pared en Z = 0)
+//   - d_ext_top   = d_int_tapon + 2 * espesor_pared  (se funde exacto en Z = alto_cuello)
 //
 // Ejes y origen:
-//   - Z = 0: plano de cama (boca del tapón apoyada hacia abajo).
-//   - (0, 0) en X/Y: eje de simetría del cilindro.
+//   - Z = 0: plano de cama (base del ala y boca del tapón).
+//   - (0, 0) en X/Y: eje de simetría de revolución.
 // =============================================================================
 
 include <BOSL2/std.scad>
@@ -13,56 +16,112 @@ include <../../lib/perfiles.scad>
 /* [Perfil de Impresión] */
 perfil_material = "PLA_04"; // [PLA_04:PLA 0.4mm (SPARKX i7), PETG_04:PETG 0.4mm, TPU_04:TPU 0.4mm]
 
-/* [1. Tapón Funcional (Medidas del Cuello)] */
-// Diámetro exterior liso del cuello del salero en mm
+/* [1. Cuello del Salero] */
+// Diámetro exterior liso del cuello en mm
 d_cuello = 30.79; // [20:0.1:45]
-// Saliente radial de cada uno de los 5 relieves del cuello en mm
+// Altura útil del cuello (donde el cono se funde con el tapón) en mm
+alto_cuello = 12.5; // [8:0.5:18]
+// Saliente radial de cada uno de los 5 relieves en mm
 saliente_relieve = 0.14; // [0:0.02:0.5]
-// Profundidad de la cavidad interior en mm
-alto_cavidad = 13.5; // [8:0.5:25]
-// Espesor de pared del tapón (múltiplo de 0.4 mm = 3 perímetros)
-espesor_pared_tapon = 1.2; // [0.8:0.4:2.4]
-// Espesor del techo superior del tapón en mm
-espesor_techo = 1.2; // [1.2:0.2:5.0]
+
+/* [2. Geometría del Sombrero] */
+// Espesor uniforme de pared (tapón, cámara de aire en base y carcasa) en mm
+espesor_pared = 1.0; // [0.8:0.2:2.0]
+// Altura total de la tapa terminada en mm
+altura_total = 20.0; // [15:0.5:30]
+
+/* [3. Ala Perimetral] */
+// Ancho del ala (vuelo desde el cuerpo) en mm
+ancho_ala = 5.4; // [2:0.1:10]
+// Espesor del ala en mm
+espesor_ala = 1.7; // [1:0.1:4]
+// Diámetro del cordón redondeado del borde del ala en mm
+d_borde_ala = 2.0; // [1:0.1:4]
 
 /* [Ayudas Visuales (Solo Preview)] */
-// Corte transversal a la mitad para inspeccionar paredes e interior
 ver_corte_mitad = true;
-// Mostrar cuello del salero de referencia (transparente, no se exporta)
 mostrar_cuello_ref = true;
 
 /* [Calidad de Malla] */
 $fn = 64; // [32:16:128]
 
 /* [Hidden] */
-d_cuello_efectivo = d_cuello + 2 * saliente_relieve; // 31.07 mm sobre relieves
+d_cuello_efectivo = d_cuello + 2 * saliente_relieve;
 d_int_tapon = d_cuello_efectivo + profile_holgura_deslizante(perfil_material);
-d_ext_tapon = d_int_tapon + 2 * espesor_pared_tapon;
-alto_total_tapon = alto_cavidad + espesor_techo;
+d_ext_tapon = d_int_tapon + 2 * espesor_pared;
+d_ext_base  = d_int_tapon + 6 * espesor_pared;
+d_ext_top   = d_int_tapon + 2 * espesor_pared;
 chaflan_entrada = profile_chaflan_elefante(perfil_material);
 
 // -----------------------------------------------------------------------------
-// COMPONENTE FUNCIONAL: Tapón cilíndrico (calza sobre el cuello del salero)
+// COMPONENTE 1 (FUNCIONAL): Tubo cilíndrico abierto hasta Z = alto_cuello
 // -----------------------------------------------------------------------------
 module tapon_funcional() {
     color("DodgerBlue")
     difference() {
-        // Cuerpo cilíndrico exterior del tapón
         cyl(
-            h = alto_total_tapon,
+            h = alto_cuello,
             d = d_ext_tapon,
             chamfer1 = chaflan_entrada,
             anchor = BOTTOM
         );
 
-        // Cavidad cilíndrica interior con chaflán de entrada en Z = 0
         translate([0, 0, -$profile_eps])
             cyl(
-                h = alto_cavidad + $profile_eps,
+                h = alto_cuello + 2 * $profile_eps,
                 d = d_int_tapon,
                 chamfer1 = -chaflan_entrada,
                 anchor = BOTTOM
             );
+    }
+}
+
+// -----------------------------------------------------------------------------
+// COMPONENTE 2 (ESTÉTICO): Cono (Z=0..alto_cuello) + Cúpula Bézier + Ala
+// -----------------------------------------------------------------------------
+module carcasa_estetica() {
+    r_ext_base = d_ext_base / 2;
+    r_ext_top  = d_ext_top / 2;
+    r_ala_ext  = r_ext_base + ancho_ala;
+    r_borde    = d_borde_ala / 2;
+    z_cima     = max(altura_total, alto_cuello + 3.0);
+    h_cupula   = z_cima - alto_cuello;
+    pendiente_r = (r_ext_base - r_ext_top) / alto_cuello;
+
+    curva_ext = bezpath_curve([
+        [r_ext_top, alto_cuello],
+        [r_ext_top - pendiente_r * h_cupula * 0.25, z_cima - h_cupula * 0.30],
+        [r_ext_top * 0.55, z_cima],
+        [0, z_cima]
+    ], splinesteps = 28);
+
+    r_int_base   = r_ext_base - espesor_pared;
+    r_int_top    = r_ext_top - espesor_pared; // == d_int_tapon / 2 (empalme exacto)
+    z_cima_int   = z_cima - espesor_pared;
+    h_cupula_int = z_cima_int - alto_cuello;
+
+    curva_int = bezpath_curve([
+        [r_int_top, alto_cuello],
+        [r_int_top - pendiente_r * h_cupula_int * 0.25, z_cima_int - h_cupula_int * 0.30],
+        [r_int_top * 0.55, z_cima_int],
+        [0, z_cima_int]
+    ], splinesteps = 28);
+
+    perfil_pared_ext = concat(
+        [[r_ext_base, 0]],
+        curva_ext,
+        reverse(curva_int),
+        [[r_int_base, 0]]
+    );
+
+    color("Gold")
+    rotate_extrude() {
+        polygon(perfil_pared_ext);
+
+        translate([r_ext_base - 0.5, 0])
+            square([ancho_ala + 0.5, espesor_ala]);
+        translate([r_ala_ext, r_borde])
+            circle(r = r_borde);
     }
 }
 
@@ -72,30 +131,35 @@ module tapon_funcional() {
 module cuello_referencia() {
     %color("Ivory", 0.5)
     union() {
-        cyl(h = alto_cavidad - 1.0, d = d_cuello, anchor = BOTTOM);
-        // 5 relieves verticales centrados en altura
+        cyl(h = alto_cuello, d = d_cuello, anchor = BOTTOM);
         for (i = [0 : 4]) {
             rotate([0, 0, i * 72])
-                translate([d_cuello / 2, 0, (alto_cavidad - 1.0) / 2])
+                translate([d_cuello / 2, 0, alto_cuello / 2])
                     cuboid([saliente_relieve * 2, 1.0, 8.0]);
         }
     }
 }
 
 // -----------------------------------------------------------------------------
-// ENSAMBLAJE DE INSPECCIÓN (Paso 1)
+// ENSAMBLAJE COMPLETO
 // -----------------------------------------------------------------------------
+module pieza_completa() {
+    union() {
+        tapon_funcional();
+        carcasa_estetica();
+    }
+}
+
 if (mostrar_cuello_ref) {
     cuello_referencia();
 }
 
 if (ver_corte_mitad) {
-    // Corte en X/Y para ver la sección transversal igual que tu boceto
     difference() {
-        tapon_funcional();
+        pieza_completa();
         translate([-50, -50, -$profile_eps])
-            cube([100, 50, alto_total_tapon + 2 * $profile_eps]);
+            cube([100, 50, max(alto_cuello, altura_total) + 2 * $profile_eps]);
     }
 } else {
-    tapon_funcional();
+    pieza_completa();
 }
