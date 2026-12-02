@@ -54,8 +54,8 @@ keycap_ala_h    = 1.2;  // Espesor del ala inferior anti-escape
 keycap_ala_d    = btn_orificio_d + 2.4;
 bandeja_piso_h  = 1.2;  // Piso de la bandeja debajo de cada switch
 bandeja_pared_h = 2.0;  // Altura de bolsillo que abraza el cuerpo 6x6 mm
-bandeja_largo   = 2 * btn_paso_y + btn_lado + 7.0;
-bandeja_ancho   = 23.0; // Calza dentro de int_ancho (24 mm) con 0.5 mm/lado
+bandeja_largo   = 2 * btn_paso_y + btn_lado + 8.0;
+bandeja_ancho   = 23.4; // Calza dentro de int_ancho (24 mm) con 0.3 mm/lado
 
 // Montura al manillar (cola de milano desmontable + O-ring/precintos)
 d_manillar      = 22.2; // 22.2 mm zona de puños | 31.8 mm cerca del stem
@@ -66,10 +66,11 @@ precinto_ancho  = 4.8;
 precinto_alto   = 2.2;
 
 // Modo de visualización y ayudas (en Fase 2 exportar en modo "impresion")
-modo_vista              = "ensamblado"; // "ensamblado" | "impresion"
-ver_corte_mitad         = false;
-ver_tapa                = true;
-mostrar_electronica_ref = true;
+modo_vista                  = "ensamblado"; // "ensamblado" | "impresion"
+incluir_mockups_impresion   = true;         // true = agrega dummies sólidos (LiPo, PCB, 3 switches) en modo "impresion"
+ver_corte_mitad             = false;
+ver_tapa                    = true;
+mostrar_electronica_ref     = true;
 
 $fn = 48;
 
@@ -278,16 +279,16 @@ module pilares_botones() {
     descuento_stack = keycap_ala_h + btn_cuerpo_h + bandeja_piso_h;
 
     for (sy = [-1, 1]) {
-        y_pilar = -y_centro_btns + sy * (bandeja_largo / 2 - 2.2);
+        y_pilar = -y_centro_btns + sy * (bandeja_largo / 2 - 3.0);
         z_techo_pilar = z_media + y_pilar * tan(angulo_pendiente) - descuento_stack;
         for (sx = [-1, 1]) {
-            x_pilar = sx * (int_ancho / 2 - 1.6);
+            x_pilar = sx * (int_ancho / 2 - 1.8);
             translate([x_pilar, y_pilar, z_base_bat]) {
                 // Pilar de apoyo
-                cyl(h=z_techo_pilar - z_base_bat, d=3.0, anchor=BOTTOM);
+                cyl(h=z_techo_pilar - z_base_bat, d=2.6, anchor=BOTTOM);
                 // Perno guía superior que encastra en la bandeja
                 translate([0, 0, z_techo_pilar - z_base_bat])
-                    cyl(h=1.8, d=1.9, chamfer2=0.4, anchor=BOTTOM);
+                    cyl(h=1.8, d=1.8, chamfer2=0.4, anchor=BOTTOM);
             }
         }
     }
@@ -300,7 +301,7 @@ module bandeja_switches_local() {
     lado_bolsillo = btn_lado + 2 * holgura_tapa;
 
     difference() {
-        cuboid([bandeja_ancho, bandeja_largo, h_total], rounding=1.5, edges="Z", anchor=BOTTOM);
+        cuboid([bandeja_ancho, bandeja_largo, h_total], rounding=1.0, edges="Z", anchor=BOTTOM);
 
         // 3 alojamientos con ranuras pasantes para patitas y cables
         for (i = [-1, 0, 1]) {
@@ -318,8 +319,8 @@ module bandeja_switches_local() {
 
         // 4 orificios en las esquinas para encastrar en los pernos de los pilares
         for (sy = [-1, 1], sx = [-1, 1]) {
-            translate([sx * (int_ancho / 2 - 1.6), sy * (bandeja_largo / 2 - 2.2), -$profile_eps])
-                cyl(h=h_total + 2 * $profile_eps, d=2.3, anchor=BOTTOM);
+            translate([sx * (int_ancho / 2 - 1.8), sy * (bandeja_largo / 2 - 3.0), -$profile_eps])
+                cyl(h=h_total + 2 * $profile_eps, d=2.2, anchor=BOTTOM);
         }
     }
 }
@@ -483,6 +484,29 @@ module escena_completa() {
                     translate([i * (keycap_ala_d + 3.0), 0, 0])
                         keycap_boton();
             }
+
+        // 6. Dummies sólidos de electrónica para prueba de ensamble (fit-check)
+        if (incluir_mockups_impresion) {
+            color("Silver")
+                translate([0, -ext_largo / 2 - bat_largo / 2 - 8.0, 0])
+                    cuboid([bat_ancho, bat_largo, bat_alto], rounding=1.0, anchor=BOTTOM);
+
+            color("ForestGreen")
+                translate([0, ext_largo / 2 + pcb_largo / 2 + 8.0, 0]) {
+                    cuboid([pcb_ancho, pcb_largo, 1.6], anchor=BOTTOM);
+                    translate([0, pcb_largo / 2 - 3.75, 1.6])
+                        cuboid([9.0, 7.5, 3.2], rounding=1.0, edges="Y", anchor=BOTTOM);
+                }
+
+            color("Crimson")
+                for (i = [-1, 0, 1]) {
+                    translate([ext_ancho + 8.0 + i * (btn_lado + 4.0), -ext_largo / 2 - 12.0, 0]) {
+                        cuboid([btn_lado, btn_lado, btn_cuerpo_h], anchor=BOTTOM);
+                        translate([0, 0, btn_cuerpo_h])
+                            cyl(h=1.0, d=3.0, anchor=BOTTOM);
+                    }
+                }
+        }
     } else {
         carcasa_completa();
         bandeja_ensamblada();
