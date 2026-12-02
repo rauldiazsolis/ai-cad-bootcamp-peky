@@ -13,6 +13,18 @@
       "readme": "modulos/01-calibracion-fdm/README_IMPRESION.md",
       "stl": "modulos/01-calibracion-fdm/batch_01_calibracion.stl",
       "scad": "modulos/01-calibracion-fdm/batch_01_calibracion.scad"
+    },
+    {
+      "id": "batch-02",
+      "modulo": "Módulo 2 · Ingeniería Inversa",
+      "titulo": "Batch #2: Tapa de Salero (2 Variantes de Tolerancia)",
+      "descripcion": "Réplica paramétrica por revolución (rotate_extrude) con ala redondeada y variantes A (31.22 mm firme) y B (31.50 mm suave) para los 5 relieves del cuello.",
+      "estado": "pendiente",
+      "estimado": "≈ 13–17 g PLA (4.3–5.7 m) · ≈ 25–40 min",
+      "thumbnail": "modulos/02-ingenieria-inversa/preview_batch_02.png",
+      "readme": "modulos/02-ingenieria-inversa/README_IMPRESION.md",
+      "stl": "modulos/02-ingenieria-inversa/batch_02_tapa_salero.stl",
+      "scad": "modulos/02-ingenieria-inversa/batch_02_tapa_salero.scad"
     }
   ]
 }

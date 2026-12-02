@@ -25,9 +25,9 @@
 
 ## Módulo 2: Ingeniería Inversa de Repuestos (`modulos/02-ingenieria-inversa/`)
 
-- [ ] Flujo de trabajo: Foto ortogonal de referencia + toma de medidas críticas con calibre.
-- [ ] Modularización (`module`) separando encastres exactos de geometría estética.
-- [ ] Programar **Batch #2**: Réplica de un repuesto real con 2 variantes de tolerancia.
+- [x] Flujo de trabajo: Foto ortogonal de referencia + toma de medidas críticas con calibre.
+- [x] Modularización (`module`) separando encastres exactos de geometría estética.
+- [x] Programar **Batch #2**: Réplica de un repuesto real con 2 variantes de tolerancia.
 - [ ] _[Ciclo Físico]_ Probar encastre real y ajustar variables si hace falta.
 - [ ] **Cierre Módulo 2:** Commit de repuesto validado.
 
