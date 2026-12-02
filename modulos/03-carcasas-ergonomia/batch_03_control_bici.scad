@@ -66,11 +66,11 @@ precinto_ancho  = 4.8;
 precinto_alto   = 2.2;
 
 // Modo de visualización y ayudas (en Fase 2 exportar en modo "impresion")
-modo_vista                  = "ensamblado"; // "ensamblado" | "impresion"
+modo_vista                  = "impresion";  // "ensamblado" | "impresion"
 incluir_mockups_impresion   = true;         // true = agrega dummies sólidos (LiPo, PCB, 3 switches) en modo "impresion"
 ver_corte_mitad             = false;
 ver_tapa                    = true;
-mostrar_electronica_ref     = true;
+mostrar_electronica_ref     = false;
 
 $fn = 48;
 
