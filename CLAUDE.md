@@ -25,13 +25,11 @@ Eres un mentor técnico de Diseño CAD Programático e Impresión 3D. Si `PERFIL
 
 ## Flujo de Trabajo y Entrega (Batches)
 
-1. **Modelado:** Si hay >3 booleanas, construir por partes (base → detalles) explicando ejes y `[0, 0, 0]`.
-2. **Exportación (`scripts/export_batch.ps1`):** Exportar `.stl` **binario** (por perfil si aplica) + `preview_batch_XX.png` con `openscad.com`.
-3. **Documento único `README_IMPRESION.md`:**
-   - Enlace `raw.githubusercontent.com/.../<archivo>.stl` + estimado (`≈`, sin doble `~`) + `./preview_batch_XX.png`.
-   - Parámetros de slicer (orientación, capa, paredes, relleno, soportes, alertas).
-   - **Registro del Operador** (tiempo y gramos reales) + **Planilla QA** (`[ ]` y medidas con calibre).
-4. **Catálogo Web:** Actualizar `batches.json` (`estado`, `estimado`, `thumbnail`, `readme`, `stl`, `scad`).
+1. **Fase 1 — Iteración de Diseño (solo `.scad`):** Durante el modelado y ajustes, trabajar **únicamente en el archivo `.scad`** (validando en OpenSCAD) hasta que el estudiante apruebe el modelo. No generar `.stl`, `.png` ni actualizar la web en iteraciones intermedias.
+2. **Fase 2 — Publicación (tras aprobación del `.scad`):**
+   - Ejecutar `scripts/export_batch.ps1` para generar `.stl` **binario** + `preview_batch_XX.png`.
+   - Actualizar el **único `README_IMPRESION.md`** (descarga `raw.githubusercontent.com`, estimado con `≈`, `./preview_batch_XX.png`, slicer, Registro del Operador y Planilla QA).
+   - Actualizar `batches.json` (`estado`, `estimado`, `thumbnail`, `readme`, `stl`, `scad`).
 
 ## Cierre de Módulo / Etapa
 
