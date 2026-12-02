@@ -1,6 +1,6 @@
 // =============================================================================
 // BATCH #3 (Módulo 3): Control Remoto BLE para Manillar de Bicicleta
-// Fase 1 — Paso 3: Fijación anti-empuje + Tapa snap-fit + Orificios de botones
+// Fase 1 — Paso 4: Keycaps + Bandeja porta-switches + Montura manillar
 // =============================================================================
 
 include <BOSL2/std.scad>
@@ -24,11 +24,11 @@ bat_alto   = 4.5;
 holgura_interna = 2.0;  // Espacio libre por lado alrededor de batería/PCB
 largo_extra_botones = 12.0; // Margen longitudinal extra para zona de 3 pulsadores
 espesor_pared   = 2.2;  // >= 5 perímetros con boquilla 0.4 mm
-espesor_piso    = 2.0;
+espesor_piso    = 3.2;  // Incluye 1.8 mm para canal cola de milano + 1.4 mm sólido
 
 // Ergonomía: plano superior inclinado hacia el pulgar (frente más bajo)
-alto_frente     = 14.0; // Altura en Y- (lado hacia el ciclista)
-alto_atras      = 21.0; // Altura en Y+ (lado hacia adelante)
+alto_frente     = 16.0; // Altura en Y- (lado hacia el ciclista)
+alto_atras      = 23.0; // Altura en Y+ (lado hacia adelante)
 radio_borde     = 4.0;  // Radio de esquinas verticales
 
 // Puerto USB-C en pared trasera (Y+)
@@ -44,11 +44,26 @@ espesor_labio   = 1.4;
 snap_saliente   = 0.6;  // Diente del clip lateral (en mm)
 snap_largo      = 8.0;
 
-// Pulsadores táctiles (3 en fila) y orificios de tapa
+// Pulsadores táctiles (3 en fila), bandeja porta-switches y tapitas (keycaps)
 btn_lado        = 6.0;
-btn_alto        = 4.5;
-btn_paso_y      = 12.0;
-btn_orificio_d  = 7.2;  // Diámetro del hueco para que asome la tapita (keycap)
+btn_cuerpo_h    = 3.5;  // Altura del cuerpo del switch (sin contar el vástago)
+btn_paso_y      = 11.5;
+btn_orificio_d  = 7.2;  // Diámetro del hueco en la tapa
+keycap_saliente = 1.2;  // Cuánto sobresale la tapita por encima de la tapa
+keycap_ala_h    = 1.2;  // Espesor del ala inferior anti-escape
+keycap_ala_d    = btn_orificio_d + 2.4;
+bandeja_piso_h  = 1.2;  // Piso de la bandeja debajo de cada switch
+bandeja_pared_h = 2.0;  // Altura de bolsillo que abraza el cuerpo 6x6 mm
+bandeja_largo   = 2 * btn_paso_y + btn_lado + 7.0;
+bandeja_ancho   = 23.0; // Calza dentro de int_ancho (24 mm) con 0.5 mm/lado
+
+// Montura al manillar (cola de milano desmontable + O-ring/precintos)
+d_manillar      = 22.2; // 22.2 mm zona de puños | 31.8 mm cerca del stem
+montura_largo   = 32.0;
+dovetail_ancho  = 11.0; // Ancho superior del trapecio cola de milano
+dovetail_alto   = 1.8;
+precinto_ancho  = 4.8;
+precinto_alto   = 2.2;
 
 // Modo de visualización y ayudas (en Fase 2 exportar en modo "impresion")
 modo_vista              = "ensamblado"; // "ensamblado" | "impresion"
@@ -78,8 +93,9 @@ z_base_pcb      = z_base_bat + bat_alto + 1.0; // 1.0 mm de margen sobre la LiPo
 y_centro_pcb    = int_largo / 2 - pcb_largo / 2 - holgura_pcb;
 y_centro_bat    = -int_largo / 2 + bat_largo / 2 + 1.5;
 
-// Centro Y de los 3 pulsadores (en coordenadas de la tapa inclinada)
-y_centro_btns   = -2.0;
+// Centro Y de los 3 pulsadores (en coordenadas de la tapa; al rotar 180° queda en -y_centro_btns)
+y_centro_btns   = 3.0;
+keycap_d        = btn_orificio_d - 2 * holgura_pcb;
 
 // -----------------------------------------------------------------------------
 // 3. MÓDULOS DE GEOMETRÍA
@@ -155,10 +171,13 @@ module rieles_pcb() {
             cuboid([ancho_rieles + 0.2, pcb_largo, alto_guia], anchor=BOTTOM);
     }
 
-    // Tope frontal en Y- para que al enchufar el USB-C el PCB no se deslice hacia adentro
+    // Topes frontales en Y- integrados a los rieles laterales (encima de la LiPo, sin flotar)
     y_tope_frontal = y_centro_pcb - pcb_largo / 2 - holgura_pcb - 0.8;
-    translate([0, y_tope_frontal, z_base_pcb])
-        cuboid([pcb_ancho * 0.6, 1.6, alto_guia], rounding=0.4, edges="Z", anchor=BOTTOM);
+    for (sx = [-1, 1]) {
+        translate([sx * (int_ancho / 2 - (ancho_rieles + 1.5) / 2), y_tope_frontal, z_base_pcb - 0.8])
+            cuboid([ancho_rieles + 1.7, 1.6, alto_guia + 0.8],
+                   chamfer=0.8, edges=[BOTTOM + (sx > 0 ? LEFT : RIGHT)], anchor=BOTTOM);
+    }
 }
 
 // Volumen de corte para el puerto USB-C en la pared trasera (Y+)
@@ -187,14 +206,16 @@ module electronica_referencia() {
         translate([0, y_centro_pcb + pcb_largo / 2 - 3.5, z_base_pcb + 1.6])
             cuboid([9.0, 7.5, 3.2], rounding=1.0, edges="Y", anchor=BOTTOM);
 
-    // 3 pulsadores táctiles orientados según la pendiente superior
-    %color("Crimson", 0.75)
-        translate([0, y_centro_btns, (alto_frente + alto_atras) / 2 - 3.5])
-            rotate([angulo_pendiente, 0, 0])
+    // 3 pulsadores táctiles alojados en la bandeja porta-switches
+    z_media = (alto_frente + alto_atras) / 2;
+    translate([0, 0, z_media])
+        rotate([angulo_pendiente, 0, 0]) {
+            %color("Crimson", 0.8)
                 for (i = [-1, 0, 1]) {
-                    translate([0, i * btn_paso_y, 0])
-                        cuboid([btn_lado, btn_lado, btn_alto], anchor=TOP);
+                    translate([0, -y_centro_btns + i * btn_paso_y, -keycap_ala_h])
+                        cuboid([btn_lado, btn_lado, btn_cuerpo_h], anchor=TOP);
                 }
+        }
 }
 
 // Muescas internas en las paredes laterales de la carcasa donde encastran los clips
@@ -251,6 +272,132 @@ module tapa_superior_local() {
     }
 }
 
+// Pilares internos con pernos guía para sostener la bandeja porta-switches
+module pilares_botones() {
+    z_media = (alto_frente + alto_atras) / 2;
+    descuento_stack = keycap_ala_h + btn_cuerpo_h + bandeja_piso_h;
+
+    for (sy = [-1, 1]) {
+        y_pilar = -y_centro_btns + sy * (bandeja_largo / 2 - 2.2);
+        z_techo_pilar = z_media + y_pilar * tan(angulo_pendiente) - descuento_stack;
+        for (sx = [-1, 1]) {
+            x_pilar = sx * (int_ancho / 2 - 1.6);
+            translate([x_pilar, y_pilar, z_base_bat]) {
+                // Pilar de apoyo
+                cyl(h=z_techo_pilar - z_base_bat, d=3.0, anchor=BOTTOM);
+                // Perno guía superior que encastra en la bandeja
+                translate([0, 0, z_techo_pilar - z_base_bat])
+                    cyl(h=1.8, d=1.9, chamfer2=0.4, anchor=BOTTOM);
+            }
+        }
+    }
+}
+
+// Bandeja porta-switches imprimible (reemplaza la plaqueta perforada).
+// En local apoya plana en Z = 0; aloja los 3 pulsadores 6x6 a presión con ranuras para patitas/cables.
+module bandeja_switches_local() {
+    h_total = bandeja_piso_h + bandeja_pared_h;
+    lado_bolsillo = btn_lado + 2 * holgura_tapa;
+
+    difference() {
+        cuboid([bandeja_ancho, bandeja_largo, h_total], rounding=1.5, edges="Z", anchor=BOTTOM);
+
+        // 3 alojamientos con ranuras pasantes para patitas y cables
+        for (i = [-1, 0, 1]) {
+            y_sw = i * btn_paso_y;
+            // Cavidad superior para el cuerpo 6x6 mm
+            translate([0, y_sw, bandeja_piso_h])
+                cuboid([lado_bolsillo, lado_bolsillo, bandeja_pared_h + $profile_eps], anchor=BOTTOM);
+
+            // 2 ranuras pasantes laterales para bajar patitas y soldar cables por debajo
+            for (sx = [-1, 1]) {
+                translate([sx * 3.3, y_sw, -$profile_eps])
+                    cuboid([1.6, 5.2, bandeja_piso_h + 2 * $profile_eps], anchor=BOTTOM);
+            }
+        }
+
+        // 4 orificios en las esquinas para encastrar en los pernos de los pilares
+        for (sy = [-1, 1], sx = [-1, 1]) {
+            translate([sx * (int_ancho / 2 - 1.6), sy * (bandeja_largo / 2 - 2.2), -$profile_eps])
+                cyl(h=h_total + 2 * $profile_eps, d=2.3, anchor=BOTTOM);
+        }
+    }
+}
+
+// Canal hembra cola de milano en la base (Z=0..dovetail_alto) abierto hacia Y- (frente)
+// Permite deslizar y retirar el control remoto de la montura fija en el manillar.
+module canal_montura() {
+    w_boca = dovetail_ancho - 2 * dovetail_alto + 2 * holgura_pcb; // Boca más angosta abajo
+    w_techo = dovetail_ancho + 2 * holgura_pcb;                     // Techo más ancho adentro
+    l_canal = ext_largo * 0.72;
+
+    translate([0, -ext_largo / 2 + l_canal / 2 - $profile_eps, -$profile_eps])
+        rotate([90, 0, 0])
+            linear_extrude(height=l_canal, center=true)
+                polygon([
+                    [-w_boca / 2, 0],
+                    [ w_boca / 2, 0],
+                    [ w_techo / 2, dovetail_alto + $profile_eps],
+                    [-w_techo / 2, dovetail_alto + $profile_eps]
+                ]);
+}
+
+// Tapita (keycap) tipo "sombrero de copa": ala inferior atrapada bajo la tapa (no se sale)
+module keycap_boton() {
+    alto_cil = espesor_tapa + keycap_saliente;
+    union() {
+        // Ala inferior anti-escape (apoya en Z = 0 cuando se imprime)
+        cyl(h=keycap_ala_h, d=keycap_ala_d, anchor=BOTTOM);
+
+        // Vástago superior con bisel cómodo para el pulgar
+        translate([0, 0, keycap_ala_h])
+            cyl(h=alto_cil, d=keycap_d, chamfer2=0.5, anchor=BOTTOM);
+    }
+}
+
+// Montura curva al manillar con riel cola de milano arriba y ranuras para precintos/O-ring.
+// En su sistema local está apoyada de costado (eje del manillar en Z) para imprimir sin soportes.
+module montura_manillar_local() {
+    r_man = d_manillar / 2;
+    espesor_cresta    = 4.5; // Espesor mínimo sobre la cresta del manillar
+    abrazadera_bajada = 4.5; // Cuánto baja abrazando los costados del tubo
+    alto_bloque       = espesor_cresta + abrazadera_bajada;
+    y_centro_bloque   = r_man - abrazadera_bajada + alto_bloque / 2;
+    ancho_silla       = ext_ancho;
+    w_boca            = dovetail_ancho - 2 * dovetail_alto;
+    w_techo           = dovetail_ancho;
+
+    difference() {
+        linear_extrude(height=montura_largo) {
+            difference() {
+                union() {
+                    // Cuerpo curvo que abraza el manillar
+                    translate([0, y_centro_bloque])
+                        square([ancho_silla, alto_bloque], center=true);
+
+                    // Riel macho cola de milano en la parte superior (+Y local)
+                    translate([0, r_man + espesor_cresta])
+                        polygon([
+                            [-w_boca / 2, 0],
+                            [ w_boca / 2, 0],
+                            [ w_techo / 2, dovetail_alto - 0.15],
+                            [-w_techo / 2, dovetail_alto - 0.15]
+                        ]);
+                }
+
+                // Arco inferior que abraza el manillar
+                circle(r=r_man);
+            }
+        }
+
+        // 2 ranuras transversales para pasar precintos u O-ring de goma
+        for (sz = [montura_largo * 0.25, montura_largo * 0.75]) {
+            translate([0, r_man + espesor_cresta / 2, sz])
+                cuboid([ancho_silla + 2 * $profile_eps, precinto_alto, precinto_ancho], anchor=CENTER);
+        }
+    }
+}
+
 // -----------------------------------------------------------------------------
 // 4. ENSAMBLAJE / PREVIEW
 // -----------------------------------------------------------------------------
@@ -260,9 +407,11 @@ module carcasa_completa() {
             carcasa_base();
             topes_bateria();
             rieles_pcb();
+            pilares_botones();
         }
         calado_usbc();
         muescas_snap_carcasa();
+        canal_montura();
     }
 }
 
@@ -276,17 +425,72 @@ module tapa_ensamblada() {
                         tapa_superior_local();
 }
 
+module keycaps_ensamblados() {
+    z_media = (alto_frente + alto_atras) / 2;
+    color("OrangeRed")
+        translate([0, 0, z_media])
+            rotate([angulo_pendiente, 0, 0])
+                for (i = [-1, 0, 1]) {
+                    // tapa_ensamblada() rota 180° en X, lo que invierte el signo de Y
+                    translate([0, -y_centro_btns + i * btn_paso_y, -keycap_ala_h])
+                        keycap_boton();
+                }
+}
+
+module montura_ensamblada() {
+    r_man = d_manillar / 2;
+    espesor_cresta = 4.5;
+    color("DimGray")
+        translate([0, -ext_largo / 2 + montura_largo, -(r_man + espesor_cresta)])
+            rotate([90, 0, 0])
+                montura_manillar_local();
+}
+
+module bandeja_ensamblada() {
+    z_media = (alto_frente + alto_atras) / 2;
+    z_base_bandeja = -(keycap_ala_h + btn_cuerpo_h + bandeja_piso_h);
+    color("OliveDrab")
+        translate([0, 0, z_media])
+            rotate([angulo_pendiente, 0, 0])
+                translate([0, -y_centro_btns, z_base_bandeja])
+                    bandeja_switches_local();
+}
+
 module escena_completa() {
     if (modo_vista == "impresion") {
+        // 1. Carcasa boca arriba en Z=0
         carcasa_completa();
+
+        // 2. Tapa boca abajo en Z=0
         color("SteelBlue")
             translate([ext_ancho + 8.0, 0, 0])
                 tapa_superior_local();
+
+        // 3. Montura de costado en Z=0 (cero soportes)
+        color("DimGray")
+            translate([-ext_ancho - 10.0, -28.0, 0])
+                montura_manillar_local();
+
+        // 4. Bandeja porta-switches plana en Z=0
+        color("OliveDrab")
+            translate([-ext_ancho - 10.0, 14.0, 0])
+                bandeja_switches_local();
+
+        // 5. 3 keycaps en Z=0
+        color("OrangeRed")
+            for (i = [-1, 0, 1]) {
+                translate([ext_ancho + 8.0, ext_largo / 2 + 12.0, 0])
+                    translate([i * (keycap_ala_d + 3.0), 0, 0])
+                        keycap_boton();
+            }
     } else {
         carcasa_completa();
+        bandeja_ensamblada();
         if (ver_tapa) {
             tapa_ensamblada();
+            keycaps_ensamblados();
         }
+        montura_ensamblada();
     }
 }
 
@@ -295,10 +499,11 @@ if (mostrar_electronica_ref && modo_vista == "ensamblado") {
 }
 
 if (ver_corte_mitad) {
+    z_corte_min = -(d_manillar + 15);
     difference() {
         escena_completa();
-        translate([0, -ext_largo, -$profile_eps])
-            cube([ext_ancho * 2, ext_largo * 2, alto_atras + 20]);
+        translate([0, -ext_largo, z_corte_min])
+            cube([ext_ancho * 2, ext_largo * 2, alto_atras - z_corte_min + 20]);
     }
 } else {
     escena_completa();
