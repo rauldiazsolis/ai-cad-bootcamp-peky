@@ -52,6 +52,9 @@ d_ext_tapon = d_int_tapon + 2 * espesor_pared;
 d_ext_base  = d_int_tapon + 6 * espesor_pared;
 d_ext_top   = d_int_tapon + 2 * espesor_pared;
 chaflan_entrada = profile_chaflan_elefante(perfil_material);
+// Factores de forma de la cúpula Bézier (0..1, sin números mágicos)
+tension_cupula_base = 0.55; // Continuidad tangente (G1) desde la pendiente del cono
+tension_cupula_cima = 0.55; // Amplitud horizontal al llegar a la cima
 
 // -----------------------------------------------------------------------------
 // COMPONENTE 1 (FUNCIONAL): Tubo cilíndrico abierto hasta Z = alto_cuello
@@ -88,10 +91,11 @@ module carcasa_estetica() {
     h_cupula   = z_cima - alto_cuello;
     pendiente_r = (r_ext_base - r_ext_top) / alto_cuello;
 
+    // Curva Bézier cúbica con tangente exacta (G1) igual a pendiente_r en Z = alto_cuello
     curva_ext = bezpath_curve([
         [r_ext_top, alto_cuello],
-        [r_ext_top - pendiente_r * h_cupula * 0.25, z_cima - h_cupula * 0.30],
-        [r_ext_top * 0.55, z_cima],
+        [r_ext_top - pendiente_r * h_cupula * tension_cupula_base, alto_cuello + h_cupula * tension_cupula_base],
+        [r_ext_top * tension_cupula_cima, z_cima],
         [0, z_cima]
     ], splinesteps = 28);
 
@@ -102,8 +106,8 @@ module carcasa_estetica() {
 
     curva_int = bezpath_curve([
         [r_int_top, alto_cuello],
-        [r_int_top - pendiente_r * h_cupula_int * 0.25, z_cima_int - h_cupula_int * 0.30],
-        [r_int_top * 0.55, z_cima_int],
+        [r_int_top - pendiente_r * h_cupula_int * tension_cupula_base, alto_cuello + h_cupula_int * tension_cupula_base],
+        [r_int_top * tension_cupula_cima, z_cima_int],
         [0, z_cima_int]
     ], splinesteps = 28);
 
