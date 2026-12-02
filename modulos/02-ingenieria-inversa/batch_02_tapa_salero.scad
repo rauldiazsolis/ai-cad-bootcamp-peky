@@ -1,6 +1,6 @@
 // =============================================================================
 // Módulo 2 - Batch #2: Tapa de Salero ("Sombrerito")
-// Modelo paramétrico mínimo y acoplado (8 parámetros físicos + perfil):
+// Modelo paramétrico mínimo y acoplado:
 //   - d_int_tapon = d_cuello + 2 * saliente_relieve + holgura_deslizante
 //   - d_ext_base  = d_int_tapon + 6 * espesor_pared  (pared + aire + pared en Z = 0)
 //   - d_ext_top   = d_int_tapon + 2 * espesor_pared  (se funde exacto en Z = alto_cuello)
@@ -38,6 +38,20 @@ espesor_ala = 1.7; // [1:0.1:4]
 // Diámetro del cordón redondeado del borde del ala en mm
 d_borde_ala = 2.0; // [1:0.1:4]
 
+/* [4. Marca en Relieve] */
+// Activar o desactivar texto curvo sobre la cúpula
+mostrar_marca = true;
+// Texto a grabar en relieve
+texto_marca = "pokitín";
+// Altura del relieve sobre la cúpula en mm
+altura_relieve_marca = 0.6; // [0.4:0.1:1.2]
+// Radio del arco donde se ubican las letras en mm
+radio_arco_marca = 10.5; // [6:0.5:15]
+// Tamaño de fuente en mm
+tamano_letra_marca = 4.5; // [3.5:0.2:7.0]
+// Paso angular base por carácter ancho en grados (escalado por ancho de cada letra)
+paso_angular_marca = 22.0; // [10:1:25]
+
 /* [Ayudas Visuales (Solo Preview)] */
 ver_corte_mitad = true;
 mostrar_cuello_ref = true;
@@ -49,33 +63,48 @@ $fn = 64; // [32:16:128]
 d_cuello_efectivo = d_cuello + 2 * saliente_relieve;
 d_int_tapon = d_cuello_efectivo + profile_holgura_deslizante(perfil_material);
 d_ext_tapon = d_int_tapon + 2 * espesor_pared;
-d_ext_base  = d_int_tapon + 6 * espesor_pared;
-d_ext_top   = d_int_tapon + 2 * espesor_pared;
+d_ext_base = d_int_tapon + 6 * espesor_pared;
+d_ext_top = d_int_tapon + 2 * espesor_pared;
 chaflan_entrada = profile_chaflan_elefante(perfil_material);
-// Factores de forma de la cúpula Bézier (0..1, sin números mágicos)
+
+// Factores de forma de la cúpula Bézier (0..1)
 tension_cupula_base = 0.55; // Continuidad tangente (G1) desde la pendiente del cono
 tension_cupula_cima = 0.55; // Amplitud horizontal al llegar a la cima
+fuente_marca = "Impact";
+
+// -----------------------------------------------------------------------------
+// HELPER: Curva Bézier de la cúpula (reutilizada en carcasa y recorte de marca)
+// -----------------------------------------------------------------------------
+function puntos_cupula_bezier(r_inicio, z_inicio, z_fin, pendiente_r) =
+  let (h = z_fin - z_inicio) bezpath_curve(
+    [
+      [r_inicio, z_inicio],
+      [r_inicio - pendiente_r * h * tension_cupula_base, z_inicio + h * tension_cupula_base],
+      [r_inicio * tension_cupula_cima, z_fin],
+      [0, z_fin],
+    ], splinesteps=28
+  );
 
 // -----------------------------------------------------------------------------
 // COMPONENTE 1 (FUNCIONAL): Tubo cilíndrico abierto hasta Z = alto_cuello
 // -----------------------------------------------------------------------------
 module tapon_funcional() {
-    color("DodgerBlue")
+  color("DodgerBlue")
     difference() {
-        cyl(
-            h = alto_cuello,
-            d = d_ext_tapon,
-            chamfer1 = chaflan_entrada,
-            anchor = BOTTOM
-        );
+      cyl(
+        h=alto_cuello,
+        d=d_ext_tapon,
+        chamfer1=chaflan_entrada,
+        anchor=BOTTOM
+      );
 
-        translate([0, 0, -$profile_eps])
-            cyl(
-                h = alto_cuello + 2 * $profile_eps,
-                d = d_int_tapon,
-                chamfer1 = -chaflan_entrada,
-                anchor = BOTTOM
-            );
+      translate([0, 0, -$profile_eps])
+        cyl(
+          h=alto_cuello + 2 * $profile_eps,
+          d=d_int_tapon,
+          chamfer1=-chaflan_entrada,
+          anchor=BOTTOM
+        );
     }
 }
 
@@ -83,49 +112,90 @@ module tapon_funcional() {
 // COMPONENTE 2 (ESTÉTICO): Cono (Z=0..alto_cuello) + Cúpula Bézier + Ala
 // -----------------------------------------------------------------------------
 module carcasa_estetica() {
-    r_ext_base = d_ext_base / 2;
-    r_ext_top  = d_ext_top / 2;
-    r_ala_ext  = r_ext_base + ancho_ala;
-    r_borde    = d_borde_ala / 2;
-    z_cima     = max(altura_total, alto_cuello + 3.0);
-    h_cupula   = z_cima - alto_cuello;
-    pendiente_r = (r_ext_base - r_ext_top) / alto_cuello;
+  r_ext_base = d_ext_base / 2;
+  r_ext_top = d_ext_top / 2;
+  r_ala_ext = r_ext_base + ancho_ala;
+  r_borde = d_borde_ala / 2;
+  z_cima = max(altura_total, alto_cuello + 3.0);
+  pendiente_r = (r_ext_base - r_ext_top) / alto_cuello;
 
-    // Curva Bézier cúbica con tangente exacta (G1) igual a pendiente_r en Z = alto_cuello
-    curva_ext = bezpath_curve([
-        [r_ext_top, alto_cuello],
-        [r_ext_top - pendiente_r * h_cupula * tension_cupula_base, alto_cuello + h_cupula * tension_cupula_base],
-        [r_ext_top * tension_cupula_cima, z_cima],
-        [0, z_cima]
-    ], splinesteps = 28);
+  curva_ext = puntos_cupula_bezier(r_ext_top, alto_cuello, z_cima, pendiente_r);
+  curva_int = puntos_cupula_bezier(
+    r_ext_top - espesor_pared,
+    alto_cuello,
+    z_cima - espesor_pared,
+    pendiente_r
+  );
 
-    r_int_base   = r_ext_base - espesor_pared;
-    r_int_top    = r_ext_top - espesor_pared; // == d_int_tapon / 2 (empalme exacto)
-    z_cima_int   = z_cima - espesor_pared;
-    h_cupula_int = z_cima_int - alto_cuello;
+  perfil_pared_ext = concat(
+    [[r_ext_base, 0]],
+    curva_ext,
+    reverse(curva_int),
+    [[r_ext_base - espesor_pared, 0]]
+  );
 
-    curva_int = bezpath_curve([
-        [r_int_top, alto_cuello],
-        [r_int_top - pendiente_r * h_cupula_int * tension_cupula_base, alto_cuello + h_cupula_int * tension_cupula_base],
-        [r_int_top * tension_cupula_cima, z_cima_int],
-        [0, z_cima_int]
-    ], splinesteps = 28);
-
-    perfil_pared_ext = concat(
-        [[r_ext_base, 0]],
-        curva_ext,
-        reverse(curva_int),
-        [[r_int_base, 0]]
-    );
-
-    color("Gold")
+  color("Gold")
     rotate_extrude() {
-        polygon(perfil_pared_ext);
+      polygon(perfil_pared_ext);
 
-        translate([r_ext_base - 0.5, 0])
-            square([ancho_ala + 0.5, espesor_ala]);
-        translate([r_ala_ext, r_borde])
-            circle(r = r_borde);
+      translate([r_ext_base - 0.5, 0])
+        square([ancho_ala + 0.5, espesor_ala]);
+      translate([r_ala_ext, r_borde])
+        circle(r=r_borde);
+    }
+}
+
+// Anchos relativos aproximados para kerning proporcional en arco
+function _ancho_rel_char(c) =
+  : (c == "i" || c == "í" || c == "l" || c == "I") ? 0.55
+  : (c == "t" || c == "f" || c == "r") ? 0.70
+  : (c == "m" || c == "w" || c == "M" || c == "W") ? 1.35 : 1.05;
+
+function _angulos_arco(txt, paso) =
+  let (
+    pesos = [for (i = [0:len(txt) - 1]) _ancho_rel_char(txt[i])],
+    acum = cumsum([0, each [for (i = [0:len(pesos) - 2]) (pesos[i] + pesos[i + 1]) / 2]]),
+    total = acum[len(acum) - 1]
+  ) [for (a = acum) (a - total / 2) * paso];
+
+// -----------------------------------------------------------------------------
+// COMPONENTE 3 (DETALLE): Marca en relieve adaptada a la curvatura de la cúpula
+// -----------------------------------------------------------------------------
+module marca_pokitin() {
+  r_ext_base = d_ext_base / 2;
+  r_ext_top = d_ext_top / 2;
+  z_cima = max(altura_total, alto_cuello + 3.0);
+  pendiente_r = (r_ext_base - r_ext_top) / alto_cuello;
+  curva_ext = puntos_cupula_bezier(r_ext_top, alto_cuello, z_cima, pendiente_r);
+  angulos = _angulos_arco(texto_marca, paso_angular_marca);
+
+  color("DarkOrange")
+    intersection() {
+      // 1. Cáscara límite: solo entre la superficie exterior (-0.2 mm anclaje) y +altura_relieve_marca
+      //    (evita por completo que las letras invadan el hueco interior)
+      difference() {
+        translate([0, 0, altura_relieve_marca])
+          rotate_extrude()
+            polygon(concat([[0, alto_cuello], [r_ext_top, alto_cuello]], curva_ext));
+
+        translate([0, 0, -0.25])
+          rotate_extrude()
+            polygon(concat([[0, alto_cuello - 1], [r_ext_top, alto_cuello - 1]], curva_ext));
+      }
+
+      // 2. Letras en arco inferior (base hacia el borde, cabeza hacia el centro)
+      translate([0, 0, alto_cuello])
+        linear_extrude(height=(z_cima - alto_cuello) + altura_relieve_marca + 1.0)for (i = [0:len(texto_marca) - 1]) {
+          rotate([0, 0, angulos[i]])
+            translate([0, -radio_arco_marca, 0])
+              text(
+                texto_marca[i],
+                size=tamano_letra_marca,
+                halign="center",
+                valign="center",
+                font=fuente_marca
+              );
+        }
     }
 }
 
@@ -133,14 +203,14 @@ module carcasa_estetica() {
 // REFERENCIA VISUAL (%): Cuello del salero (no forma parte del STL final)
 // -----------------------------------------------------------------------------
 module cuello_referencia() {
-    %color("Ivory", 0.5)
+  %color("Ivory", 0.5)
     union() {
-        cyl(h = alto_cuello, d = d_cuello, anchor = BOTTOM);
-        for (i = [0 : 4]) {
-            rotate([0, 0, i * 72])
-                translate([d_cuello / 2, 0, alto_cuello / 2])
-                    cuboid([saliente_relieve * 2, 1.0, 8.0]);
-        }
+      cyl(h=alto_cuello, d=d_cuello, anchor=BOTTOM);
+      for (i = [0:4]) {
+        rotate([0, 0, i * 72])
+          translate([d_cuello / 2, 0, alto_cuello / 2])
+            cuboid([saliente_relieve * 2, 1.0, 8.0]);
+      }
     }
 }
 
@@ -148,22 +218,25 @@ module cuello_referencia() {
 // ENSAMBLAJE COMPLETO
 // -----------------------------------------------------------------------------
 module pieza_completa() {
-    union() {
-        tapon_funcional();
-        carcasa_estetica();
+  union() {
+    tapon_funcional();
+    carcasa_estetica();
+    if (mostrar_marca) {
+      marca_pokitin();
     }
+  }
 }
 
 if (mostrar_cuello_ref) {
-    cuello_referencia();
+  cuello_referencia();
 }
 
 if (ver_corte_mitad) {
-    difference() {
-        pieza_completa();
-        translate([-50, -50, -$profile_eps])
-            cube([100, 50, max(alto_cuello, altura_total) + 2 * $profile_eps]);
-    }
-} else {
+  difference() {
     pieza_completa();
+    translate([-50, -50, -$profile_eps])
+      cube([100, 50, max(alto_cuello, altura_total) + 2 * $profile_eps]);
+  }
+} else {
+  pieza_completa();
 }
