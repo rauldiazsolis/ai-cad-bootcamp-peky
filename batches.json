@@ -11,7 +11,8 @@
       "estimado": "≈ 18–23 g PLA (6–7.7 m) · ≈ 35–55 min",
       "thumbnail": "modulos/01-calibracion-fdm/preview_batch_01.png",
       "readme": "modulos/01-calibracion-fdm/README_IMPRESION.md",
-      "stl": "modulos/01-calibracion-fdm/batch_01_calibracion.stl"
+      "stl": "modulos/01-calibracion-fdm/batch_01_calibracion.stl",
+      "scad": "modulos/01-calibracion-fdm/batch_01_calibracion.scad"
     }
   ]
 }

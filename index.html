@@ -568,6 +568,7 @@
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script>
     const RAW_BASE = "https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/";
+    const GH_BLOB_BASE = "https://github.com/rauldiazsolis/ai-cad-bootcamp-peky/blob/main/";
     const themeBtns = document.querySelectorAll(".theme-btn");
     const savedTheme = localStorage.getItem("cad_theme") || "auto";
 
@@ -642,6 +643,7 @@
             <div class="card-actions">
               <a class="btn btn-primary" href="?doc=${encodeURIComponent(b.readme)}">Ver Instrucciones / QA</a>
               ${b.stl ? `<a class="btn" href="${RAW_BASE + b.stl}" download>Descargar STL</a>` : ""}
+              ${b.scad ? `<a class="btn" href="${GH_BLOB_BASE + b.scad}" target="_blank" rel="noopener">Ver código (.scad)</a>` : ""}
             </div>
           </div>
         </article>
@@ -703,6 +705,7 @@
             <a class="btn" href="./">← Índice</a>
             ${batchMeta && batchMeta.stl ? `<button class="btn" type="button" id="open3dBtn">Vista 3D</button>` : ""}
             ${batchMeta && batchMeta.stl ? `<a class="btn btn-primary" href="${RAW_BASE + batchMeta.stl}" download>Descargar STL</a>` : ""}
+            ${batchMeta && batchMeta.scad ? `<a class="btn" href="${GH_BLOB_BASE + batchMeta.scad}" target="_blank" rel="noopener">Ver código (.scad)</a>` : ""}
             <button class="btn" type="button" onclick="window.print()">Imprimir / PDF</button>
           </div>
         </div>
