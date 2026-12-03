@@ -2,8 +2,8 @@
 
 ## Estado Actual
 
-- **Módulo activo:** Módulo 1: Fundamentos de OpenSCAD y Calibración Física (`modulos/01-calibracion-fdm/`)
-- **Batch pendiente de impresión:** Batch #1 (`batch_01_calibracion.scad`) — Listo para exportar `.stl` y enviar a operador
+- **Módulo activo:** Módulo 2 (Tapa de salero) y Módulo 3 (Control remoto BLE) — Pendientes de ciclo físico
+- **Batches pendientes de impresión:** Batch #2 (`batch_02_tapa_salero.stl`) y Batch #3 (`batch_03_control_bici.stl`)
 
 ---
 
@@ -20,8 +20,8 @@
 - [x] Teoría aplicada: Propiedades del filamento base (PLA), contracción, voladizos a 45° y resistencia entre capas.
 - [x] Programar **Batch #1 (`batch_01_calibracion.scad`)**: Peine de tolerancias (3–10 mm con holguras `+0.1` a `+0.4 mm`) + puente de voladizos.
 - [x] Exportar `.stl` y redactar `README_IMPRESION.md` para el operador de impresión.
-- [ ] _[Ciclo Físico]_ Recibir piezas, medir con calibre y registrar resultados en `CALIBRACION.md`.
-- [ ] **Cierre Módulo 1:** Commit de calibración completada.
+- [x] _[Ciclo Físico]_ Recibir piezas, medir con calibre y registrar resultados en `CALIBRACION.md`.
+- [x] **Cierre Módulo 1:** Commit de calibración completada.
 
 ## Módulo 2: Ingeniería Inversa de Repuestos (`modulos/02-ingenieria-inversa/`)
 
@@ -33,9 +33,9 @@
 
 ## Módulo 3: Carcasas Electrónicas y Ergonomía (`modulos/03-carcasas-ergonomia/`)
 
-- [ ] Uso de BOSL2 (`cuboid` con chaflanes/redondeos, _snap-fits_, postes para tornillos e insertos _heat-set_).
+- [x] Uso de BOSL2 (`cuboid` con chaflanes/redondeos, _snap-fits_, postes para tornillos e insertos _heat-set_).
 - [ ] Ciencia de materiales: Cuándo migrar de PLA a PETG, ASA (calor/UV exterior) o TPU (flexible). Elección de boquillas.
-- [ ] Programar **Batch #3**: Prototipo de carcasa ergonómica para microcontrolador / módulo de teclado (alojamiento de PCB, recorte USB-C, tapa a presión o tornillos).
+- [x] Programar **Batch #3**: Prototipo de carcasa ergonómica para microcontrolador / módulo de teclado (alojamiento de PCB, recorte USB-C, tapa a presión o tornillos).
 - [ ] _[Ciclo Físico]_ Validar ergonomía, cierre de tapa y calce.
 - [ ] **Cierre Módulo 3:** Commit de carcasa prototipo.
 

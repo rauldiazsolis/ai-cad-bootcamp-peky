@@ -7,7 +7,7 @@
       "modulo": "Módulo 1 · Calibración FDM",
       "titulo": "Batch #1: Calibración Física (Peine, Perno, Bloque X> y Voladizos)",
       "descripcion": "Placa única para calibrar holguras reales (+0.10 a +0.40 mm), desviación dimensional X/Y/Z (20×20×10 mm), límite de voladizos (30°–65°) y puente de 20 mm sin soportes.",
-      "estado": "pendiente",
+      "estado": "aprobado",
       "estimado": "≈ 18–23 g PLA (6–7.7 m) · ≈ 35–55 min",
       "thumbnail": "modulos/01-calibracion-fdm/preview_batch_01.png",
       "readme": "modulos/01-calibracion-fdm/README_IMPRESION.md",

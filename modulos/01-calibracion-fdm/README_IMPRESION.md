@@ -27,51 +27,51 @@
 
 | Dato | Estimado | Real (Slicer / Máquina) |
 | :--- | :--- | :--- |
-| **Tiempo de impresión** | ≈ 35–55 min | `___ h ___ min` |
-| **Consumo de filamento** | ≈ 18–23 g (6–7.7 m) | `___ g` (`___ m`) |
-| **Material / Marca / Temp.** | PLA 200–210 °C / cama 60 °C | `_______________` |
-| **Incidencias (IA, despegue, hilos)** | — | `_______________` |
+| **Tiempo de impresión** | ≈ 35–55 min | `1 h 03 min` |
+| **Consumo de filamento** | ≈ 18–23 g (6–7.7 m) | `21.03 g` |
+| **Material / Marca / Temp.** | PLA 200–210 °C / cama 60 °C | `PLA marca 3n3` |
+| **Incidencias (IA, despegue, hilos)** | — | `Ninguna (puente con pandeo muy leve)` |
 
 ---
 
 ## 3. Planilla de Control de Calidad (QA) — Al recibir las piezas
 
-- **Fecha de recepción:** `____-__-__`
-- **Veredicto del Batch:** `[ ] APROBADO (pasa a CALIBRACION.md)` / `[ ] REQUIERE AJUSTE`
+- **Fecha de recepción:** `2026-12-02`
+- **Veredicto del Batch:** `[x] APROBADO (pasa a CALIBRACION.md)` / `[ ] REQUIERE AJUSTE`
 
 ### A. Inspección Visual y Funcional
 
 | Prueba | Criterio de Evaluación | Resultado | Notas |
 | :--- | :--- | :--- | :--- |
-| **Adherencia primera capa** | Sin *warping* ni *elephant's foot* severo | `[ ] OK  [ ] Fallo` | |
-| **Legibilidad de etiquetas** | Números `10..40`, `X>` y ángulos legibles | `[ ] OK  [ ] Fallo` | |
-| **Puente horizontal (20 mm)** | Hilos inferiores aceptables sin colapso | `[ ] OK  [ ] Fallo` | |
+| **Adherencia primera capa** | Sin *warping* ni *elephant's foot* severo | `[x] OK  [ ] Fallo` | |
+| **Legibilidad de etiquetas** | Números `10..40`, `X>` y ángulos legibles | `[x] OK  [ ] Fallo` | |
+| **Puente horizontal (20 mm)** | Hilos inferiores aceptables sin colapso | `[x] OK  [ ] Fallo` | Pandeo muy leve |
 
 ### B. Medición Dimensional (Calibre / Pie de Rey)
 
 | Geometría | Nominal CAD | Medido Real | Desviación (Real - CAD) |
 | :--- | :--- | :--- | :--- |
-| **Bloque `X>` — Eje X** | `20.00 mm` | `_____ mm` | `_____ mm` |
-| **Bloque `X>` — Eje Y** | `20.00 mm` | `_____ mm` | `_____ mm` |
-| **Bloque `X>` — Eje Z** | `10.00 mm` | `_____ mm` | `_____ mm` |
-| **Perno de prueba (Ø)** | `8.00 mm` | `_____ mm` | `_____ mm` |
+| **Bloque `X>` — Eje X** | `20.00 mm` | `20.01 mm` | `+0.01 mm` |
+| **Bloque `X>` — Eje Y** | `20.00 mm` | `20.02 mm` | `+0.02 mm` |
+| **Bloque `X>` — Eje Z** | `10.00 mm` | `10.06 mm` | `+0.06 mm` |
+| **Perno de prueba (Ø)** | `8.00 mm` | `—` | `—` |
 
 ### C. Prueba de Encastres (Perno Ø 8.00 mm vs. Peine)
 
 | Agujero | Holgura CAD | Encastre |
 | :--- | :--- | :--- |
-| **`10`** | `+0.10 mm` | `[ ] No entra  [ ] A presión  [ ] Deslizante  [ ] Suelto` |
-| **`15`** | `+0.15 mm` | `[ ] No entra  [ ] A presión  [ ] Deslizante  [ ] Suelto` |
-| **`20`** | `+0.20 mm` | `[ ] No entra  [ ] A presión  [ ] Deslizante  [ ] Suelto` |
-| **`25`** | `+0.25 mm` | `[ ] No entra  [ ] A presión  [ ] Deslizante  [ ] Suelto` |
-| **`30`** | `+0.30 mm` | `[ ] No entra  [ ] A presión  [ ] Deslizante  [ ] Suelto` |
-| **`40`** | `+0.40 mm` | `[ ] No entra  [ ] A presión  [ ] Deslizante  [ ] Suelto` |
+| **`10`** | `+0.10 mm` | `[x] No entra` |
+| **`15`** | `+0.15 mm` | `[x] No entra` |
+| **`20`** | `+0.20 mm` | `[x] A presión` |
+| **`25`** | `+0.25 mm` | `[x] Deslizante (entra bien)` |
+| **`30`** | `+0.30 mm` | `[x] Deslizante suave` |
+| **`40`** | `+0.40 mm` | `[x] Suelto` |
 
 ### D. Límite de Voladizos (Sin Soportes)
 
 | Ángulo | Calidad cara inferior |
 | :--- | :--- |
-| **`30°`** | `[ ] Limpio  [ ] Leve caída  [ ] Fallo` |
-| **`45°`** | `[ ] Limpio  [ ] Leve caída  [ ] Fallo` |
-| **`55°`** | `[ ] Limpio  [ ] Leve caída  [ ] Fallo` |
-| **`65°`** | `[ ] Limpio  [ ] Leve caída  [ ] Fallo` |
+| **`30°`** | `[x] Limpio` |
+| **`45°`** | `[x] Limpio` |
+| **`55°`** | `[x] Limpio` |
+| **`65°`** | `[x] Fallo` |

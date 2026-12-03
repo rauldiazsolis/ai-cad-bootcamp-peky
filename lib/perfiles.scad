@@ -16,10 +16,10 @@ $profile_prof_grabado = 0.8; // Profundidad de texto bajo relieve = 4 capas de 0
 // Orden de campos: [holgura_deslizante, holgura_presion, chaflan_elefante, nozzle, voladizo_max]
 // -----------------------------------------------------------------------------
 function _perfil_tabla(nombre) =
-    nombre == "PLA_04"  ? [0.25, 0.15, 0.40, 0.40, 45] :
+    nombre == "PLA_04"  ? [0.25, 0.20, 0.40, 0.40, 55] :
     nombre == "PETG_04" ? [0.30, 0.18, 0.40, 0.40, 40] :
     nombre == "TPU_04"  ? [0.20, 0.05, 0.30, 0.40, 40] :
-                          [0.25, 0.15, 0.40, 0.40, 45]; // Fallback PLA_04
+                          [0.25, 0.20, 0.40, 0.40, 55]; // Fallback PLA_04
 
 function profile_holgura_deslizante(nombre) = _perfil_tabla(nombre)[0];
 function profile_holgura_presion(nombre)    = _perfil_tabla(nombre)[1];
