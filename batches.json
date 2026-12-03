@@ -25,6 +25,18 @@
       "readme": "modulos/02-ingenieria-inversa/README_IMPRESION.md",
       "stl": "modulos/02-ingenieria-inversa/batch_02_tapa_salero.stl",
       "scad": "modulos/02-ingenieria-inversa/batch_02_tapa_salero.scad"
+    },
+    {
+      "id": "batch-03",
+      "modulo": "Módulo 3 · Carcasas Electrónicas y Ergonomía",
+      "titulo": "Batch #3: Control Remoto BLE para Manillar de Bicicleta",
+      "descripcion": "Carcasa ergonómica inclinada (Seeed XIAO + LiPo 402030) con tapa snap-fit, bandeja porta-switches sin PCB, keycaps anti-escape, montura cola de milano y dummies de ensamble.",
+      "estado": "pendiente",
+      "estimado": "≈ 24–30 g PLA (8–10 m) · ≈ 45–65 min",
+      "thumbnail": "modulos/03-carcasas-ergonomia/preview_batch_03.png",
+      "readme": "modulos/03-carcasas-ergonomia/README_IMPRESION.md",
+      "stl": "modulos/03-carcasas-ergonomia/batch_03_control_bici.stl",
+      "scad": "modulos/03-carcasas-ergonomia/batch_03_control_bici.scad"
     }
   ]
 }
