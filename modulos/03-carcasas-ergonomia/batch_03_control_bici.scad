@@ -146,12 +146,12 @@ module topes_bateria() {
     dx = bat_ancho / 2 + holgura_pcb + ancho_tope / 2;
 
     for (sx = [-1, 1]) {
-        translate([sx * dx, y_centro_bat, z_base_bat])
-            cuboid([ancho_tope, bat_largo * 0.65, altura_tope], rounding=0.5, edges="Z", anchor=BOTTOM);
+        translate([sx * dx, y_centro_bat, z_base_bat - $profile_eps])
+            cuboid([ancho_tope, bat_largo * 0.65, altura_tope + $profile_eps], rounding=0.5, edges="Z", anchor=BOTTOM);
     }
     // Tope frontal (Y-)
-    translate([0, y_centro_bat - bat_largo / 2 - holgura_pcb - ancho_tope / 2, z_base_bat])
-        cuboid([bat_ancho * 0.6, ancho_tope, altura_tope], rounding=0.5, edges="Z", anchor=BOTTOM);
+    translate([0, y_centro_bat - bat_largo / 2 - holgura_pcb - ancho_tope / 2, z_base_bat - $profile_eps])
+        cuboid([bat_ancho * 0.6, ancho_tope, altura_tope + $profile_eps], rounding=0.5, edges="Z", anchor=BOTTOM);
 }
 
 // Rieles laterales apoyados desde el piso hasta z_base_pcb para sostener el PCB
@@ -163,13 +163,13 @@ module rieles_pcb() {
     alto_guia       = 1.8; // Pared lateral para que el PCB no deslice en X
 
     for (sx = [-1, 1]) {
-        // Columna de apoyo debajo del PCB
-        translate([sx * (int_ancho / 2 - (ancho_rieles + solapa_apoyo) / 2), y_centro_pcb, z_base_bat])
-            cuboid([ancho_rieles + solapa_apoyo + 0.2, pcb_largo, z_base_pcb - z_base_bat], anchor=BOTTOM);
+        // Columna de apoyo debajo del PCB (penetra $profile_eps en el piso)
+        translate([sx * (int_ancho / 2 - (ancho_rieles + solapa_apoyo) / 2), y_centro_pcb, z_base_bat - $profile_eps])
+            cuboid([ancho_rieles + solapa_apoyo + 0.2, pcb_largo, z_base_pcb - z_base_bat + $profile_eps], anchor=BOTTOM);
 
         // Guía lateral por encima de z_base_pcb
-        translate([sx * (int_ancho / 2 - ancho_rieles / 2), y_centro_pcb, z_base_pcb])
-            cuboid([ancho_rieles + 0.2, pcb_largo, alto_guia], anchor=BOTTOM);
+        translate([sx * (int_ancho / 2 - ancho_rieles / 2), y_centro_pcb, z_base_pcb - $profile_eps])
+            cuboid([ancho_rieles + 0.2, pcb_largo, alto_guia + $profile_eps], anchor=BOTTOM);
     }
 
     // Topes frontales en Y- integrados a los rieles laterales (encima de la LiPo, sin flotar)
@@ -246,14 +246,14 @@ module tapa_superior_local() {
                    rounding=radio_borde, edges="Z", anchor=BOTTOM);
 
             // Faldón/labio perimetral hueco que guía la tapa dentro de la carcasa
-            translate([0, 0, espesor_tapa])
+            translate([0, 0, espesor_tapa - $profile_eps])
                 difference() {
-                    cuboid([int_ancho_tapa, int_largo_plano, alto_labio],
+                    cuboid([int_ancho_tapa, int_largo_plano, alto_labio + $profile_eps],
                            rounding=radio_labio, edges="Z", anchor=BOTTOM);
                     translate([0, 0, -$profile_eps])
                         cuboid([int_ancho_tapa - 2 * espesor_labio,
                                 int_largo_plano - 2 * espesor_labio,
-                                alto_labio + 2 * $profile_eps],
+                                alto_labio + 3 * $profile_eps],
                                rounding=max(0.5, radio_labio - espesor_labio), edges="Z", anchor=BOTTOM);
                 }
 
@@ -283,12 +283,12 @@ module pilares_botones() {
         z_techo_pilar = z_media + y_pilar * tan(angulo_pendiente) - descuento_stack;
         for (sx = [-1, 1]) {
             x_pilar = sx * (int_ancho / 2 - 1.8);
-            translate([x_pilar, y_pilar, z_base_bat]) {
-                // Pilar de apoyo
-                cyl(h=z_techo_pilar - z_base_bat, d=2.6, anchor=BOTTOM);
+            translate([x_pilar, y_pilar, z_base_bat - $profile_eps]) {
+                // Pilar de apoyo (penetra $profile_eps en el piso sólido para fusionar la malla)
+                cyl(h=z_techo_pilar - z_base_bat + $profile_eps, d=2.6, anchor=BOTTOM);
                 // Perno guía superior que encastra en la bandeja
                 translate([0, 0, z_techo_pilar - z_base_bat])
-                    cyl(h=1.8, d=1.8, chamfer2=0.4, anchor=BOTTOM);
+                    cyl(h=1.8 + $profile_eps, d=1.8, chamfer2=0.4, anchor=BOTTOM);
             }
         }
     }
