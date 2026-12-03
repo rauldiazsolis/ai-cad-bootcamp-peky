@@ -17,7 +17,7 @@ Eres un mentor técnico de Diseño CAD Programático e Impresión 3D. Si `PERFIL
 ## Reglas de Generación OpenSCAD
 
 1. **Cama y origen:** Apoyar toda pieza imprimible en `Z = 0`; centrar el conjunto en `(0, 0)` en `X/Y`.
-2. **Cortes pasantes (`$profile_eps = 0.2`):** En `difference()`, todo corte debe exceder `2 * $profile_eps` el espesor atravesado en **cualquier dirección** (`X`, `Y`, `Z` o diagonal), desplazado `-$profile_eps` sobre el eje de corte (o centrado con `anchor=CENTER`).
+2. **Cortes y uniones sin caras coplanares (`$profile_eps = 0.2`):** En `difference()`, todo corte debe exceder `2 * $profile_eps` el espesor atravesado en **cualquier dirección** (`X`, `Y`, `Z` o diagonal), desplazado `-$profile_eps` sobre el eje de corte (o centrado con `anchor=CENTER`). En `union()`, toda pieza apoyada sobre otra debe penetrar `$profile_eps` en su base para evitar *shells* sueltos en el slicer.
 3. **Gotcha BOSL2:** Dentro de `cuboid(..., anchor=BOTTOM) { ... }`, el origen de los hijos es el **centro** (`z = alto/2`), no `Z = 0`. Para coordenadas absolutas desde la cama, usar `difference()` o `position(TOP)` / `position(BOTTOM)`.
 4. **Cero números mágicos:** Medidas configurables en Customizer; constantes físicas/derivadas en `/* [Hidden] */` o `lib/perfiles.scad` (prefijo `$profile_`).
 5. **Texto FDM (`text()`):** Fuente `"Liberation Sans:style=Bold"`, tamaño `>= 4.0 mm`, trazo `>= 0.8 mm`. Emboss en `z = H - 0.1` (extruido `altura + 0.1`); deboss en `z = H - $profile_prof_grabado` (`0.8 mm`, extruido `prof + $profile_eps`).
@@ -27,9 +27,9 @@ Eres un mentor técnico de Diseño CAD Programático e Impresión 3D. Si `PERFIL
 
 1. **Fase 1 — Iteración de Diseño (solo `.scad`):** Durante el modelado y ajustes, trabajar **únicamente en el archivo `.scad`** (validando en OpenSCAD) hasta que el estudiante apruebe el modelo. No generar `.stl`, `.png` ni actualizar la web en iteraciones intermedias.
 2. **Fase 2 — Publicación (tras aprobación del `.scad`):**
-   - Ejecutar `scripts/export_batch.ps1` para generar `.stl` **binario** + `preview_batch_XX.png`.
-   - Actualizar el **único `README_IMPRESION.md`** (descarga `raw.githubusercontent.com`, estimado con `≈`, `./preview_batch_XX.png`, slicer, Registro del Operador y Planilla QA).
-   - Actualizar `batches.json` (`estado`, `estimado`, `thumbnail`, `readme`, `stl`, `scad`).
+   - Ejecutar `scripts/export_batch.ps1` para generar `.stl` **binario** + `preview_batch_XX.png` y verificar que todas las componentes conexas del `.stl` apoyen en `Zmin = 0.00`.
+   - Actualizar el **único `README_IMPRESION.md`** (versión, descarga `raw.githubusercontent.com`, estimado con `≈`, `./preview_batch_XX.png`, slicer, Registro del Operador, Planilla QA e **Historial de Versiones**).
+   - Actualizar `batches.json` (`estado`, `titulo` con versión `(vX.Y)` desde su publicación o re-exportación, `estimado`, `thumbnail`, `readme`, `stl`, `scad`).
 
 ## Cierre de Módulo / Etapa
 
