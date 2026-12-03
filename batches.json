@@ -29,7 +29,7 @@
     {
       "id": "batch-03",
       "modulo": "Módulo 3 · Carcasas Electrónicas y Ergonomía",
-      "titulo": "Batch #3: Control Remoto BLE para Manillar de Bicicleta",
+      "titulo": "Batch #3 (v1.2): Control Remoto BLE para Manillar de Bicicleta",
       "descripcion": "Carcasa ergonómica inclinada (Seeed XIAO + LiPo 402030) con tapa snap-fit, bandeja porta-switches sin PCB, keycaps anti-escape, montura cola de milano y dummies de ensamble.",
       "estado": "pendiente",
       "estimado": "≈ 24–30 g PLA (8–10 m) · ≈ 45–65 min",
