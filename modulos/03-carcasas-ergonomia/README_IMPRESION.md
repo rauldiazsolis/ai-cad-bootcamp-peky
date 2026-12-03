@@ -66,3 +66,4 @@
 | **Largo exterior carcasa** | `50.40 mm` | `_____ mm` | `_____ mm` |
 | **Diámetro orificio *keycap*** | `7.20 mm` | `_____ mm` | `_____ mm` |
 | **Diámetro vástago *keycap*** | `6.70 mm` | `_____ mm` | `_____ mm` |
+
