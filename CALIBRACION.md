@@ -1,6 +1,8 @@
 # Registro de Calibración Física de la Impresora
 
-Este archivo almacena las tolerancias reales medidas tras cada Batch de impresión para que los futuros diseños encajen a la primera.
+Evidencia de calibración: medidas reales, fecha y decisión tomada tras cada intento de calibración.
+
+> **SPOT:** los valores que usan los diseños viven en `lib/perfiles.scad`. Este archivo registra **la evidencia** que justifica cada valor; si cambia una medida, se actualizan ambos en el mismo commit.
 
 ## Perfil 1: PLA Estándar (Boquilla 0.4 mm)
 

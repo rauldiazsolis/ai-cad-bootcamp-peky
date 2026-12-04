@@ -85,7 +85,7 @@ mitad_ancho = ancho / 2;
 - **Nativo:** `union()`, `difference()` (el **primer** hijo es la base; los siguientes se restan), `intersection()`.
 - **BOSL2 declarativo:** `diff() { base(); tag("remove") resta(); }` — evita anidar `difference()` profundos.
   - ⚠️ **Gotcha de scope/origen en BOSL2:** Dentro de `cuboid(..., anchor=BOTTOM) { ... }`, el origen local `(0,0,0)` de los hijos es el **centro** del cuboid (`z = alto/2`), no la base. Para coordenadas absolutas desde `Z = 0`, usa `difference()` clásico o `position(TOP)` / `position(BOTTOM)` en BOSL2.
-- **Regla anti Z-fighting:** En `difference()` / `diff()`, las piezas a restar deben sobresalir `0.1–0.2 mm` de las caras externas para evitar caras coplanares.
+- **Regla anti Z-fighting:** En `difference()` / `diff()`, el corte excede `2 * $profile_eps` (`0.4 mm`) el espesor atravesado, desplazado `-$profile_eps`; en `union()`, la pieza apoyada penetra `$profile_eps`. Regla completa en `CLAUDE.md` (regla 2).
 
 ---
 
@@ -98,16 +98,19 @@ mitad_ancho = ancho / 2;
 
 ---
 
-## 5. Reglas de Slicing, Tandas y Lotes Cortos
+## 5. Reglas de Slicing y Lotes Cortos
 
-### Separación de tandas por función y acabado
-| Tanda | Uso | Altura de capa | Paredes / Relleno | Acabado y Adherencia |
+### Separación de batches por función y acabado
+
+Un batch es una sola cama con un solo material y parámetros de slicer (`METODO.md §2`); por eso estructura e interfaz van en batches separados.
+
+| Tipo de batch | Uso | Altura de capa | Paredes / Relleno | Acabado y Adherencia |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tanda A (Estructura)** | Carcasas base, monturas, soportes | `0.20 mm` | `3–4` perímetros (priorizar paredes) · `25–30 %` relleno | Orientar esfuerzos en plano `X/Y`; sin *ironing* |
-| **Tanda B (Interfaz/Estética)** | Tapas, *keycaps*, membranas, frentes | `0.12 mm` (o capa adaptativa) | `3` perímetros · `20–25 %` relleno | *Ironing* en caras planas superiores · Costura Z alineada/trasera · **Brim `4–5 mm`** en piezas `< 15 mm` con `10 mm` de separación |
+| **Estructura** | Carcasas base, monturas, soportes | `0.20 mm` | `3–4` perímetros (priorizar paredes) · `25–30 %` relleno | Orientar esfuerzos en plano `X/Y`; sin *ironing* |
+| **Interfaz / Estética** | Tapas, *keycaps*, membranas, frentes | `0.12 mm` (o capa adaptativa) | `3` perímetros · `20–25 %` relleno | *Ironing* en caras planas superiores · Costura Z alineada/trasera · **Brim `4–5 mm`** en piezas `< 15 mm` con `10 mm` de separación |
 
 ### Producción en serie corta (20–50 unid., sin *dummies*)
-- **Placas homogéneas por color/material:** Agrupar `8–10` carcasas por cama o grillas de `~50` piezas pequeñas en un solo color/material por tanda para eliminar purgas, estabilizar retracciones y mejorar el enfriamiento entre capas.
+- **Placas homogéneas por color/material:** Agrupar `8–10` carcasas por cama o grillas de `~50` piezas pequeñas en un solo color/material por batch para eliminar purgas, estabilizar retracciones y mejorar el enfriamiento entre capas.
 - **Separación mínima en cama:** `≥ 4 mm` en prototipos generales; `≥ 10 mm` cuando se activa **Brim `4–5 mm`** en piezas pequeñas.
 
 ---

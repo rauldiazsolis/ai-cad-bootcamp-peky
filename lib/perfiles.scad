@@ -1,6 +1,6 @@
 // =============================================================================
 // Biblioteca de Perfiles de Impresión — Creality SPARKX i7
-// Espejo paramétrico de CALIBRACION.md.
+// Fuente de verdad de los valores de tolerancia (evidencia en CALIBRACION.md).
 // Uso: include <../../lib/perfiles.scad>
 //
 // Convención de scope: todas las constantes físicas globales usan prefijo
@@ -16,10 +16,10 @@ $profile_prof_grabado = 0.8; // Profundidad de texto bajo relieve = 4 capas de 0
 // Orden de campos: [holgura_deslizante, holgura_presion, chaflan_elefante, nozzle, voladizo_max]
 // -----------------------------------------------------------------------------
 function _perfil_tabla(nombre) =
-    nombre == "PLA_04"  ? [0.25, 0.20, 0.40, 0.40, 55] :
-    nombre == "PETG_04" ? [0.30, 0.18, 0.40, 0.40, 40] :
-    nombre == "ASA_04"  ? [0.30, 0.22, 0.40, 0.40, 45] : // Estimado previo a calibración K2
-    nombre == "TPU_04"  ? [0.20, 0.05, 0.30, 0.40, 40] :
+    nombre == "PLA_04"  ? [0.25, 0.20, 0.40, 0.40, 55] : // Calibrado (Batch #1, 2026-12-02)
+    nombre == "PETG_04" ? [0.30, 0.18, 0.40, 0.40, 40] : // SIN CALIBRAR (estimado)
+    nombre == "ASA_04"  ? [0.30, 0.22, 0.40, 0.40, 45] : // SIN CALIBRAR (estimado, K2)
+    nombre == "TPU_04"  ? [0.20, 0.05, 0.30, 0.40, 40] : // SIN CALIBRAR (estimado)
                           [0.25, 0.20, 0.40, 0.40, 55]; // Fallback PLA_04
 
 function profile_holgura_deslizante(nombre) = _perfil_tabla(nombre)[0];
