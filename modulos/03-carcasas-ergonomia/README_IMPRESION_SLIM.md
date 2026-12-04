@@ -72,3 +72,4 @@
 | Versión | Fecha | Cambio |
 | :--- | :--- | :--- |
 | **`v1.0`** | `2026-12-04` | Lanzamiento inicial variante Slim USB-C (sin LiPo, altura `10.5–15.0 mm`) con *keycaps* centrados en vástago y 4 *dummies* de prueba. |
+
