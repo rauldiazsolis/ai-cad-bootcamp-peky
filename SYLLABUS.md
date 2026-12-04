@@ -2,8 +2,8 @@
 
 ## Estado Actual
 
-- **Módulo activo:** Módulo 2 (Tapa de salero) y Módulo 3 (Control remoto BLE) — Pendientes de ciclo físico
-- **Batches pendientes de impresión:** Batch #2 (`batch_02_tapa_salero.stl`) y Batch #3 (`batch_03_control_bici.stl`)
+- **Módulo activo:** Módulo 2 (Tapa de salero) y Módulo 3 (Control remoto BLE + variante Slim USB-C) — Pendientes de ciclo físico
+- **Batches pendientes de impresión:** Batch #2 (`batch_02_tapa_salero.stl`), Batch #3 `v1.3` (`batch_03_control_bici.stl`) y Batch #3B Slim `v1.0` (`batch_03b_control_bici_slim.stl`)
 
 ---
 
