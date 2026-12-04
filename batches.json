@@ -1,6 +1,6 @@
 {
   "curso": "AI CAD Bootcamp · OpenSCAD + Impresión 3D",
-  "impresora": "Creality SPARKX i7 (PLA 0.4 mm)",
+  "impresora": "Creality SPARKX i7 (PLA/PETG) · Próximo: K2 (ASA/TPU)",
   "batches": [
     {
       "id": "batch-01",

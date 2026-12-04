@@ -321,6 +321,25 @@
       border-radius: 6px;
     }
 
+    .tanda-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-top: 0.35rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed var(--border);
+    }
+    .tanda-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+    .tanda-row strong { font-size: 0.82rem; }
+    .tanda-row .tanda-meta { color: var(--muted); font-size: 0.75rem; }
+    .tanda-actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
+    .btn-sm { padding: 0.25rem 0.55rem; font-size: 0.76rem; }
     .card-actions {
       display: flex;
       flex-wrap: wrap;
@@ -627,7 +646,24 @@
         progressText = `Avance del Syllabus: ${done}/${total} hitos (${pct}%)`;
       }
 
-      const cards = data.batches.map((b) => `
+      const cards = data.batches.map((b) => {
+        const tandasHtml = Array.isArray(b.tandas) && b.tandas.length
+          ? `<div class="tanda-list">
+              ${b.tandas.map((t) => `
+                <div class="tanda-row">
+                  <div>
+                    <strong>${t.nombre}</strong>
+                    <div class="tanda-meta">${t.material || ""}${t.unidades_placa ? ` · ${t.unidades_placa} u/placa` : ""}</div>
+                  </div>
+                  <div class="tanda-actions">
+                    ${t.stl ? `<a class="btn btn-sm" href="${RAW_BASE + t.stl}" download>STL</a>` : ""}
+                  </div>
+                </div>
+              `).join("")}
+            </div>`
+          : "";
+
+        return `
         <article class="card">
           <a href="?doc=${encodeURIComponent(b.readme)}">
             <img class="card-thumb" src="${b.thumbnail}" alt="${b.titulo}" loading="lazy">
@@ -640,14 +676,16 @@
             <h2><a href="?doc=${encodeURIComponent(b.readme)}">${b.titulo}</a></h2>
             <p>${b.descripcion}</p>
             <div class="card-est">${b.estimado}</div>
+            ${tandasHtml}
             <div class="card-actions">
               <a class="btn btn-primary" href="?doc=${encodeURIComponent(b.readme)}">Ver Instrucciones / QA</a>
-              ${b.stl ? `<a class="btn" href="${RAW_BASE + b.stl}" download>Descargar STL</a>` : ""}
+              ${!b.tandas && b.stl ? `<a class="btn" href="${RAW_BASE + b.stl}" download>Descargar STL</a>` : ""}
               ${b.scad ? `<a class="btn" href="${GH_BLOB_BASE + b.scad}" target="_blank" rel="noopener">Ver código (.scad)</a>` : ""}
             </div>
           </div>
         </article>
-      `).join("");
+      `;
+      }).join("");
 
       app.innerHTML = `
         <section class="progress-bar-box">
@@ -679,7 +717,10 @@
       if (batchesRes && batchesRes.ok) {
         const bData = await batchesRes.json();
         allBatches = bData.batches || [];
-        batchMeta = allBatches.find((b) => b.readme === path) || null;
+        batchMeta = allBatches.find((b) =>
+          b.readme === path ||
+          (Array.isArray(b.tandas) && b.tandas.some((t) => t.readme === path))
+        ) || null;
       }
 
       const renderer = new marked.Renderer();
@@ -695,6 +736,13 @@
       marked.setOptions({ gfm: true, breaks: false, renderer });
       const html = marked.parse(mdText);
 
+      const tandaActionsHtml = batchMeta && Array.isArray(batchMeta.tandas) && batchMeta.tandas.length
+        ? batchMeta.tandas.map((t, idx) => `
+            ${t.stl ? `<button class="btn open-tanda-3d" type="button" data-stl="${t.stl}" data-title="${batchMeta.titulo} — ${t.nombre}">3D ${t.nombre.split("·")[0].trim()}</button>` : ""}
+            ${t.stl ? `<a class="btn btn-primary" href="${RAW_BASE + t.stl}" download>STL ${t.nombre.split("·")[0].trim()}</a>` : ""}
+          `).join("")
+        : "";
+
       const bannerHtml = `
         <div class="doc-banner">
           <div class="doc-banner-info">
@@ -703,8 +751,9 @@
           </div>
           <div class="doc-banner-actions">
             <a class="btn" href="./">← Índice</a>
-            ${batchMeta && batchMeta.stl ? `<button class="btn" type="button" id="open3dBtn">Vista 3D</button>` : ""}
-            ${batchMeta && batchMeta.stl ? `<a class="btn btn-primary" href="${RAW_BASE + batchMeta.stl}" download>Descargar STL</a>` : ""}
+            ${tandaActionsHtml}
+            ${!tandaActionsHtml && batchMeta && batchMeta.stl ? `<button class="btn" type="button" id="open3dBtn">Vista 3D</button>` : ""}
+            ${!tandaActionsHtml && batchMeta && batchMeta.stl ? `<a class="btn btn-primary" href="${RAW_BASE + batchMeta.stl}" download>Descargar STL</a>` : ""}
             ${batchMeta && batchMeta.scad ? `<a class="btn" href="${GH_BLOB_BASE + batchMeta.scad}" target="_blank" rel="noopener">Ver código (.scad)</a>` : ""}
             <button class="btn" type="button" onclick="window.print()">Imprimir / PDF</button>
           </div>
@@ -712,6 +761,10 @@
       `;
 
       app.innerHTML = `${bannerHtml}<article class="markdown-body">${html}</article>`;
+
+      app.querySelectorAll(".open-tanda-3d").forEach((btn) => {
+        btn.addEventListener("click", () => openStlModal(btn.dataset.stl, btn.dataset.title));
+      });
 
       if (batchMeta && batchMeta.stl) {
         const openBtn = document.getElementById("open3dBtn");
