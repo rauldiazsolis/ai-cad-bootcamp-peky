@@ -34,3 +34,4 @@ dummy_switch_6x6(
     vastago_d = btn_vastago_d,
     vastago_h = btn_vastago_h
 );
+

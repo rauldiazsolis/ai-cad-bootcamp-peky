@@ -23,3 +23,4 @@ module dummy_lipo_402030(
 // Vista previa individual (ignorada al importar con `use`)
 $fn = 48;
 dummy_lipo_402030(largo = bat_largo, ancho = bat_ancho, alto = bat_alto);
+

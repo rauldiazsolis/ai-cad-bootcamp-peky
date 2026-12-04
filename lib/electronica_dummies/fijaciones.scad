@@ -62,3 +62,4 @@ if (pieza_preview == "standoff") {
     translate([-7, 0, 0]) standoff_pcb(h = alto_poste);
     translate([7, 0, 0]) poste_inserto_heatset(h = alto_poste, od_inserto = od_inserto, l_inserto = l_inserto);
 }
+

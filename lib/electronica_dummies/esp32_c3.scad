@@ -38,3 +38,4 @@ module dummy_esp32_c3(
 // Vista previa individual (ignorada al importar con `use`)
 $fn = 48;
 dummy_esp32_c3(largo = pcb_largo, ancho = pcb_ancho, alto = pcb_alto, con_usbc = con_usbc);
+
