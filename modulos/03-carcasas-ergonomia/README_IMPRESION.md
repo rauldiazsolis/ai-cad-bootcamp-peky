@@ -2,7 +2,7 @@
 
 > **Descarga directa del STL:** [Descargar batch_03_control_bici.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/modulos/03-carcasas-ergonomia/batch_03_control_bici.stl)
 
-- **Versión:** `v1.2` (`2026-12-03`)
+- **Versión:** `v1.3` (`2026-12-04`)
 - **Archivo:** `batch_03_control_bici.stl` (`106.4 × 118.9 × 32.0 mm`, 12 piezas: 7 reales + 5 *dummies* de prueba)
 - **Impresora:** Creality SPARKX i7
 - **Estimación previa:** ≈ 24–30 g PLA (8–10 m) | ≈ 45–65 min
@@ -77,4 +77,5 @@
 | **`v1.0`** | `2026-12-02` | Exportación inicial Fase 2 (carcasa, tapa *snap-fit*, bandeja, *keycaps*, montura y *dummies*). |
 | **`v1.1`** | `2026-12-02` | Recalibrado a `0.20 mm` de ajuste a presión tras resultados físicos del Batch #1. |
 | **`v1.2`** | `2026-12-03` | Fix de malla: penetración `$profile_eps` en pilares y uniones internas (elimina shells sueltos en `Z = 3.20 mm` detectados por el slicer). |
+| **`v1.3`** | `2026-12-04` | *Keycaps* con rebaje ciego (`Ø 3.5 × 0.8 mm`) para centrar el vástago del *switch* (`keycap_ala_h = 1.4 mm`, `0.5 mm` luz libre) y desplegables en Customizer. |
 
