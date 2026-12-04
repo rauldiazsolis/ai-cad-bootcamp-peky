@@ -148,7 +148,22 @@ borrador ──► publicada ──► en-prueba ──► validada
 
 ---
 
-## 7. Git
+## 7. Herramientas y verificación automática
+
+| Herramienta | Verifica |
+| :--- | :--- |
+| `scripts/export.py` | Exporta Binary STL multiplataforma (Manifold si está disponible) y corre `check_stl`. |
+| `scripts/check_stl.py check` | STL binario, malla estanca (cada arista en exactamente 2 caras), toda componente conexa en `Zmin = 0.00 ± 0.01 mm`. Caras degeneradas: aviso. |
+| `scripts/check_stl.py compare` | Regresión: igual cantidad de componentes, bounding box `± 0.05 mm` y volumen total y por componente `± 0.5 %`. |
+| `scripts/catalogo.py validar` | Unicidad de IDs, archivos existentes, SemVer y orden, composiciones y contenidos de batch válidos, numeración de intentos, versión del `.scad` = catálogo, estado de versiones coherente con los intentos. |
+| `scripts/catalogo.py web` | Genera los archivos derivados de la web (`--check` falla si están desactualizados). |
+| CI (`.github/workflows/verificar.yml`) | Corre `catalogo.py validar --stl` y `web --check` en cada Pull Request. |
+
+Los **estados de batch** no se guardan: se derivan de sus intentos (`pendiente`, `fallido`, `impreso`, `validado`, `ajustar`).
+
+---
+
+## 8. Git
 
 - **Nunca** se trabaja ni commitea en `main`. Todo entra por Pull Request desde una rama propia.
 - **Ramas:** `feat/<id>-<desc>`, `fix/<id>-<desc>`, `docs/<desc>`, `refactor/<desc>`, `chore/<desc>`.
@@ -162,7 +177,7 @@ borrador ──► publicada ──► en-prueba ──► validada
 
 ---
 
-## 8. Reglas de modularización (`lib/`)
+## 9. Reglas de modularización (`lib/`)
 
 1. **Criterio de extracción:** un módulo pasa a `lib/` cuando lo usan **≥ 2 productos**. Antes, vive en el producto.
 2. **Firma explícita:** los módulos de `lib/` reciben todo por argumento; no leen variables globales del archivo que los importa (con `use`, el Customizer del consumidor no pisa las globales de la biblioteca).
@@ -171,21 +186,21 @@ borrador ──► publicada ──► en-prueba ──► validada
 
 ---
 
-## 9. Rol del aprendizaje
+## 10. Rol del aprendizaje
 
 - El trabajo real manda; el `SYLLABUS.md` es un mapa de temas, no una secuencia obligatoria.
 - Cuando un trabajo necesita un tema nuevo, el mentor lo explica **en ese momento**, con el mínimo necesario, y lo registra en el `SYLLABUS.md` indicando en qué producto se aplicó.
 
 ---
 
-## 10. Estado de migración (temporal)
+## 11. Estado de migración (temporal)
 
 > Esta sección se elimina cuando la migración termine.
 
-El repositorio está migrando desde la estructura de curso (`modulos/`, `batches.json`, "Batch #N" por módulo) hacia la estructura de este documento. Hasta completarla, conviven ambas. La hoja de ruta v2 de `control-bici` (antes en `SYLLABUS.md`) pasa a `productos/control-bici/README.md` en la etapa 3; mientras tanto, ver `git show 15f6786:SYLLABUS.md`. Etapas en la rama `refactor/orden-repo`:
+El repositorio está migrando desde la estructura de curso (`modulos/`, `batches.json`, "Batch #N" por módulo) hacia la estructura de este documento. Hasta completarla, conviven ambas. `batches.json` ya es un archivo derivado de `catalogo.json`. La hoja de ruta v2 de `control-bici` (antes en `SYLLABUS.md`) pasa a `productos/control-bici/README.md` en la etapa 3; mientras tanto, ver `git show 15f6786:SYLLABUS.md`. Etapas en la rama `refactor/orden-repo`:
 
 1. ✅ Método y reglas (este documento).
-2. ⏳ SPOT y herramientas: `catalogo.json`, export multiplataforma, `check_stl`, validación de catálogo.
+2. ✅ SPOT y herramientas: `catalogo.json` (+ esquema), `export.py` multiplataforma, `check_stl`, `catalogo.py`, CI. `batches.json` pasa a ser derivado.
 3. ⏳ Migración de archivos a `productos/`, `batches/`, `lib/`, `ejercicios/`; historia de intentos; tags.
 4. ⏳ Limpieza de código (Customizer, números mágicos, extracción a `lib/`) con regresión geométrica.
 5. ⏳ Rediseño de la web sobre `catalogo.json`.

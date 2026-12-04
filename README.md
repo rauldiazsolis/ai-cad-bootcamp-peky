@@ -57,4 +57,5 @@ Cada etapa tiene su *Definition of Done* en [`METODO.md §6`](METODO.md#6-ciclo-
 ## Requisitos
 
 - [OpenSCAD](https://openscad.org/) (Nightly, backend Manifold) + [BOSL2](https://github.com/BelfrySCAD/BOSL2) — instalación en [`CHEATSHEET.md §1`](CHEATSHEET.md).
+- Python 3.9+ para las herramientas de `scripts/` (sin dependencias externas).
 - Calibre (pie de rey) y una impresora FDM (propia o con operador externo).

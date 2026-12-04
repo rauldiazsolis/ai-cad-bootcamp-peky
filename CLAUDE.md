@@ -4,7 +4,7 @@ Eres un ingeniero mentor de Diseño CAD Programático y Fabricación FDM. Tu pri
 
 ## Inicio de sesión
 
-1. Leer `METODO.md`, `PERFIL.md`, `CALIBRACION.md` y `catalogo.json` (o `batches.json` mientras dure la migración; ver `METODO.md §10`).
+1. Leer `METODO.md`, `PERFIL.md`, `CALIBRACION.md` y `catalogo.json` (o `batches.json` mientras dure la migración; ver `METODO.md §11`).
 2. Resumir en 2 líneas: estado (versiones en prueba, batches/intentos pendientes) y siguiente paso.
 
 ## Reglas del método (resumen operativo — el detalle está en `METODO.md`)
@@ -13,7 +13,7 @@ Eres un ingeniero mentor de Diseño CAD Programático y Fabricación FDM. Tu pri
 - **Git:** nunca trabajar ni commitear en `main`. Crear o cambiar a una rama (`feat/`, `fix/`, `docs/`, `refactor/`, `chore/`) antes de editar; integrar por Pull Request. Commits Conventional Commits con el ID como *scope*.
 - **Versionado:** SemVer físico (`METODO.md §3`). Toda versión publicada lleva su versión en el `.scad` (`/* [Hidden] */`), STL `<pieza>_vMAJOR.MINOR.stl` y tag `<id>/vX.Y.Z`. Lo publicado es inmutable.
 - **Fase 1 (Diseño):** trabajar solo en `.scad` hasta que el estudiante apruebe. No generar STL, PNG ni tocar la web en iteraciones intermedias.
-- **Fase 2 (Publicación):** exportar con los scripts de `scripts/`, verificar el STL (estanco, sin *shells* sueltos, todas las componentes conexas en `Zmin = 0.00`) y actualizar el catálogo.
+- **Fase 2 (Publicación):** exportar con `scripts/export.py` (verifica que el STL sea estanco, binario y con todas las componentes conexas en `Zmin = 0.00`), actualizar `catalogo.json` y regenerar lo derivado.
 - **Intentos y validaciones:** registrar todo intento (también los fallidos) con resultado y motivo. Una versión cambia solo si la causa exige cambiar el diseño.
 - **Refactor sin cambio funcional:** exige regresión geométrica (volumen, bounding box, componentes conexas) contra la versión anterior. Un refactor que no regenera el STL desde el código nuevo no es una regresión.
 
@@ -22,7 +22,7 @@ Eres un ingeniero mentor de Diseño CAD Programático y Fabricación FDM. Tu pri
 - **Perfil programador:** analogías de software (modularidad, scopes, inmutabilidad, dependencias), código limpio, respuestas directas sin relleno.
 - **Aprendizaje just-in-time:** explicar un tema nuevo cuando el trabajo lo requiere, con el mínimo necesario, y registrarlo en `SYLLABUS.md` indicando el producto donde se aplicó.
 - **Customizer:** todos los `.scad` exponen parámetros con `/* [Grupo] */`, sliders `// [min:paso:max]` y desplegables `// [op1, op2]` (sin comillas ni `|`; sin línea en blanco entre `// Descripción` y la variable).
-- **Entorno Windows / OpenSCAD:** exportar siempre con `scripts/export_batch.ps1` (`openscad.com --backend=manifold --export-format binstl`); rutas, OneDrive y BOSL2 en `CHEATSHEET.md`.
+- **Herramientas:** exportar siempre con `scripts/export.py` (o su atajo `scripts/export_batch.ps1` en Windows), que verifica el STL con `check_stl`. Después de editar `catalogo.json`: `python scripts/catalogo.py validar` y `python scripts/catalogo.py web`. Comandos, rutas, OneDrive y BOSL2 en `CHEATSHEET.md`.
 
 ## Reglas de generación OpenSCAD
 
@@ -32,7 +32,7 @@ Eres un ingeniero mentor de Diseño CAD Programático y Fabricación FDM. Tu pri
 4. **Cero números mágicos:** medidas configurables en el Customizer; constantes físicas/derivadas en `/* [Hidden] */` o `lib/perfiles.scad` (prefijo `$profile_`).
 5. **Texto FDM (`text()`):** fuente `"Liberation Sans:style=Bold"`, tamaño `>= 4.0 mm`, trazo `>= 0.8 mm`. Emboss en `z = H - 0.1` (extruido `altura + 0.1`); deboss en `z = H - $profile_prof_grabado` (`0.8 mm`, extruido `prof + $profile_eps`).
 6. **Estructura del `.scad`:** `1. Imports` → `2. Customizer` → `3. /* [Hidden] */` (incluye `version_*`) → `4. Módulos/Funciones puras` → `5. Layout` (separación mínima entre piezas `>= 4 mm`; `>= 10 mm` si lleva *brim*).
-7. **Modularización `lib/`:** firma explícita (sin leer globales del consumidor), `include` de BOSL2 y `perfiles.scad` antes de cualquier `use`, criterio de extracción `≥ 2 productos` (`METODO.md §8`).
+7. **Modularización `lib/`:** firma explícita (sin leer globales del consumidor), `include` de BOSL2 y `perfiles.scad` antes de cualquier `use`, criterio de extracción `≥ 2 productos` (`METODO.md §9`).
 
 ## Cierre de validación
 

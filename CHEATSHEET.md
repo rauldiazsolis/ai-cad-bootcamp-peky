@@ -33,7 +33,22 @@ _(En OpenSCAD puedes verificar la ruta exacta desde `File` → `Show Library Fol
 | `F6` | Render completo (CGAL / Manifold — necesario antes de exportar `.stl`) |
 | `F7` | Exportar a `.STL` *(usar **Binary STL** para archivos livianos y descarga directa en GitHub)* |
 
-### Exportación Binary STL por CLI (PowerShell)
+### Herramientas del repositorio (`scripts/`, requieren Python 3.9+)
+```powershell
+winget install Python.Python.3.12   # una sola vez
+```
+
+| Comando | Para qué |
+| :--- | :--- |
+| `python scripts/export.py <archivo.scad> [-o salida.stl] [-D var=valor] [--preview p.png]` | Exporta Binary STL (Manifold si está disponible), genera preview y corre `check_stl`. Busca OpenSCAD en `OPENSCAD`, rutas habituales o `PATH`. |
+| `.\scripts\export_batch.ps1 -ScadPath … [-Perfiles @(…)] [-PreviewPath …]` | Atajo PowerShell de `export.py`. |
+| `python scripts/check_stl.py check <stl…>` | Malla estanca, binaria y toda componente en `Zmin = 0`. |
+| `python scripts/check_stl.py compare <antes.stl> <después.stl>` | Regresión geométrica (componentes, volumen, bounding box). |
+| `python scripts/catalogo.py validar [--stl]` | Referencias, versiones y estados de `catalogo.json`. |
+| `python scripts/catalogo.py estado` | Versiones vigentes, batches pendientes y validaciones abiertas. |
+| `python scripts/catalogo.py web` | Regenera `batches.json` (derivado) para la web. |
+
+### Exportación Binary STL directa (sin scripts)
 ```powershell
 & "C:\Program Files\OpenSCAD (Nightly)\openscad.com" --backend=manifold --export-format binstl -o modelo.stl modelo.scad
 ```
