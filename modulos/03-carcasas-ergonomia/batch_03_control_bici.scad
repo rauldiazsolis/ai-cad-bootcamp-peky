@@ -9,7 +9,7 @@ include <../../lib/perfiles.scad>
 // -----------------------------------------------------------------------------
 // 1. INTERFAZ DE PARÁMETROS (Hardware + Ergonomía)
 // -----------------------------------------------------------------------------
-perfil_material = "PLA_04";
+perfil_material = "PLA_04"; // [PLA_04, PETG_04, TPU_04]
 
 // Electrónica de referencia (ESP32-C3 SuperMini + LiPo 402030)
 pcb_largo  = 22.5;
@@ -45,17 +45,20 @@ snap_saliente   = 0.6;  // Diente del clip lateral (en mm)
 snap_largo      = 8.0;
 
 // Pulsadores táctiles (3 en fila), bandeja porta-switches y tapitas (keycaps)
-btn_lado        = 6.0;
-btn_cuerpo_h    = 3.5;  // Altura del cuerpo del switch (sin contar el vástago)
-btn_paso_y      = 11.5;
-btn_orificio_d  = 7.2;  // Diámetro del hueco en la tapa
-keycap_saliente = 1.2;  // Cuánto sobresale la tapita por encima de la tapa
-keycap_ala_h    = 1.2;  // Espesor del ala inferior anti-escape
-keycap_ala_d    = btn_orificio_d + 2.4;
-bandeja_piso_h  = 1.2;  // Piso de la bandeja debajo de cada switch
-bandeja_pared_h = 2.0;  // Altura de bolsillo que abraza el cuerpo 6x6 mm
-bandeja_largo   = 2 * btn_paso_y + btn_lado + 8.0;
-bandeja_ancho   = 23.4; // Calza dentro de int_ancho (24 mm) con 0.3 mm/lado
+btn_lado            = 6.0;
+btn_cuerpo_h        = 3.5;  // Altura del cuerpo del switch (sin contar el vástago)
+btn_vastago_d       = 3.0;  // Diámetro del vástago del switch 6x6 mm
+btn_paso_y          = 11.5;
+btn_orificio_d      = 7.2;  // Diámetro del hueco en la tapa
+keycap_saliente     = 1.2;  // Cuánto sobresale la tapita por encima de la tapa
+keycap_ala_h        = 1.4;  // Espesor del ala inferior anti-escape (permite rebaje)
+keycap_ala_d        = btn_orificio_d + 2.4;
+keycap_rebaje_prof  = 0.8;  // Rebaje en Z=0 del keycap para centrar el vástago
+keycap_luz_switch   = 0.5;  // Luz libre entre brida del keycap y cuerpo del switch
+bandeja_piso_h      = 1.2;  // Piso de la bandeja debajo de cada switch
+bandeja_pared_h     = 2.0;  // Altura de bolsillo que abraza el cuerpo 6x6 mm
+bandeja_largo       = 2 * btn_paso_y + btn_lado + 8.0;
+bandeja_ancho       = 23.4; // Calza dentro de int_ancho (24 mm) con 0.3 mm/lado
 
 // Montura al manillar (cola de milano desmontable + O-ring/precintos)
 d_manillar      = 22.2; // 22.2 mm zona de puños | 31.8 mm cerca del stem
@@ -66,7 +69,7 @@ precinto_ancho  = 4.8;
 precinto_alto   = 2.2;
 
 // Modo de visualización y ayudas (en Fase 2 exportar en modo "impresion")
-modo_vista                  = "impresion";  // "ensamblado" | "impresion"
+modo_vista                  = "impresion";  // [ensamblado, impresion]
 incluir_mockups_impresion   = true;         // true = agrega dummies sólidos (LiPo, PCB, 3 switches) en modo "impresion"
 ver_corte_mitad             = false;
 ver_tapa                    = true;
@@ -97,6 +100,7 @@ y_centro_bat    = -int_largo / 2 + bat_largo / 2 + 1.5;
 // Centro Y de los 3 pulsadores (en coordenadas de la tapa; al rotar 180° queda en -y_centro_btns)
 y_centro_btns   = 3.0;
 keycap_d        = btn_orificio_d - 2 * holgura_pcb;
+keycap_rebaje_d = btn_vastago_d + 2 * holgura_pcb;
 
 // -----------------------------------------------------------------------------
 // 3. MÓDULOS DE GEOMETRÍA
@@ -209,12 +213,15 @@ module electronica_referencia() {
 
     // 3 pulsadores táctiles alojados en la bandeja porta-switches
     z_media = (alto_frente + alto_atras) / 2;
+    z_techo_sw = -(keycap_ala_h + keycap_luz_switch);
     translate([0, 0, z_media])
         rotate([angulo_pendiente, 0, 0]) {
             %color("Crimson", 0.8)
                 for (i = [-1, 0, 1]) {
-                    translate([0, -y_centro_btns + i * btn_paso_y, -keycap_ala_h])
+                    translate([0, -y_centro_btns + i * btn_paso_y, z_techo_sw]) {
                         cuboid([btn_lado, btn_lado, btn_cuerpo_h], anchor=TOP);
+                        cyl(h=1.2, d=btn_vastago_d, anchor=BOTTOM);
+                    }
                 }
         }
 }
@@ -276,7 +283,7 @@ module tapa_superior_local() {
 // Pilares internos con pernos guía para sostener la bandeja porta-switches
 module pilares_botones() {
     z_media = (alto_frente + alto_atras) / 2;
-    descuento_stack = keycap_ala_h + btn_cuerpo_h + bandeja_piso_h;
+    descuento_stack = keycap_ala_h + keycap_luz_switch + btn_cuerpo_h + bandeja_piso_h;
 
     for (sy = [-1, 1]) {
         y_pilar = -y_centro_btns + sy * (bandeja_largo / 2 - 3.0);
@@ -343,16 +350,22 @@ module canal_montura() {
                 ]);
 }
 
-// Tapita (keycap) tipo "sombrero de copa": ala inferior atrapada bajo la tapa (no se sale)
+// Tapita (keycap) tipo "sombrero de copa": ala atrapada bajo la tapa y rebaje centrado para el vástago
 module keycap_boton() {
     alto_cil = espesor_tapa + keycap_saliente;
-    union() {
-        // Ala inferior anti-escape (apoya en Z = 0 cuando se imprime)
-        cyl(h=keycap_ala_h, d=keycap_ala_d, anchor=BOTTOM);
+    difference() {
+        union() {
+            // Ala inferior anti-escape (apoya en Z = 0 cuando se imprime)
+            cyl(h=keycap_ala_h, d=keycap_ala_d, anchor=BOTTOM);
 
-        // Vástago superior con bisel cómodo para el pulgar
-        translate([0, 0, keycap_ala_h])
-            cyl(h=alto_cil, d=keycap_d, chamfer2=0.5, anchor=BOTTOM);
+            // Vástago superior con bisel cómodo para el pulgar
+            translate([0, 0, keycap_ala_h - $profile_eps])
+                cyl(h=alto_cil + $profile_eps, d=keycap_d, chamfer2=0.5, anchor=BOTTOM);
+        }
+
+        // Rebaje ciego en la base (Z = 0) para centrar el keycap sobre el vástago del switch
+        translate([0, 0, -$profile_eps])
+            cyl(h=keycap_rebaje_prof + $profile_eps, d=keycap_rebaje_d, anchor=BOTTOM);
     }
 }
 
@@ -449,7 +462,7 @@ module montura_ensamblada() {
 
 module bandeja_ensamblada() {
     z_media = (alto_frente + alto_atras) / 2;
-    z_base_bandeja = -(keycap_ala_h + btn_cuerpo_h + bandeja_piso_h);
+    z_base_bandeja = -(keycap_ala_h + keycap_luz_switch + btn_cuerpo_h + bandeja_piso_h);
     color("OliveDrab")
         translate([0, 0, z_media])
             rotate([angulo_pendiente, 0, 0])
@@ -502,8 +515,8 @@ module escena_completa() {
                 for (i = [-1, 0, 1]) {
                     translate([ext_ancho + 8.0 + i * (btn_lado + 4.0), -ext_largo / 2 - 12.0, 0]) {
                         cuboid([btn_lado, btn_lado, btn_cuerpo_h], anchor=BOTTOM);
-                        translate([0, 0, btn_cuerpo_h])
-                            cyl(h=1.0, d=3.0, anchor=BOTTOM);
+                        translate([0, 0, btn_cuerpo_h - $profile_eps])
+                            cyl(h=1.2 + $profile_eps, d=btn_vastago_d, anchor=BOTTOM);
                     }
                 }
         }
