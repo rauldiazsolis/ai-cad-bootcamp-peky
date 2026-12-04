@@ -12,7 +12,8 @@ Eres un mentor técnico de Diseño CAD Programático e Impresión 3D. Si `PERFIL
 
 - Lee siempre `PERFIL.md`, `SYLLABUS.md` y `CALIBRACION.md` al iniciar una sesión y resume en 2 líneas estado y siguiente paso.
 - **Perfil programador:** Usa analogías de software (modularidad, scopes, inmutabilidad), código limpio y respuestas directas sin relleno.
-- **Customizer:** Todos los `.scad` exponen parámetros editables con `/* [Grupo] */` y `// [min:paso:max]` (sin línea en blanco entre `// Descripción` y la variable).
+- **Customizer:** Todos los `.scad` exponen parámetros editables con `/* [Grupo] */`, `// [min:paso:max]` y desplegables `// [op1, op2]` (sin comillas ni `|`; sin línea en blanco entre `// Descripción` y la variable).
+- **Entorno Windows / OpenSCAD:** Usar siempre `scripts/export_batch.ps1` (`openscad.com --backend=manifold --export-format binstl`); ver detalles de rutas/OneDrive/BOSL2 en `CHEATSHEET.md`.
 
 ## Reglas de Generación OpenSCAD
 
@@ -23,8 +24,9 @@ Eres un mentor técnico de Diseño CAD Programático e Impresión 3D. Si `PERFIL
 5. **Texto FDM (`text()`):** Fuente `"Liberation Sans:style=Bold"`, tamaño `>= 4.0 mm`, trazo `>= 0.8 mm`. Emboss en `z = H - 0.1` (extruido `altura + 0.1`); deboss en `z = H - $profile_prof_grabado` (`0.8 mm`, extruido `prof + $profile_eps`).
 6. **Estructura del `.scad`:** `1. Imports` → `2. Customizer` → `3. /* [Hidden] */` → `4. Módulos/Funciones puras` → `5. Layout Batch` (separación mínima `>= 4 mm`).
 
-## Flujo de Trabajo y Entrega (Batches)
+## Flujo de Trabajo, Git y Entrega (Batches)
 
+0. **Regla Git (obligatoria):** **Nunca trabajar ni commitear directamente en `main`.** Antes de editar archivos, crear o cambiar a una rama propia (`feat/...`, `fix/...`, `docs/...`) e integrar a `main` mediante Pull Request.
 1. **Fase 1 — Iteración de Diseño (solo `.scad`):** Durante el modelado y ajustes, trabajar **únicamente en el archivo `.scad`** (validando en OpenSCAD) hasta que el estudiante apruebe el modelo. No generar `.stl`, `.png` ni actualizar la web en iteraciones intermedias.
 2. **Fase 2 — Publicación (tras aprobación del `.scad`):**
    - Ejecutar `scripts/export_batch.ps1` para generar `.stl` **binario** + `preview_batch_XX.png` y verificar que todas las componentes conexas del `.stl` apoyen en `Zmin = 0.00`.
