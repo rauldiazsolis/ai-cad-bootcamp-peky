@@ -96,3 +96,31 @@ mitad_ancho = ancho / 2;
 - **Voladizos (*Overhangs*):** Regla segura `≤ 45°` respecto a la vertical sin soportes.
 - **Elephant's foot:** La primera capa se aplasta contra la cama caliente. Agrega un chaflán inferior (`chamfer1=0.4`) en piezas que deban encastrar desde abajo.
 
+---
+
+## 5. Reglas de Slicing, Tandas y Lotes Cortos
+
+### Separación de tandas por función y acabado
+| Tanda | Uso | Altura de capa | Paredes / Relleno | Acabado y Adherencia |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tanda A (Estructura)** | Carcasas base, monturas, soportes | `0.20 mm` | `3–4` perímetros (priorizar paredes) · `25–30 %` relleno | Orientar esfuerzos en plano `X/Y`; sin *ironing* |
+| **Tanda B (Interfaz/Estética)** | Tapas, *keycaps*, membranas, frentes | `0.12 mm` (o capa adaptativa) | `3` perímetros · `20–25 %` relleno | *Ironing* en caras planas superiores · Costura Z alineada/trasera · **Brim `4–5 mm`** en piezas `< 15 mm` con `10 mm` de separación |
+
+### Producción en serie corta (20–50 unid., sin *dummies*)
+- **Placas homogéneas por color/material:** Agrupar `8–10` carcasas por cama o grillas de `~50` piezas pequeñas en un solo color/material por tanda para eliminar purgas, estabilizar retracciones y mejorar el enfriamiento entre capas.
+- **Separación mínima en cama:** `≥ 4 mm` en prototipos generales; `≥ 10 mm` cuando se activa **Brim `4–5 mm`** en piezas pequeñas.
+
+---
+
+## 6. Hoja de Ruta de Materiales, Electrónica y DFM (Módulos 3 y 5)
+
+| Fase | Impresora | Material | Aplicación en Producto |
+| :--- | :--- | :--- | :--- |
+| **Prototipado rápido** | Creality SPARKX i7 | **PLA** (`0.20 mm`) | Geometría, ergonomía y calce con *dummies* electrónicos |
+| **Prototipo funcional** | Creality SPARKX i7 | **PETG** (`0.12–0.20 mm`) | Pruebas de vibración en manillar, flexibilidad *snap-fit* y resistencia mecánica |
+| **Lote piloto (20–50 u.)** | Cerrada (tipo Creality K2) | **ASA** | Carcasas definitivas: estabilidad térmica al sol (`> 95 °C`), resistencia UV y suavizado opcional con vapor de acetona |
+| **Lote piloto (20–50 u.)** | Cerrada (tipo Creality K2) | **TPU (95A / 85A)** | Membrana única (`0.8–1.2 mm` zona de flexión sobre *switches* + labio estanco), *strain relief* USB y banda antideslizante |
+
+- **Electrónica y fijación:** Usar *dummies* paramétricos (`ESP32-C3`, `LiPo 402030`, *switches* `6×6 mm`, USB-C) para validar interferencias; preferir **insertos metálicos roscados (*heat-set* M2/M2.5)** sobre rosca directa en plástico para mantenimiento repetido.
+- **Transición a matricería / inyección (Módulo 5):** Ángulos de desmolde `1°–2°`, espesores de pared uniformes (evitar rechupes en nervios gruesos) y punto de equilibrio económico a partir de `~1.000+` unidades.
+

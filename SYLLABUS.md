@@ -2,8 +2,8 @@
 
 ## Estado Actual
 
-- **Módulo activo:** Módulo 2 (Tapa de salero) y Módulo 3 (Control remoto BLE + variante Slim USB-C) — Pendientes de ciclo físico
-- **Batches pendientes de impresión:** Batch #2 (`batch_02_tapa_salero.stl`), Batch #3 `v1.3` (`batch_03_control_bici.stl`) y Batch #3B Slim `v1.0` (`batch_03b_control_bici_slim.stl`)
+- **Módulo activo:** Módulo 2 (Tapa de salero) y Módulo 3 · Etapa 1 (Familia Control Remoto Bici: Batch #3 y #3b) — Pendientes de ciclo físico en SPARKX i7
+- **Batches pendientes de impresión:** Batch #2 (`batch_02_tapa_salero.stl`), Batch #3 (`batch_03_control_bici.stl` v1.3) y Batch #3b (`batch_03b_control_bici_slim.stl` v1.0)
 
 ---
 
@@ -19,7 +19,7 @@
 - [x] Comprender primitivas, transformaciones (`translate`, `rotate`), operaciones booleanas (`union`, `difference`, `intersection`) y variables paramétricas.
 - [x] Teoría aplicada: Propiedades del filamento base (PLA), contracción, voladizos a 45° y resistencia entre capas.
 - [x] Programar **Batch #1 (`batch_01_calibracion.scad`)**: Peine de tolerancias (3–10 mm con holguras `+0.1` a `+0.4 mm`) + puente de voladizos.
-- [x] Exportar `.stl` y redactar `README_IMPRESION.md` para el operador de impresión.
+- [x] Exportar `.stl` y redactar `README_IMPRESION.md` para el operador de impresión (reglas de *slicing* en `CHEATSHEET.md`: perímetros vs. relleno, capa adaptativa, *brim*, *ironing*, costura Z y división de placas).
 - [x] _[Ciclo Físico]_ Recibir piezas, medir con calibre y registrar resultados en `CALIBRACION.md`.
 - [x] **Cierre Módulo 1:** Commit de calibración completada.
 
@@ -31,13 +31,21 @@
 - [ ] _[Ciclo Físico]_ Probar encastre real y ajustar variables si hace falta.
 - [ ] **Cierre Módulo 2:** Commit de repuesto validado.
 
-## Módulo 3: Carcasas Electrónicas y Ergonomía (`modulos/03-carcasas-ergonomia/`)
+## Módulo 3: Carcasas Electrónicas, Ergonomía y Producto Real (`modulos/03-carcasas-ergonomia/`)
 
-- [x] Uso de BOSL2 (`cuboid` con chaflanes/redondeos, _snap-fits_, postes para tornillos e insertos _heat-set_).
-- [ ] Ciencia de materiales: Cuándo migrar de PLA a PETG, ASA (calor/UV exterior) o TPU (flexible). Elección de boquillas.
-- [x] Programar **Batch #3**: Prototipo de carcasa ergonómica para microcontrolador / módulo de teclado (alojamiento de PCB, recorte USB-C, tapa a presión o tornillos).
-- [ ] _[Ciclo Físico]_ Validar ergonomía, cierre de tapa y calce.
-- [ ] **Cierre Módulo 3:** Commit de carcasa prototipo.
+Desarrollo en paralelo de dos productos sobre arquitectura paramétrica compartida: **Batch #3 (Control Remoto Inalámbrico BLE)** con ESP32-C3 SuperMini + LiPo 402030 (recarga USB-C) y **Batch #3b (Control Remoto *Slim* USB-C)** sin batería interna.
+
+### Etapa 1 — Prototipado Rápido en PLA (`v1.x` · Creality SPARKX i7)
+- [x] Uso de BOSL2 (`cuboid` con chaflanes/redondeos, _snap-fits_, cola de milano) y *dummies* paramétricos de electrónica (ESP32-C3, LiPo 402030, *switches* `6×6 mm`).
+- [x] Programar **Batch #3 (`v1.3`)** y **Batch #3b (`v1.0`)**: carcasas inclinadas, bandeja porta-*switches*, *keycaps* centrados y montura de manillar.
+- [ ] _[Ciclo Físico PLA]_ Validar ergonomía, cierre *snap-fit*, calce de *dummies* y recorrido de botones en `0.20 mm`.
+
+### Etapa 2 — Rediseño Orgánico, Materiales y Lote Piloto (`v2.0` · 20–50 unid.)
+- [ ] **Arquitectura compartida (`lib/`):** Unificar *core* paramétrico entre Batch #3 (Batería) y #3b (*Slim* USB), sumando *standoffs* de PCB y canal/pasacables de alivio de tensión (*strain relief*) USB en #3b.
+- [ ] **Estética orgánica y fijación:** Redondeos orgánicos con `BOSL2` (`cuboid`/`prismoid` o `hull()`/`minkowski()`), insertos metálicos roscados (*heat-set inserts* M2/M2.5) y banda antideslizante en TPU/silicona para manillar (#3).
+- [ ] **Membrana única en TPU:** Reemplazar tapa + *keycaps* sueltos por una sola pieza superior de TPU (`0.8–1.2 mm` sobre *switches*, relieves táctiles y labio perimetral estanco).
+- [ ] **Ciencia de materiales y tandas:** Pruebas funcionales en **PETG** (`0.12–0.20 mm`, SPARKX i7) → Lote piloto (20–50 unid., sin *dummies*) en **ASA** + **TPU 95A/85A** (impresora cerrada tipo Creality K2), separando Tanda A (estructura) y Tanda B (interfaz/estética) en placas homogéneas.
+- [ ] **Cierre Módulo 3:** Commit de familia de productos validada.
 
 ## Módulo 4: Mecanismos, Engranajes y Bibliotecas (`modulos/04-mecanismos/`)
 
@@ -49,6 +57,7 @@
 ## Módulo 5: Matrices y Moldes para Vaciado (`modulos/05-moldes-vaciado/`)
 
 - [ ] Diseño de moldes negativos de 2 mitades con `difference()`, llaves de alineación, bebederos y respiraderos.
+- [ ] Criterios de transición a matricería e inyección industrial: ángulos de desmolde (`1°–2°`), espesores de pared uniformes y punto de equilibrio económico (`~1.000+` unidades).
 - [ ] Programar **Batch #5**: Molde rígido para vaciado de silicona RTV (piezas flexibles/goma) o resina.
 - [ ] _[Ciclo Físico]_ Realizar prueba de vaciado y desmolde.
 - [ ] **Cierre Módulo 5:** Commit de matriz validada.
