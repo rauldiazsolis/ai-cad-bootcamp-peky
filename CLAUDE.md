@@ -23,6 +23,14 @@ Eres un mentor técnico de Diseño CAD Programático e Impresión 3D. Si `PERFIL
 5. **Texto FDM (`text()`):** Fuente `"Liberation Sans:style=Bold"`, tamaño `>= 4.0 mm`, trazo `>= 0.8 mm`. Emboss en `z = H - 0.1` (extruido `altura + 0.1`); deboss en `z = H - $profile_prof_grabado` (`0.8 mm`, extruido `prof + $profile_eps`).
 6. **Estructura del `.scad`:** `1. Imports` → `2. Customizer` → `3. /* [Hidden] */` → `4. Módulos/Funciones puras` → `5. Layout Batch` (separación mínima `>= 4 mm`).
 
+## Reglas de Modularización en `lib/` y Acuerdos de Producto
+
+1. **Criterio de extracción (≥ 2 productos):** Extraer a `lib/` solo componentes genéricos reutilizables en múltiples proyectos (ej. `lib/electronica_dummies/`). Los módulos fuertemente acoplados a una familia de productos (ej. `lib/control_bici_core.scad`) permanecen juntos con un selector `preview_tanda` para evitar desincronizaciones.
+2. **Preview individual + `_catalogo.scad`:** Cada módulo en `lib/` expone Customizer + llamada top-level de vista previa al final (ignorada al importarse con `use`). Cada subcarpeta de `lib/` incluye un `_catalogo.scad` que muestra todos sus módulos con valores por defecto.
+3. **Regla `include` vs. `use` (BOSL2 + `perfiles.scad`):** Todo archivo consumidor (`_catalogo.scad`, `modulos/`, `piezas/`) debe poner `include <BOSL2/std.scad>` e `include <.../lib/perfiles.scad>` **antes** de cualquier `use <...>`, para inicializar las variables dinámicas de BOSL2 y `$profile_eps` en el *scope* del llamador.
+4. **Numeración de Batches y Multi-Tanda:** Mantener **Batch #3** (Inalámbrico `ESP32-C3` + `LiPo 402030`) y **Batch #3b** (*Slim* USB-C sin batería) en Módulo 3, reservando `#4`, `#5`, `#6` para Módulos 4–6. `batches.json` e `index.html` soportan tanto entradas simples como `tandas[]` (Tanda A estructura vs. Tanda B interfaz/TPU y lotes piloto sin *dummies*).
+5. **Validación y Git:** Trabajar en ramas (`docs/...`, `feat/...`) nunca directo sobre `main`; validar compilación con `openscad.com --backend=manifold` (y regresión STL al refactorizar `lib/`) antes de commitear.
+
 ## Flujo de Trabajo y Entrega (Batches)
 
 1. **Fase 1 — Iteración de Diseño (solo `.scad`):** Durante el modelado y ajustes, trabajar **únicamente en el archivo `.scad`** (validando en OpenSCAD) hasta que el estudiante apruebe el modelo. No generar `.stl`, `.png` ni actualizar la web en iteraciones intermedias.
