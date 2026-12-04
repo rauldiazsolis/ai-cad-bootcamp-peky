@@ -1,6 +1,6 @@
 // =============================================================================
 // Core Paramétrico Compartido — Familia Control Remoto Bici (v2.0)
-// Uso: include <../../lib/control_bici_core.scad>
+// Uso en ensambles: use <../../lib/control_bici_core.scad>
 //
 // Soporta en una sola arquitectura:
 //   - Batch #3  (Inalámbrico): ESP32-C3 + LiPo 402030 + carga USB-C
@@ -10,7 +10,46 @@
 
 include <BOSL2/std.scad>
 include <perfiles.scad>
-include <electronica_dummies.scad>
+use <electronica_dummies/esp32_c3.scad>
+use <electronica_dummies/lipo_402030.scad>
+use <electronica_dummies/switch_6x6.scad>
+use <electronica_dummies/fijaciones.scad>
+
+/* [Preview / Customizer] */
+preview_tanda        = "ensamblado"; // [ensamblado, tanda_a_estructura, tanda_b_tpu, piloto_carcasas, piloto_tpu]
+preview_con_bateria  = true;
+preview_strain_relief = false;
+preview_alto_frente  = 15.0; // [10:0.5:25]
+preview_alto_atras   = 21.0; // [12:0.5:30]
+
+// -----------------------------------------------------------------------------
+// Funciones puras compartidas (DRY: única fuente de verdad para dimensiones)
+// -----------------------------------------------------------------------------
+function _dims_caja(
+    con_bateria     = true,
+    pcb_largo       = 22.5,
+    pcb_ancho       = 18.0,
+    bat_largo       = 30.0,
+    bat_ancho       = 20.0,
+    holgura_interna = 2.0,
+    largo_extra_btn = 18.0,
+    espesor_pared   = 2.2
+) =
+    let(
+        int_ancho = max(pcb_ancho, con_bateria ? bat_ancho : 0) + 2 * holgura_interna + 4.0,
+        int_largo = (con_bateria ? max(pcb_largo, bat_largo) : pcb_largo) + largo_extra_btn + 2 * holgura_interna,
+        ext_ancho = int_ancho + 2 * espesor_pared,
+        ext_largo = int_largo + 2 * espesor_pared
+    )
+    [int_ancho, int_largo, ext_ancho, ext_largo];
+
+function _postes_xy(int_ancho, int_largo, inserto_m2_od = 3.2) =
+    let(
+        poste_od = max(6.4, inserto_m2_od * 2.0),
+        px = int_ancho / 2 - poste_od / 2 + 0.4,
+        py = int_largo / 2 - poste_od / 2 + 0.4
+    )
+    [[-px, -py], [px, -py], [-px, py], [px, py]];
 
 // Helper interno: cuerpo inclinado ergonómico con esquinas redondeadas apoyado en Z = 0
 module _bloque_inclinado(ancho, largo, h_frente, h_atras, radio) {
@@ -49,17 +88,13 @@ module control_bici_carcasa_v2(
     inserto_m2_od     = 3.2,
     inserto_m2_l      = 4.0
 ) {
-    int_ancho = max(pcb_ancho, con_bateria ? bat_ancho : 0) + 2 * holgura_interna + 4.0;
-    int_largo = (con_bateria ? max(pcb_largo, bat_largo) : pcb_largo) + largo_extra_btn + 2 * holgura_interna;
-    ext_ancho = int_ancho + 2 * espesor_pared;
-    ext_largo = int_largo + 2 * espesor_pared;
+    dims      = _dims_caja(con_bateria, pcb_largo, pcb_ancho, bat_largo, bat_ancho, holgura_interna, largo_extra_btn, espesor_pared);
+    int_ancho = dims[0];
+    int_largo = dims[1];
+    ext_ancho = dims[2];
+    ext_largo = dims[3];
     h_max     = max(alto_frente, alto_atras);
-
-    // Posiciones de los 4 postes M2 en las esquinas internas
-    poste_od = max(6.4, inserto_m2_od * 2.0);
-    px = int_ancho / 2 - poste_od / 2 + 0.4;
-    py = int_largo / 2 - poste_od / 2 + 0.4;
-    postes_xy = [[-px, -py], [px, -py], [-px, py], [px, py]];
+    postes_xy = _postes_xy(int_ancho, int_largo, inserto_m2_od);
 
     difference() {
         union() {
@@ -99,7 +134,6 @@ module control_bici_carcasa_v2(
 
     // 5. Postes receptores de insertos M2 en las 4 esquinas (con penetración $profile_eps)
     for (p = postes_xy) {
-        // Altura local aproximada del techo en Y = p[1]
         h_local = alto_frente + (alto_atras - alto_frente) * ((p[1] + ext_largo / 2) / ext_largo) - 2.2;
         translate([p[0], p[1], espesor_piso - $profile_eps])
         poste_inserto_heatset(
@@ -137,15 +171,12 @@ module control_bici_membrana_tpu_v2(
     inserto_m2_od     = 3.2,
     tornillo_m2_hole  = 2.4
 ) {
-    int_ancho = max(pcb_ancho, con_bateria ? bat_ancho : 0) + 2 * holgura_interna + 4.0;
-    int_largo = (con_bateria ? max(pcb_largo, bat_largo) : pcb_largo) + largo_extra_btn + 2 * holgura_interna;
-    ext_ancho = int_ancho + 2 * espesor_pared;
-    ext_largo = int_largo + 2 * espesor_pared;
-
-    poste_od = max(6.4, inserto_m2_od * 2.0);
-    px = int_ancho / 2 - poste_od / 2 + 0.4;
-    py = int_largo / 2 - poste_od / 2 + 0.4;
-    postes_xy = [[-px, -py], [px, -py], [-px, py], [px, py]];
+    dims      = _dims_caja(con_bateria, pcb_largo, pcb_ancho, bat_largo, bat_ancho, holgura_interna, largo_extra_btn, espesor_pared);
+    int_ancho = dims[0];
+    int_largo = dims[1];
+    ext_ancho = dims[2];
+    ext_largo = dims[3];
+    postes_xy = _postes_xy(int_ancho, int_largo, inserto_m2_od);
 
     difference() {
         union() {
@@ -253,3 +284,13 @@ module control_bici_render_tanda(
         }
     }
 }
+
+// Vista previa individual (ignorada al importar con `use`)
+$fn = 48;
+control_bici_render_tanda(
+    tanda_export      = preview_tanda,
+    con_bateria       = preview_con_bateria,
+    con_strain_relief = preview_strain_relief,
+    alto_frente       = preview_alto_frente,
+    alto_atras        = preview_alto_atras
+);
