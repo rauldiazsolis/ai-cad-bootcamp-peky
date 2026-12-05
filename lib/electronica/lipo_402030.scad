@@ -1,29 +1,32 @@
 // =============================================================================
-// Dummy Batería LiPo 402030
-// Uso en ensambles: use <.../lib/electronica/lipo_402030.scad>
+// Batería LiPo 402030 — ficha técnica + dummy de ensamble
+// Uso en un proyecto: importar a comun/ (METODO.md §4).
 // =============================================================================
 
 include <BOSL2/std.scad>
 include <../perfiles.scad>
 
-/* [Preview / Customizer] */
-bat_largo = 30.0; // [15:0.5:50]
-bat_ancho = 20.0; // [10:0.5:40]
-bat_alto  = 4.5;  // [2:0.5:12]
-
 /* [Hidden] */
-version = "1.0.0"; // Versión del componente (METODO.md §3)
+version = "1.1.0"; // Versión del componente (METODO.md §5)
 
-module dummy_lipo_402030(
-    largo = 30.0,
-    ancho = 20.0,
-    alto  = 4.5
-) {
+// Ficha técnica (mm). La designación LiPo "402030" es espesor 4.0 × ancho 20 × largo 30.
+// El alojamiento usa una envolvente de 4.5 mm de espesor: nominal + 0.5 mm de margen
+// por hinchamiento de la celda con el uso y la carga.
+function lipo_402030_specs() = struct_set([], [
+    "nombre",           "LiPo 402030",
+    "largo",            30.0,
+    "ancho",            20.0,
+    "espesor_nominal",  4.0,
+    "alto",             4.5,  // envolvente usada para el alojamiento
+    "redondeo",         1.0
+]);
+
+module dummy_lipo_402030(specs = lipo_402030_specs()) {
     color("#78909C")
-    cuboid([ancho, largo, alto], rounding = 1.0, edges = "Z", anchor = BOTTOM);
+    cuboid([struct_val(specs, "ancho"), struct_val(specs, "largo"), struct_val(specs, "alto")],
+           rounding = struct_val(specs, "redondeo"), edges = "Z", anchor = BOTTOM);
 }
 
 // Vista previa individual (ignorada al importar con `use`)
 $fn = 48;
-dummy_lipo_402030(largo = bat_largo, ancho = bat_ancho, alto = bat_alto);
-
+dummy_lipo_402030();

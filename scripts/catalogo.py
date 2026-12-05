@@ -234,6 +234,8 @@ def validar(cat: dict, con_stl: bool) -> Validador:
             ruta = RAIZ / imp["ruta"]
             if ruta.exists() and f"origen: {imp['origen']}@{imp['version']}" not in ruta.read_text(encoding="utf-8"):
                 v.error(f"{donde}: la cabecera no registra 'origen: {imp['origen']}@{imp['version']}'")
+        for cand in pr.get("candidatos", []):
+            v.archivo(cand["ruta"], f"proyecto {pr['id']}: candidato")
     _validar_autonomia(v, cat)
 
     for p in cat["productos"]:
@@ -487,6 +489,17 @@ def bloque_proyecto(cat: dict, pr: dict) -> str:
         for c in cat["componentes"]:
             u = c["versiones"][-1]
             out.append(f"| `{c['id']}` | `{u['version']}` | {u['estado']} | [{Path(c['scad']).name}]({_rel(destino, c['scad'])}) |")
+    if pr["tipo"] == "biblioteca":
+        cands = [(p, c) for p in cat["proyectos"] for c in p.get("candidatos", [])]
+        out += ["", "### Candidatos propuestos por proyectos", ""]
+        if cands:
+            out += ["| Candidato | Proyecto | Fecha | Motivo |", "| :--- | :--- | :--- | :--- |"]
+            out += [f"| [{Path(c['ruta']).name}]({_rel(destino, c['ruta'])}) | {p['id']} | {c['fecha']} | {_md(c['motivo'])} |" for p, c in cands]
+        else:
+            out.append("_Ninguno._")
+    if pr.get("candidatos") and pr["tipo"] != "biblioteca":
+        out += ["", "### Candidatos a lib/", ""]
+        out += [f"- [{Path(c['ruta']).name}]({_rel(destino, c['ruta'])}) ({c['fecha']}): {_md(c['motivo'])}" for c in pr["candidatos"]]
     ords = [o for o in cat["ordenes"] if o.get("readme", "").startswith(pr["carpeta"] + "/")]
     if ords:
         out += ["", "### Órdenes de impresión", "", "| Orden | Estado | Objetivo |", "| :--- | :--- | :--- |"]

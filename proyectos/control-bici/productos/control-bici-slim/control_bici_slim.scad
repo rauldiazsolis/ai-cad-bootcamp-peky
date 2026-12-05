@@ -12,6 +12,7 @@
 include <BOSL2/std.scad>
 include <../../proceso/perfiles.scad>
 use <../../comun/carcasa_inclinada.scad>
+use <../../comun/keycap.scad>
 use <../../comun/montura_manillar.scad>
 use <../../comun/esp32_c3.scad>
 use <../../comun/switch_6x6.scad>
@@ -33,11 +34,11 @@ ver_electronica = false;
 // Perfil de tolerancias (lib/perfiles.scad)
 perfil_material = "PLA_04"; // [PLA_04, PETG_04, ASA_04, TPU_04]
 
-/* [Electrónica] */
-// Largo del PCB ESP32-C3 SuperMini en mm
-pcb_largo = 22.5; // [15:0.5:40]
-// Ancho del PCB en mm
-pcb_ancho = 18.0; // [12:0.5:30]
+/* [Componentes] */
+// Placa de control (las medidas salen de su ficha técnica en comun/)
+placa = "esp32-c3-supermini"; // [esp32-c3-supermini]
+// Pulsadores
+pulsador = "tactil-6x6"; // [tactil-6x6]
 
 /* [Carcasa] */
 // Espacio libre por lado alrededor del PCB en mm
@@ -58,14 +59,14 @@ alto_frente = 10.5; // [8:0.5:30]
 alto_atras = 15.0; // [10:0.5:35]
 
 /* [Puerto USB-C] */
-// Ancho del calado en mm
-usbc_ancho = 10.5; // [8:0.1:14]
-// Alto del calado en mm
-usbc_alto = 5.0; // [3:0.1:8]
+// Holgura del calado a cada lado del conector en mm
+usbc_holgura_lateral = 0.75; // [0:0.05:2]
+// Holgura del calado debajo del conector en mm
+usbc_holgura_abajo = 1.5; // [0:0.1:3]
+// Holgura del calado encima del conector en mm
+usbc_holgura_arriba = 0.3; // [0:0.1:3]
 // Radio de las esquinas del calado en mm
 usbc_radio = 1.5; // [0.5:0.1:3]
-// Altura del centro del conector sobre la base del PCB en mm
-usbc_offset_z = 2.6; // [1:0.1:5]
 
 /* [Tapa y snap-fit] */
 // Espesor de la tapa en mm
@@ -82,12 +83,6 @@ snap_largo = 8.0; // [3:0.5:20]
 snap_z_desde_borde = 1.0; // [0.6:0.1:2.5]
 
 /* [Botones] */
-// Lado del pulsador táctil en mm
-btn_lado = 6.0; // [3:0.5:12]
-// Altura del cuerpo del pulsador (sin vástago) en mm
-btn_cuerpo_h = 3.5; // [2:0.1:6]
-// Diámetro del vástago del pulsador en mm
-btn_vastago_d = 3.0; // [1.5:0.1:5]
 // Separación entre pulsadores en mm
 btn_paso_y = 11.5; // [8:0.5:20]
 // Desplazamiento de la botonera hacia atrás (Y+ de la tapa) en mm
@@ -147,7 +142,6 @@ version_keycap   = "1.0.1";
 version_montura  = "1.0.1";
 
 // Constantes de diseño
-pcb_espesor            = 1.6;  // Espesor del PCB
 luz_bajo_pcb           = 0.6;  // Luz entre piso y PCB para pines y soldaduras
 riel_solapa            = 1.2;  // Escalón que entra bajo el borde del PCB
 riel_alto_guia         = 1.6;  // Pared lateral que evita que el PCB deslice en X
@@ -157,6 +151,22 @@ tope_pcb_redondeo      = 0.4;
 inset_pernos_x         = 1.8;  // Pernos de la bandeja: distancia a la pared interna
 inset_pernos_y         = 3.0;  // Pernos de la bandeja: distancia al extremo de la bandeja
 espesor_cresta_montura = 4.5;  // Material de la montura sobre la cresta del manillar
+
+// Componentes elegidos → fichas técnicas (struct). Las medidas físicas no se editan acá.
+function placa_specs(n) = n == "esp32-c3-supermini" ? esp32_c3_supermini_specs() : undef;
+function pulsador_specs(n) = n == "tactil-6x6" ? switch_6x6_specs() : undef;
+pcb = placa_specs(placa);
+sw  = pulsador_specs(pulsador);
+assert(!is_undef(pcb) && !is_undef(sw), "Componente sin ficha técnica");
+pcb_largo     = struct_val(pcb, "largo");
+pcb_ancho     = struct_val(pcb, "ancho");
+btn_lado      = struct_val(sw, "lado");
+btn_cuerpo_h  = struct_val(sw, "cuerpo_h");
+btn_vastago_d = struct_val(sw, "vastago_d");
+// Calado USB-C = conector de la ficha + holguras elegidas
+usbc_ancho    = struct_val(pcb, "usbc_ancho") + 2 * usbc_holgura_lateral;
+usbc_alto     = struct_val(pcb, "usbc_alto") + usbc_holgura_abajo + usbc_holgura_arriba;
+usbc_centro_z = esp32_c3_usbc_centro_z(pcb) + (usbc_holgura_arriba - usbc_holgura_abajo) / 2;
 
 // Derivados
 holgura_pcb  = profile_holgura_deslizante(perfil_material);
@@ -203,7 +213,7 @@ module carcasa() {
             rieles_pcb();
             pilares_bandeja(g, x_pernos, y_pernos, -btn_y_centro, descuento_bandeja);
         }
-        calado_usbc(g, z_base_pcb + usbc_offset_z, usbc_ancho, usbc_alto, usbc_radio);
+        calado_usbc(g, z_base_pcb + usbc_centro_z, usbc_ancho, usbc_alto, usbc_radio);
         muescas_snap(g, snap_saliente, snap_largo, holgura_tapa, alto_labio, snap_z_desde_borde);
         canal_cola_milano(ext_largo, dovetail_ancho, dovetail_alto, holgura_pcb);
     }
@@ -239,14 +249,14 @@ module pieza_sola(nombre) {
     else if (nombre == "montura") montura();
 }
 
-// Electrónica fantasma (%): componentes de lib/electronica en su posición
+// Electrónica fantasma (%): dummies de comun/ dibujados desde sus fichas técnicas
 module electronica_referencia() {
     %translate([0, y_centro_pcb, z_base_pcb])
-        dummy_esp32_c3(pcb_largo, pcb_ancho);
+        dummy_esp32_c3(pcb);
     %en_plano_superior(g)
         for (i = [-1, 0, 1])
             translate([0, -btn_y_centro + i * btn_paso_y, -(keycap_ala_h + keycap_luz_switch) - btn_cuerpo_h])
-                dummy_switch_6x6(btn_lado, btn_cuerpo_h, btn_vastago_d);
+                dummy_switch_6x6(sw);
 }
 
 module ensamble() {

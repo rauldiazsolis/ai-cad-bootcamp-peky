@@ -22,6 +22,10 @@
 | Control remoto BLE para manillar (con batería) | `1.3.1` (publicada) | [control-bici](productos/control-bici/README.md) |
 | Control remoto Slim USB-C (sin batería) | `1.0.1` (publicada) | [control-bici-slim](productos/control-bici-slim/README.md) |
 
+### Candidatos a lib/
+
+- [keycap.scad](comun/keycap.scad) (2026-12-05): Keycap con ala anti-escape y rebaje ciego que centra el vástago del switch: sirve a cualquier botonera con pulsadores 6×6. Generalizar sus medidas desde la ficha del switch.
+
 ### Órdenes de impresión
 
 | Orden | Estado | Objetivo |
@@ -57,6 +61,10 @@
 - El rediseño v2 (`v2/control_bici_core.scad`: insertos M2, membrana TPU, lote piloto) queda en borrador hasta validar EVT.
 
 ## Riesgos y pendientes
+
+- **Medidas de electrónica a verificar con calibre** (fichas en `comun/`): espesor del PCB del ESP32-C3 SuperMini (una fuente sin verificar indica 0.8 mm; el modelo usa 1.6), alto y saliente del USB-C, alto del cuerpo y vástago del pulsador.
+- **Calado USB-C asimétrico:** holgura de `1.5 mm` debajo del conector y `0.3 mm` encima (heredado de la 1.3). Revisar cuando se mida el conector.
+- **Espacio para cables:** entre la parte superior del ESP32 y la base de la bandeja quedan ≈ `1.1 mm` en la variante con batería; los cables de los switches bajan por ahí.
 
 - **Montura distinta entre variantes** (juego del riel `0.15` / `0.05 mm`): unificar después de probar el encastre real.
 - Las camas OI-005 y OI-006 imprimen dummies definidos dentro del `.scad` viejo, no los de `lib/`.

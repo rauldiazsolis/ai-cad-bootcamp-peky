@@ -543,6 +543,35 @@
                 }
               }
             }
+          },
+          "candidatos": {
+            "type": "array",
+            "description": "Componentes del proyecto propuestos para publicar en lib/ (METODO.md §4.1).",
+            "items": {
+              "type": "object",
+              "required": [
+                "ruta",
+                "fecha",
+                "motivo"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "ruta": {
+                  "$ref": "#/$defs/ruta"
+                },
+                "fecha": {
+                  "$ref": "#/$defs/fecha"
+                },
+                "motivo": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "publicado_como": {
+                  "type": "string",
+                  "description": "lib/<categoria>/<archivo>@X.Y.Z cuando se publique"
+                }
+              }
+            }
           }
         }
       }

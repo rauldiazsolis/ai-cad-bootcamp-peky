@@ -3,8 +3,8 @@
 // Copia propia del proyecto: se adapta libremente; lib/ no se entera (METODO.md §4).
 // Montura de manillar con riel cola de milano + canal hembra para la carcasa
 // Las dos mitades del encastre viven juntas para que sus cotas no diverjan.
-// Uso: include <BOSL2/std.scad>; include <.../proceso/perfiles.scad>;
-//      use <.../comun/montura_manillar.scad>
+// Uso: include <BOSL2/std.scad>; include <../proceso/perfiles.scad>;
+//      use <.../lib/fijaciones/montura_manillar.scad>
 // =============================================================================
 
 include <BOSL2/std.scad>

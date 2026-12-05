@@ -3,8 +3,8 @@
 // Copia propia del proyecto: se adapta libremente; lib/ no se entera (METODO.md §4).
 // Carcasa inclinada con tapa snap-fit, bandeja porta-switches y keycaps
 // Componente compartido por control-bici y control-bici-slim (METODO.md §9).
-// Uso: include <BOSL2/std.scad>; include <.../proceso/perfiles.scad>;
-//      use <.../comun/carcasa_inclinada.scad>
+// Uso: include <BOSL2/std.scad>; include <../proceso/perfiles.scad>;
+//      use <.../lib/carcasas/carcasa_inclinada.scad>
 //
 // Convenciones:
 //   - Firma explícita: ningún módulo lee globales del archivo que lo importa.
@@ -19,7 +19,7 @@ include <../proceso/perfiles.scad>
 
 /* [Preview / Customizer] */
 // Pieza a previsualizar con valores por omisión
-pieza_preview = "carcasa"; // [carcasa, tapa, bandeja, keycap]
+pieza_preview = "carcasa"; // [carcasa, tapa, bandeja]
 
 /* [Hidden] */
 version = "1.0.0"; // Versión del componente (METODO.md §3)
@@ -174,7 +174,7 @@ module tapa_en_carcasa(g, espesor_tapa) {
 }
 
 // -----------------------------------------------------------------------------
-// Botonera: pilares, bandeja porta-switches y keycaps
+// Botonera: pilares y bandeja porta-switches (el keycap vive en comun/keycap.scad)
 // -----------------------------------------------------------------------------
 
 // Pilares desde el piso con pernos guía que sostienen la bandeja bajo el plano inclinado.
@@ -218,19 +218,6 @@ module bandeja_switches(ancho, largo, piso_h, pared_h, lado_switch, holgura, pas
     }
 }
 
-// Keycap tipo sombrero de copa: ala anti-escape bajo la tapa y rebaje ciego que centra el vástago.
-module keycap(d, alto, ala_d, ala_h, rebaje_d, rebaje_prof, chaflan = 0.5) {
-    difference() {
-        union() {
-            cyl(h = ala_h, d = ala_d, anchor = BOTTOM);
-            translate([0, 0, ala_h - $profile_eps])
-                cyl(h = alto + $profile_eps, d = d, chamfer2 = chaflan, anchor = BOTTOM);
-        }
-        translate([0, 0, -$profile_eps])
-            cyl(h = rebaje_prof + $profile_eps, d = rebaje_d, anchor = BOTTOM);
-    }
-}
-
 // -----------------------------------------------------------------------------
 // Vista previa individual (ignorada al importar con `use`)
 // -----------------------------------------------------------------------------
@@ -246,6 +233,4 @@ if (pieza_preview == "carcasa") {
 } else if (pieza_preview == "bandeja") {
     bandeja_switches(ancho = 23.4, largo = 37, piso_h = 1.2, pared_h = 2.0, lado_switch = 6.0, holgura = 0.2,
                      paso = 11.5, x_pernos = 10.2, y_pernos = 15.5);
-} else {
-    keycap(d = 6.7, alto = 3.2, ala_d = 9.6, ala_h = 1.4, rebaje_d = 3.5, rebaje_prof = 0.8);
 }

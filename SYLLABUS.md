@@ -25,6 +25,8 @@
 - [x] Organización de bibliotecas versionadas (componentes SemVer, `_catalogo.scad`). — **Aplicado en:** `lib/carcasas`, `lib/fijaciones`, `lib/electronica`
 - [x] Structs de BOSL2 como objeto de configuración inmutable (`carcasa_geom()` → `struct_val`). — **Aplicado en:** `lib/carcasas/carcasa_inclinada`
 - [x] Separar geometría de layout: el `.scad` define piezas y ensamble; la cama la arma la orden. — **Aplicado en:** `control-bici`, `control-bici-slim`
+- [x] Componentes vendorizados (modelo shadcn): importar con origen, adaptar, candidatear; sin dependencias vivas. — **Aplicado en:** `control-bici/comun`
+- [x] Fichas técnicas como dato (`*_specs()`) y Customizer solo con decisiones de diseño. — **Aplicado en:** `lib/electronica` 1.1.0, `control-bici`
 
 ## 3. Física FDM y calibración
 

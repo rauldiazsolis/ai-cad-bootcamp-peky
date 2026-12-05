@@ -83,7 +83,7 @@ Fuente en desarrollo: [`v2/control_bici_core.scad`](../../v2/control_bici_core.s
 | Versión | Estado | Fecha | Motivo |
 | :--- | :--- | :--- | :--- |
 | `2.0.0` | borrador | 2026-12-04 | Rediseño v2: core compartido con control-bici-slim, insertos M2, membrana TPU y lote piloto en ASA. |
-| `1.3.1` | publicada | 2026-12-05 | PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. |
+| `1.3.1` | publicada | 2026-12-05 | PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. Customizer solo con decisiones de diseño: placa, batería y pulsador se eligen por desplegable y sus medidas salen de las fichas técnicas (lib@1.1.0 reimportada); calado USB-C expresado como holguras alrededor del conector; keycap separado en comun/keycap.scad. |
 | `1.3.0` | obsoleta | 2026-12-04 | Keycaps con rebaje ciego para centrar el vástago del switch y desplegables en el Customizer. |
 | `1.2.0` | obsoleta | 2026-12-03 | Fix de malla: penetración $profile_eps en pilares y uniones internas. Primera versión numerada. Reemplazada por la 1.3, pero el operador puede imprimirla. |
 | `1.1.0` | descartada | 2026-12-02 | Etiqueta retroactiva. Holgura a presión 0.20 mm. El slicer la rechazó por shells sueltos (intento OI-003-A#1). |

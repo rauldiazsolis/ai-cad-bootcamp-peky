@@ -50,7 +50,7 @@ Comparte el *core* v2 ([`v2/control_bici_core.scad`](../../v2/control_bici_core.
 | Versión | Estado | Fecha | Motivo |
 | :--- | :--- | :--- | :--- |
 | `2.0.0` | borrador | 2026-12-04 | Rediseño v2: core compartido con control-bici, strain relief USB. |
-| `1.0.1` | publicada | 2026-12-05 | PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. |
+| `1.0.1` | publicada | 2026-12-05 | PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. Customizer solo con decisiones de diseño: placa, batería y pulsador se eligen por desplegable y sus medidas salen de las fichas técnicas (lib@1.1.0 reimportada); calado USB-C expresado como holguras alrededor del conector; keycap separado en comun/keycap.scad. |
 | `1.0.0` | obsoleta | 2026-12-04 | Lanzamiento inicial: sin LiPo, altura 10.5–15.0 mm. |
 
 ### Órdenes de impresión

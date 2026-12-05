@@ -264,7 +264,9 @@ Cuando las validaciones cumplen el criterio de salida de la fase (§3.2), el pro
 | `scripts/catalogo.py docs` | Regenera los bloques derivados de cada README (entre `<!-- catalogo:inicio -->` y `<!-- catalogo:fin -->`). |
 | `scripts/orden.py plan / generar` | Acomoda cada cama en la cama útil de la impresora, centrada, con la separación de la cama; escribe `OI-XXX-A.stl` (registro), `.3mf` (objetos con nombre) y `.png`. No sobrescribe una cama con STL o intentos. |
 | CI (`.github/workflows/verificar.yml`) | `catalogo.py validar --stl` y `docs --check` en cada Pull Request. |
-| *Etapa 6:* `scripts/lib.py importar / diff / publicar / deprecar` | Importar un componente con su origen, comparar una copia contra su origen, publicar una versión en `lib/`, deprecar una versión. Verificación de que ningún proyecto usa `lib/` en vivo. |
+| `scripts/lib.py importar <lib/…> --proyecto <id>` | Copia un componente al proyecto (por omisión a `comun/`) con cabecera de origen, reapunta sus perfiles a `proceso/perfiles.scad` y lo registra en `importados`. Reimportar = adoptar una versión nueva. |
+| `scripts/lib.py diff --proyecto <id>` | Por cada copia: si sigue igual al origen o fue adaptada (con el diff), y si `lib/` tiene una versión más nueva. |
+| *Etapa 6d:* `scripts/lib.py publicar / deprecar` | Publicar un candidato como versión de `lib/`; deprecar una versión con su reemplazo. |
 
 ---
 
@@ -311,8 +313,8 @@ Cuando las validaciones cumplen el criterio de salida de la fase (§3.2), el pro
 6. ⏳ **Proyectos, fases y componentes autónomos** (este documento, §3–§4 y §7):
    - ✅ 6a. Catálogo con proyectos y fases; `taller/` (calibración, perfiles fuente y OI-001); `proyectos/control-bici` y `proyectos/tapa-salero` con `PROYECTO.md`, productos y órdenes; `lib/` como proyecto con copia congelada de perfiles; validación de enlaces relativos.
    - ✅ 6b. Vendorizado: `control-bici` importa a `comun/` carcasa inclinada (con keycap), montura, fijaciones y dummies; `control-bici` y `tapa-salero` congelan perfiles en `proceso/`; cero `include`/`use` fuera del proyecto (chequeo de autonomía en `validar`). Regresión pieza por pieza y de ensamble: idéntica. Entra en las versiones 1.3.1 / 1.0.1 aún no publicadas fuera de la rama.
-   - 6c. Fichas técnicas de componentes y Customizer solo con decisiones de diseño (PATCH en productos, MINOR en componentes).
-   - 6d. `scripts/lib.py` (importar, diff, publicar, deprecar) y verificación de autonomía en CI.
+   - ✅ 6c. Fichas técnicas como dato en `lib/electronica` 1.1.0 (MINOR) reimportadas a `comun/`; Customizer de los controles con desplegables de componentes y holguras del USB-C; keycap separado como primer candidato a `lib/`. Regresión idéntica.
+   - 6d. `scripts/lib.py`: ✅ `importar` y `diff` (usados en 6c), ✅ verificación de autonomía en `validar`; ⏳ `publicar` y `deprecar`.
    - 6e. Web: proyectos y fases como entrada principal. Ajuste fino de UX/UI y móvil, al final.
 
 Al mergear la rama se crean los tags de versión y se elimina esta sección.

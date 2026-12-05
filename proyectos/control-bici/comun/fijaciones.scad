@@ -2,7 +2,7 @@
 // origen: lib/fijaciones/fijaciones.scad@1.0.0 (importado 2026-12-05)
 // Copia propia del proyecto: se adapta libremente; lib/ no se entera (METODO.md §4).
 // Fijaciones Mecánicas: Standoff PCB y Poste para Inserto Heat-Set (M2/M2.5)
-// Uso en ensambles: use <.../comun/fijaciones.scad>
+// Uso en ensambles: use <.../lib/fijaciones/fijaciones.scad>
 // =============================================================================
 
 include <BOSL2/std.scad>
