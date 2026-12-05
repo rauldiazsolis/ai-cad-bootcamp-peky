@@ -10,12 +10,12 @@
 
 // 1. Imports ------------------------------------------------------------------
 include <BOSL2/std.scad>
-include <../../../../lib/perfiles.scad>
-use <../../../../lib/carcasas/carcasa_inclinada.scad>
-use <../../../../lib/fijaciones/montura_manillar.scad>
-use <../../../../lib/electronica/esp32_c3.scad>
-use <../../../../lib/electronica/lipo_402030.scad>
-use <../../../../lib/electronica/switch_6x6.scad>
+include <../../proceso/perfiles.scad>
+use <../../comun/carcasa_inclinada.scad>
+use <../../comun/montura_manillar.scad>
+use <../../comun/esp32_c3.scad>
+use <../../comun/lipo_402030.scad>
+use <../../comun/switch_6x6.scad>
 
 // 2. Customizer ---------------------------------------------------------------
 /* [Vista] */

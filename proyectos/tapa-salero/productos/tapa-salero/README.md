@@ -44,7 +44,7 @@ Probar el encastre en el salero real: debe entrar y salir con la mano, sin juego
 
 | Versión | Estado | Fecha | Motivo |
 | :--- | :--- | :--- | :--- |
-| `1.0.1` | publicada | 2026-12-05 | PATCH: fix de malla de la pieza tapa. |
+| `1.0.1` | publicada | 2026-12-05 | PATCH: fix de malla de la pieza tapa; perfiles congelados en proceso/ (sin dependencias de lib/). |
 | `1.0.0` | en-prueba | 2026-12-02 | Primera réplica. |
 
 ### Órdenes de impresión

@@ -52,7 +52,8 @@
 ## Decisiones
 
 - Inclinación ergonómica hacia el ciclista y botonera desplazada hacia atrás (detalle en las fichas de producto).
-- Las dos variantes comparten diseño; en la etapa 6b el código común pasa a `comun/` como componentes importados de `lib/`.
+- Las dos variantes comparten los componentes de [`comun/`](comun/), importados de `lib/@1.0.0` (lista en el catálogo, campo `importados`). Se adaptan acá sin afectar a `lib/`; lo que sirva a otros proyectos se propone como candidato.
+- Perfiles congelados en [`proceso/perfiles.scad`](proceso/perfiles.scad) (`taller/perfiles.scad@1.0.0`).
 - El rediseño v2 (`v2/control_bici_core.scad`: insertos M2, membrana TPU, lote piloto) queda en borrador hasta validar EVT.
 
 ## Riesgos y pendientes

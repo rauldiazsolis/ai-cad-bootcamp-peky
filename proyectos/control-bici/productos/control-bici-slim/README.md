@@ -14,7 +14,7 @@ Variante ultradelgada de la botonera, **sin batería interna**: se alimenta dire
 | Altura (frente → atrás) | `16 → 23 mm` | `10.5 → 15.0 mm` |
 | Piso | Topes de batería | Rieles bajos + tope anti-empuje del USB-C |
 
-Piezas, *snap-fit*, keycaps con rebaje y montura cola de milano usan el mismo código que `control-bici`: [`lib/carcasas/carcasa_inclinada.scad`](../../../../lib/carcasas/carcasa_inclinada.scad) y [`lib/fijaciones/montura_manillar.scad`](../../../../lib/fijaciones/montura_manillar.scad).
+Piezas, *snap-fit*, keycaps con rebaje y montura cola de milano usan los mismos componentes del proyecto que `control-bici`, en [`comun/`](../../comun/): [`carcasa_inclinada.scad`](../../comun/carcasa_inclinada.scad) y [`montura_manillar.scad`](../../comun/montura_manillar.scad).
 
 ## Deuda técnica
 
@@ -50,7 +50,7 @@ Comparte el *core* v2 ([`v2/control_bici_core.scad`](../../v2/control_bici_core.
 | Versión | Estado | Fecha | Motivo |
 | :--- | :--- | :--- | :--- |
 | `2.0.0` | borrador | 2026-12-04 | Rediseño v2: core compartido con control-bici, strain relief USB. |
-| `1.0.1` | publicada | 2026-12-05 | PATCH: .scad solo geometría (sin layout de cama), código compartido en lib/carcasas/carcasa_inclinada y lib/fijaciones/montura_manillar, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. |
+| `1.0.1` | publicada | 2026-12-05 | PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. |
 | `1.0.0` | obsoleta | 2026-12-04 | Lanzamiento inicial: sin LiPo, altura 10.5–15.0 mm. |
 
 ### Órdenes de impresión

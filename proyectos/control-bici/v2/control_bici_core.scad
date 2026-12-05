@@ -10,11 +10,11 @@
 // =============================================================================
 
 include <BOSL2/std.scad>
-include <../../../lib/perfiles.scad>
-use <../../../lib/electronica/esp32_c3.scad>
-use <../../../lib/electronica/lipo_402030.scad>
-use <../../../lib/electronica/switch_6x6.scad>
-use <../../../lib/fijaciones/fijaciones.scad>
+include <../proceso/perfiles.scad>
+use <../comun/esp32_c3.scad>
+use <../comun/lipo_402030.scad>
+use <../comun/switch_6x6.scad>
+use <../comun/fijaciones.scad>
 
 /* [Preview / Customizer] */
 preview_tanda        = "ensamblado"; // [ensamblado, tanda_a_estructura, tanda_b_tpu, piloto_carcasas, piloto_tpu]

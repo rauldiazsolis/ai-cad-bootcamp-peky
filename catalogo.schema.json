@@ -512,6 +512,37 @@
                 }
               }
             }
+          },
+          "importados": {
+            "type": "array",
+            "description": "Copias locales de componentes de lib/ o de perfiles del taller (METODO.md §4).",
+            "items": {
+              "type": "object",
+              "required": [
+                "origen",
+                "version",
+                "ruta",
+                "fecha"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "origen": {
+                  "$ref": "#/$defs/ruta"
+                },
+                "version": {
+                  "$ref": "#/$defs/semver"
+                },
+                "ruta": {
+                  "$ref": "#/$defs/ruta"
+                },
+                "fecha": {
+                  "$ref": "#/$defs/fecha"
+                },
+                "notas": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }

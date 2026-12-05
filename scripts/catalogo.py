@@ -189,6 +189,23 @@ def _validar_item(v: Validador, item: dict, donde: str, productos: dict, compone
     return (p["id"], item.get("pieza"), item["version"])
 
 
+RE_INCLUDE = re.compile(r"^\s*(?:include|use)\s*<([^>]+)>", re.M)
+
+
+def _validar_autonomia(v: Validador, cat: dict) -> None:
+    """Ningún .scad de un proyecto incluye algo fuera de su carpeta (salvo BOSL2). METODO.md §4.2."""
+    for pr in cat["proyectos"]:
+        base = (RAIZ / pr["carpeta"]).resolve()
+        for scad in sorted(base.rglob("*.scad")):
+            for m in RE_INCLUDE.finditer(scad.read_text(encoding="utf-8")):
+                ref = m.group(1)
+                if ref.startswith("BOSL2/"):
+                    continue
+                destino = (scad.parent / ref).resolve()
+                if base not in destino.parents:
+                    v.error(f"autonomía: {scad.relative_to(RAIZ)} incluye '{ref}', fuera del proyecto {pr['id']}")
+
+
 def validar(cat: dict, con_stl: bool) -> Validador:
     v = Validador()
     impresoras = {i["id"]: i for i in cat["impresoras"]}
@@ -207,6 +224,18 @@ def validar(cat: dict, con_stl: bool) -> Validador:
         fechas = [f["desde"] for f in pr["fases"]]
         if fechas != sorted(fechas):
             v.error(f"{donde}: fechas de fase fuera de orden")
+    for pr in cat["proyectos"]:
+        for imp in pr.get("importados", []):
+            donde = f"proyecto {pr['id']}: importado {imp['ruta']}"
+            v.archivo(imp["origen"], donde)
+            v.archivo(imp["ruta"], donde)
+            if not imp["ruta"].startswith(pr["carpeta"] + "/"):
+                v.error(f"{donde}: la copia debe estar dentro de la carpeta del proyecto")
+            ruta = RAIZ / imp["ruta"]
+            if ruta.exists() and f"origen: {imp['origen']}@{imp['version']}" not in ruta.read_text(encoding="utf-8"):
+                v.error(f"{donde}: la cabecera no registra 'origen: {imp['origen']}@{imp['version']}'")
+    _validar_autonomia(v, cat)
+
     for p in cat["productos"]:
         if p["proyecto"] not in proyectos:
             v.error(f"producto {p['id']}: proyecto '{p['proyecto']}' inexistente")
