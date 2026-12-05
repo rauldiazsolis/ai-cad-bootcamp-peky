@@ -609,11 +609,13 @@
     "estado": {
       "enum": [
         "borrador",
+        "candidato",
         "publicada",
         "en-prueba",
         "validada",
         "descartada",
-        "obsoleta"
+        "obsoleta",
+        "deprecada"
       ]
     },
     "versionBase": {

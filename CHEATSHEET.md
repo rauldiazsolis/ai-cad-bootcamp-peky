@@ -48,6 +48,8 @@ winget install Python.Python.3.12   # una sola vez
 | `python scripts/catalogo.py estado` | Versiones vigentes, órdenes y camas pendientes, validaciones abiertas. |
 | `python scripts/lib.py importar lib/electronica/esp32_c3.scad --proyecto control-bici` | Importa (o reimporta) un componente al proyecto con su origen. |
 | `python scripts/lib.py diff --proyecto control-bici` | Qué copias fueron adaptadas y cuáles tienen versión nueva en `lib/`. |
+| `python scripts/lib.py publicar <ruta> --categoria <c> --motivo "…" [--estado candidato]` | Publica un componente de un proyecto en `lib/`. |
+| `python scripts/lib.py deprecar <lib/…> --version X --motivo "…" [--reemplazo Y]` | Depreca una versión de `lib/`. |
 | `python scripts/orden.py plan OI-007` | Muestra cómo se acomodaría cada cama de la orden. |
 | `python scripts/orden.py generar OI-007 [--cama A]` | Genera `OI-007-A.stl`, `.3mf` y `.png` en la carpeta de la orden. |
 | `python scripts/catalogo.py docs` | Regenera los bloques derivados de los README de órdenes y productos. |

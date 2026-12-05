@@ -32,8 +32,8 @@ CATALOGO = RAIZ / "catalogo.json"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-ESTADOS_CON_STL = {"publicada", "en-prueba", "validada", "obsoleta"}
-ESTADOS_INACTIVOS = {"descartada", "obsoleta"}
+ESTADOS_CON_STL = {"candidato", "publicada", "en-prueba", "validada", "obsoleta", "deprecada"}
+ESTADOS_INACTIVOS = {"descartada", "obsoleta", "deprecada"}
 RE_SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 RE_VERSION_SCAD = re.compile(r'^\s*version(?:_([a-z0-9_]+))?\s*=\s*"(\d+\.\d+\.\d+)"\s*;', re.M)
 
