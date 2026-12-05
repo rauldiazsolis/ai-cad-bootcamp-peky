@@ -29,7 +29,7 @@
 
 | Candidato | Proyecto | Fecha | Motivo |
 | :--- | :--- | :--- | :--- |
-| [keycap.scad](../proyectos/control-bici/comun/keycap.scad) | control-bici | 2026-12-05 | Keycap con ala anti-escape y rebaje ciego que centra el vástago del switch: sirve a cualquier botonera con pulsadores 6×6. Generalizar sus medidas desde la ficha del switch. |
+| [keycap.scad](../proyectos/control-bici/comun/keycap.scad) | control-bici | 2026-12-05 | Keycap con ala anti-escape y rebaje ciego que centra el vástago del switch: sirve a cualquier botonera con pulsadores 6×6. Generalizar sus medidas desde la ficha del switch. Decisión (2026-12-05): generalizar y publicar después de imprimir y validar la 1.3 (OI-005). |
 
 <!-- catalogo:fin -->
 

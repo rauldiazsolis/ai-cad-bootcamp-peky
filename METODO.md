@@ -319,6 +319,6 @@ Cuando las validaciones cumplen el criterio de salida de la fase (§3.2), el pro
    - ✅ 6c. Fichas técnicas como dato en `lib/electronica` 1.1.0 (MINOR) reimportadas a `comun/`; Customizer de los controles con desplegables de componentes y holguras del USB-C; keycap separado como primer candidato a `lib/`. Regresión idéntica.
    - ✅ 6d. `scripts/lib.py` completo (`importar`, `diff`, `publicar`, `deprecar`) y verificación de autonomía en `validar`. `publicar`/`deprecar` probados sobre una copia; el keycap sigue como candidato hasta generalizarlo y validarlo.
    - ✅ 6e. Web: entrada por proyectos con tablero de fases (siglas y referencias al pie), vista de proyecto (fases, productos, órdenes, componentes importados, candidatos y `PROYECTO.md`), biblioteca con candidatos; producto con ruta proyecto → producto.
-   - ⏳ 6f. Ajuste fino de UX/UI y móvil.
+   - ✅ 6f. UX/UI y móvil: barra compacta y no fija en teléfonos con navegación deslizable, tablero de fases como lista con barra de segmentos, fichas clave/valor en una columna, panel "Qué sigue" (imprimir, validar, revisar; solo lo vigente), índice de secciones en documentos largos. Visor 3D y Markdown probados con las librerías servidas localmente.
 
 Al mergear la rama se crean los tags de versión y se elimina esta sección.

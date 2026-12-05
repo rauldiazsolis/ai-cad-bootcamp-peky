@@ -71,6 +71,20 @@ main{max-width:1240px;margin:0 auto;padding:clamp(22px,3.5vw,44px) max(16px,4vw)
 .fb .c.hecho::after{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);background:color-mix(in srgb,var(--cobalt) 30%,transparent)}
 .fb .c.ahora::after{content:"";position:absolute;left:0;width:50%;top:50%;height:6px;transform:translateY(-50%);background:color-mix(in srgb,var(--cobalt) 30%,transparent)}
 .fb .c.ahora span{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--cobalt);color:#fff;font:600 12px Inter,sans-serif;padding:4px 8px;border-radius:3px;white-space:nowrap}
+.fbm{display:none;border-top:3px solid var(--ink)}
+.fbm-i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.fbm-i a{font-weight:600}
+.fbm-i small{color:var(--muted);font-size:13px}
+.seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.seg i{height:8px;border-radius:2px;background:var(--line)}
+.seg i.on{background:color-mix(in srgb,var(--cobalt) 35%,transparent)}
+.seg i.now{background:var(--cobalt)}
+.sigue{display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.sigue li{display:flex;gap:10px;align-items:baseline;padding:10px 14px;background:var(--zone);border-radius:6px;font-size:15px}
+.sigue b{font:600 13px Inter,sans-serif;color:var(--cobalt);white-space:nowrap;min-width:5.5em}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.toc button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;padding:6px 10px;font:500 13px Inter,sans-serif;cursor:pointer;min-height:36px}
+.toc button:hover{border-color:var(--cobalt);color:var(--cobalt)}
 .siglas{font-size:13px;color:var(--muted);margin-top:10px;max-width:none}
 .siglas b{color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
@@ -128,6 +142,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .vp{position:relative;flex:1;background:var(--zone)}
 .vp canvas{position:absolute;inset:0;width:100%;height:100%}
 .vp-st{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:16px}
+@media(max-width:700px){.top{position:static}.brand small{display:none}.top .in{flex-wrap:wrap;padding-block:8px}.nav{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;margin-inline:-6px}.nav::-webkit-scrollbar{display:none}.nav a{flex:none}.kv{grid-template-columns:minmax(0,1fr);gap:0}.kv dt{margin-top:10px;font-size:13px}.fb-wrap{display:none}.fbm{display:block}h1{font-size:28px}}
 @media(max-width:760px){.two,.cama-g{grid-template-columns:minmax(0,1fr)}.lane,.axis{grid-template-columns:90px minmax(0,1fr)}.lane-name{font-size:13px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);text-align:left}.mk-lbl{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -231,7 +246,30 @@ function tableroFases(proyectos, conSiglas) {
     return `<div class="pj"><a href="#pr-${esc(pr.id)}">${esc(pr.id)}</a><small>${esc(pr.tipo)}</small></div>` + FASES.map(([f], k) =>
       `<div class="c ${k < i ? "hecho" : k === i ? "ahora" : ""}" title="${k === i ? esc(f + " desde " + faseActual(pr).desde + ": " + faseActual(pr).evidencia) : ""}">${k === i ? `<span>${f} · ${esc(new Date(faseActual(pr).desde + "T12:00:00").toLocaleDateString("es-AR", { day: "numeric", month: "short" }))}</span>` : ""}</div>`).join(""); }).join("");
   const siglas = conSiglas ? `<p class="siglas">${FASES.map(([f, en, es]) => `<b>${f}</b> ${en} (${es})`).join(" · ")}. Siglas de la industria del hardware; no están estandarizadas (algunas fuentes dicen <i>Verification</i>). Referencias: <a href="https://formlabs.com/blog/validation-testing-product-development-poc-evt-dvt-pvt-mp/">Formlabs</a> · <a href="https://www.fictiv.com/?p=1151">Fictiv</a> · criterio de salida de cada fase en <a href="#doc-metodo">Método §3</a>.</p>` : "";
-  return `<div class="scroll"><div class="fb" style="min-width:620px">${head}${filas}</div></div>${siglas}`;
+  const movil = proyectos.map((pr) => { const i = FASES.findIndex(([f]) => f === faseActual(pr).fase); const [f, , es] = FASES[i];
+    return `<div class="fbm-i"><a href="#pr-${esc(pr.id)}">${esc(pr.id)}</a><small>${esc(pr.tipo)}</small><div class="seg">${FASES.map((x, k) => `<i class="${k < i ? "on" : k === i ? "now" : ""}" title="${x[0]}"></i>`).join("")}</div><small style="grid-column:1/-1"><b style="color:var(--ink)">${f}</b> ${esc(es)} · desde ${esc(fecha(faseActual(pr).desde))}</small></div>`; }).join("");
+  return `<div class="scroll fb-wrap"><div class="fb" style="min-width:620px">${head}${filas}</div></div><div class="fbm">${movil}</div>${siglas}`;
+}
+
+// Una línea de contenido sigue vigente si su MAJOR.MINOR coincide con la versión vigente (un PATCH posterior no la vuelve vieja)
+function lineaVigente(it) {
+  let vs;
+  if (it.componente) vs = (CAT.componentes.find((c) => c.id === it.componente) || {}).versiones;
+  else { const p = CAT.productos.find((x) => x.id === it.producto); if (!p) return false; vs = it.pieza ? (p.piezas.find((z) => z.id === it.pieza) || {}).versiones : p.versiones; }
+  const v = vs && vigente(vs); return !!v && semver(v.version).slice(0, 2).join(".") === semver(it.version).slice(0, 2).join(".");
+}
+
+function queSigue() {
+  const items = [];
+  CAT.ordenes.forEach((o) => o.camas.forEach((c) => {
+    const e = estadoCama(c), cid = `${o.id}-${c.id}`, href = "#oi-" + o.id.slice(3);
+    if (!c.contenido.filter((it) => it.producto).every(lineaVigente)) return; // superada por una versión posterior
+    if (e === "pendiente" && c.stl) items.push(`<li><b>Imprimir</b><span><a href="${href}">${esc(cid)}</a> · ${esc(o.titulo)}</span></li>`);
+    if (e === "fallido") items.push(`<li><b>Revisar</b><span><a href="${href}">${esc(cid)}</a> · último intento fallido</span></li>`);
+    const u = c.intentos[c.intentos.length - 1];
+    if (u && (u.validacion || {}).estado === "pendiente") items.push(`<li><b>Validar</b><span><a href="${href}">${esc(cid)}</a> · ${esc(u.validacion.notas || o.objetivo)}</span></li>`);
+  }));
+  return items.length ? `<section class="sec" style="margin-top:22px"><h2>Qué sigue</h2><ul class="sigue">${items.join("")}</ul></section>` : "";
 }
 
 function verProyectos() {
@@ -246,7 +284,8 @@ function verProyectos() {
       <h3>${esc(pr.nombre)}</h3><p>${esc(pr.objetivo)}</p></div></a>`; }).join("");
   app.innerHTML = `<h1>${esc(titulo)}</h1>
     <p class="lede">Cada proyecto avanza por fases, de la prueba de concepto a la producción, y cada fase se cierra con una validación. ${vals ? `${vals} ${vals === 1 ? "pieza impresa espera" : "piezas impresas esperan"} su prueba.` : ""}</p>
-    <section class="sec" style="margin-top:22px"><h2>En qué fase está cada proyecto</h2>${tableroFases(CAT.proyectos, true)}</section>
+    ${queSigue()}
+    <section class="sec" style="margin-top:28px"><h2>En qué fase está cada proyecto</h2>${tableroFases(CAT.proyectos, true)}</section>
     <section class="sec">${lineaDeTiempo()}</section>
     <section class="sec"><h2>Proyectos</h2><div class="grid">${cards}</div></section>`;
   const tip = document.getElementById("tip");
@@ -378,7 +417,13 @@ function verComponentes() {
 async function verDoc(key) {
   const ruta = DOCS[key];
   app.innerHTML = `<div class="md"><p class="empty">Cargando ${esc(ruta)}…</p></div>`;
-  try { const r = await fetch(ruta); if (!r.ok) throw new Error(r.status); app.innerHTML = `<article class="md">${md(await r.text(), ruta)}</article>`; }
+  try { const r = await fetch(ruta); if (!r.ok) throw new Error(r.status);
+    app.innerHTML = `<nav class="toc" id="toc" aria-label="Secciones"></nav><article class="md">${md(await r.text(), ruta)}</article>`;
+    const hs = [...app.querySelectorAll(".md h2")];
+    const toc = document.getElementById("toc");
+    if (hs.length > 3) { toc.innerHTML = hs.map((h, i) => `<button type="button" data-i="${i}">${esc(h.textContent.replace(/\s*\(objetivo\)/, ""))}</button>`).join("");
+      toc.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) hs[+b.dataset.i].scrollIntoView({ behavior: "smooth", block: "start" }); }); }
+    else toc.remove(); }
   catch (e) { app.innerHTML = `<p class="empty">No se pudo cargar ${esc(ruta)}.</p>`; }
 }
 
