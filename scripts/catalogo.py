@@ -9,10 +9,6 @@ Uso:
         --stl       además corre check_stl sobre los STL publicados y de camas.
         --estricto  los avisos también hacen fallar (para CI).
 
-    python scripts/catalogo.py web [--check]
-        Genera batches.json (formato de la web actual) desde catalogo.json.
-        --check     no escribe; falla si batches.json está desactualizado.
-
     python scripts/catalogo.py docs [--check]
         Regenera los bloques derivados (entre <!-- catalogo:inicio --> y
         <!-- catalogo:fin -->) de cada README de orden y de producto.
@@ -33,7 +29,6 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 CATALOGO = RAIZ / "catalogo.json"
-WEB_LEGADO = RAIZ / "batches.json"  # Se reemplaza en la etapa 5 (web sobre catalogo.json)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -204,6 +199,7 @@ def validar(cat: dict, con_stl: bool) -> Validador:
     for p in cat["productos"]:
         donde = f"producto {p['id']}"
         v.archivo(p["scad"], donde)
+        v.archivo(p.get("preview"), donde)
         v.unicos(p["piezas"], "id", f"{donde} piezas")
         piezas = {pz["id"]: pz for pz in p["piezas"]}
         for pz in p["piezas"]:
@@ -326,43 +322,6 @@ def _rel(desde: str, hacia: str) -> str:
 
 def _md(texto: str | None) -> str:
     return (texto or "—").replace("|", "\\|").replace("\n", " ")
-
-
-# --------------------------------------------------------------------------- web (formato legado batches.json)
-
-ESTADO_WEB = {"pendiente": "pendiente", "fallido": "pendiente", "impreso": "impreso",
-              "ajustar": "impreso", "validado": "aprobado", "en-curso": "impreso"}
-
-
-def generar_web(cat: dict) -> dict:
-    """Una tarjeta por orden con cama descargable (la web actual asume 1 STL por tarjeta)."""
-    productos = {p["id"]: p for p in cat["productos"]}
-    tarjetas = []
-    for o in cat["ordenes"]:
-        cama = next((c for c in o["camas"] if c.get("stl")), None)
-        if not (cama and o.get("readme")):
-            continue
-        pid = next(x["producto"] for x in contenido_orden(o) if "producto" in x)
-        p = productos[pid]
-        tarjetas.append({
-            "id": o["id"].lower(),
-            "modulo": f"{o['id']} · {p['nombre']}",
-            "titulo": o["titulo"],
-            "descripcion": o["objetivo"],
-            "estado": ESTADO_WEB[estado_orden(o)],
-            "estimado": _estimado_txt(cama),
-            "thumbnail": cama.get("preview", ""),
-            "readme": o["readme"],
-            "stl": cama["stl"],
-            "scad": p["scad"],
-        })
-    imp = cat["impresoras"][0]["nombre"] if cat["impresoras"] else ""
-    return {
-        "_generado": "Archivo DERIVADO de catalogo.json por scripts/catalogo.py web. No editar a mano.",
-        "curso": cat["meta"]["titulo"],
-        "impresora": imp,
-        "batches": tarjetas,
-    }
 
 
 # --------------------------------------------------------------------------- docs (bloques derivados en README)
@@ -510,8 +469,6 @@ def main() -> int:
     pv = sub.add_parser("validar")
     pv.add_argument("--stl", action="store_true")
     pv.add_argument("--estricto", action="store_true")
-    pw = sub.add_parser("web")
-    pw.add_argument("--check", action="store_true")
     pd = sub.add_parser("docs")
     pd.add_argument("--check", action="store_true")
     sub.add_parser("estado")
@@ -526,20 +483,6 @@ def main() -> int:
             print(f"  ✗ {e}")
         print(f"\n{len(v.errores)} errores · {len(v.avisos)} avisos")
         return 1 if v.errores or (args.estricto and v.avisos) else 0
-
-    if args.cmd == "web":
-        datos = generar_web(cat)
-        nuevo = json.dumps(datos, ensure_ascii=False, indent=2) + "\n"
-        if args.check:
-            actual = WEB_LEGADO.read_text(encoding="utf-8") if WEB_LEGADO.exists() else ""
-            if actual != nuevo:
-                print("batches.json está desactualizado: correr `python scripts/catalogo.py web`")
-                return 1
-            print("batches.json al día")
-            return 0
-        WEB_LEGADO.write_text(nuevo, encoding="utf-8")
-        print(f"Escrito {WEB_LEGADO.relative_to(RAIZ)} ({len(datos['batches'])} tarjetas)")
-        return 0
 
     if args.cmd == "docs":
         return _cmd_docs(cat, args.check)

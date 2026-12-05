@@ -115,7 +115,7 @@ borrador ──► publicada ──► en-prueba ──► validada
 ├── CLAUDE.md                 # Reglas del agente / mentor
 ├── PERFIL.md · SYLLABUS.md · CALIBRACION.md · CHEATSHEET.md
 ├── catalogo.json             # SPOT de productos, órdenes, camas, intentos
-├── index.html                # Catálogo web (lee catalogo.json)
+├── index.html                # Catálogo web: productos, órdenes, componentes y docs (lee catalogo.json)
 ├── lib/                      # Componentes (SDK)
 │   ├── perfiles.scad
 │   ├── control_bici_core.scad  # Core v2 compartido por 2 productos (borrador)
@@ -126,6 +126,7 @@ borrador ──► publicada ──► en-prueba ──► validada
 ├── productos/
 │   └── <producto>/
 │       ├── README.md         # Ficha: propósito, decisiones, medidas, historia
+│       ├── preview.png       # Vista de ensamble (export.py --solo-preview)
 │       ├── <producto>.scad   # Fuente (una o varias piezas)
 │       └── stl/<pieza>_vX.Y.stl
 ├── ordenes/
@@ -162,11 +163,10 @@ borrador ──► publicada ──► en-prueba ──► validada
 | `scripts/check_stl.py check` | STL binario, malla estanca (cada arista en exactamente 2 caras), toda componente conexa en `Zmin = 0.00 ± 0.01 mm`. Caras degeneradas: aviso. |
 | `scripts/check_stl.py compare` | Regresión: igual cantidad de componentes, bounding box `± 0.05 mm`, volumen total y por componente `± 0.5 %`, y secciones horizontales cada `0.5 mm` (área `± 0.5 %`, contorno XY `± 0.05 mm`, tolerancia vertical `± 0.01 mm`). `--tol-xy` acepta explícitamente una diferencia conocida, que se registra en las notas de la versión. |
 | `scripts/catalogo.py validar` | Unicidad de IDs, archivos existentes, SemVer y orden, composiciones y contenidos de cama válidos, numeración de intentos, versión del `.scad` = catálogo, estado de versiones coherente con los intentos. |
-| `scripts/catalogo.py web` | Genera los archivos derivados de la web (`--check` falla si están desactualizados). |
 | `scripts/orden.py plan / generar` | Acomoda cada cama de una orden en la cama útil de la impresora (`cama_mm` − `margen_cama_mm`, separación por cama, por omisión 4 mm), centrada en (0, 0), y escribe `OI-XXX-A.stl` (registro), `OI-XXX-A.3mf` (un objeto con nombre por pieza, abre en cualquier slicer) y `OI-XXX-A.png`. No sobrescribe una cama con STL o intentos. |
 | `scripts/catalogo.py docs` | Regenera los bloques derivados de cada README de orden y de producto (entre `<!-- catalogo:inicio -->` y `<!-- catalogo:fin -->`). El resto del README es texto escrito a mano. |
 | `scripts/catalogo.py validar --stl` | Corre `check_stl` sobre todo STL publicado (piezas, componentes) y de camas pendientes: si falla, error. El STL de una cama con intentos es registro histórico inmutable: si falla, solo aviso. |
-| CI (`.github/workflows/verificar.yml`) | Corre `catalogo.py validar --stl`, `web --check` y `docs --check` en cada Pull Request. |
+| CI (`.github/workflows/verificar.yml`) | Corre `catalogo.py validar --stl` y `docs --check` en cada Pull Request. |
 
 Los **estados de cama y de orden** no se guardan: se derivan de los intentos (§2).
 
@@ -210,10 +210,12 @@ Los **estados de cama y de orden** no se guardan: se derivan de los intentos (§
 Migración desde la estructura de curso (`modulos/`, "Batch #N" por módulo, luego `batches/`) en la rama `refactor/orden-repo`:
 
 1. ✅ Método y reglas (este documento).
-2. ✅ SPOT y herramientas: `catalogo.json` (+ esquema), `export.py`, `check_stl`, `catalogo.py`, CI. `batches.json` es derivado.
+2. ✅ SPOT y herramientas: `catalogo.json` (+ esquema), `export.py`, `check_stl`, `catalogo.py`, CI.
 3. ✅ Migración a `productos/`, `ordenes/`, `lib/`, `ejercicios/`; STL por pieza y por componente; fichas de producto; `tapa-salero` 1.0.1. Tags pendientes hasta el merge.
 4. Órdenes de impresión y `.scad` solo geometría:
    - ✅ 4a. Batch → orden de impresión con camas (`OI-XXX-A`).
    - ✅ 4b. `.scad` solo geometría: `control-bici` 1.3.1 y `control-bici-slim` 1.0.1 con `lib/carcasas` y `lib/fijaciones/montura_manillar`; regresión pieza por pieza (solo cambia la pestaña snap-fit).
    - ✅ 4c. Generador de camas (`scripts/orden.py`): acomodo automático compacto, STL + 3MF + preview; regresión contra OI-005/006 (mismas piezas y volúmenes).
-5. ⏳ Rediseño de la web sobre `catalogo.json`.
+5. ✅ Web sobre `catalogo.json`: portada de productos con línea de tiempo, fichas, órdenes con camas, componentes y docs; `batches.json` eliminado.
+
+Al mergear la rama se crean los tags de versión y se elimina esta sección.

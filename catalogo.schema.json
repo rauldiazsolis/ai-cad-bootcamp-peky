@@ -219,6 +219,10 @@
                 }
               }
             }
+          },
+          "preview": {
+            "$ref": "#/$defs/ruta",
+            "description": "Imagen del producto (vista de ensamble), generada con scripts/export.py --solo-preview."
           }
         }
       }

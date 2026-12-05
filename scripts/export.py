@@ -79,6 +79,7 @@ def main() -> int:
     p.add_argument("--preview", type=Path, help="generar además un PNG de vista previa")
     p.add_argument("--openscad", help="ruta al ejecutable de OpenSCAD")
     p.add_argument("--no-check", action="store_true", help="omitir la verificación del STL")
+    p.add_argument("--solo-preview", action="store_true", help="generar solo el PNG (sin STL), p. ej. la imagen del producto")
     args = p.parse_args()
 
     if not args.scad.exists():
@@ -95,14 +96,17 @@ def main() -> int:
         defines += ["-D", f"{var}={valor}" if es_numero else f'{var}="{valor}"']
 
     salida = args.output or args.scad.with_suffix(".stl")
-    ejecutar([openscad, *backend, "--export-format", "binstl", *defines, "-o", str(salida), str(args.scad)])
+    if args.solo_preview and not args.preview:
+        sys.exit("--solo-preview requiere --preview <archivo.png>")
+    if not args.solo_preview:
+        ejecutar([openscad, *backend, "--export-format", "binstl", *defines, "-o", str(salida), str(args.scad)])
 
     if args.preview:
         ejecutar([openscad, *backend, *defines, f"--imgsize={TAMANO_PREVIEW}", "--autocenter", "--viewall",
                   f"--camera={CAMARA_PREVIEW}", "--projection=p", "--colorscheme=Cornfield",
                   "-o", str(args.preview), str(args.scad)], necesita_display=True)
 
-    if args.no_check:
+    if args.no_check or args.solo_preview:
         return 0
     return check_stl.cmd_check([salida])
 
