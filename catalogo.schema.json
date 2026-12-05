@@ -45,7 +45,9 @@
           "nombre",
           "tipo",
           "boquilla_mm",
-          "perfiles"
+          "perfiles",
+          "cama_mm",
+          "margen_cama_mm"
         ],
         "additionalProperties": false,
         "properties": {
@@ -70,6 +72,21 @@
             "items": {
               "$ref": "#/$defs/perfil"
             }
+          },
+          "cama_mm": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Volumen de impresión X × Y × Z en mm (fuente: fabricante)."
+          },
+          "margen_cama_mm": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Margen libre por lado que el generador de camas no usa."
           }
         }
       }
@@ -408,6 +425,14 @@
                       }
                     }
                   }
+                },
+                "separacion_mm": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Separación mínima entre piezas (por omisión 4 mm; 10 mm si la cama lleva brim). METODO.md §6."
+                },
+                "3mf": {
+                  "$ref": "#/$defs/ruta"
                 }
               },
               "description": "Una cama de impresión: un STL, un material/perfil, una impresora, enviada de una sola vez."

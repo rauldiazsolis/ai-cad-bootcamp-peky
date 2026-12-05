@@ -7,6 +7,7 @@
 | **Orden** | `OI-006` · Control remoto Slim USB-C v1.0 (con dummies de ensamble) |
 | **Objetivo** | Prototipo Slim 1.0: validar el perfil delgado, el calce del ESP32-C3 y el acceso al USB-C. |
 | **Estado** | ⏳ Pendiente de impresión |
+| **Notas** | Los dummies de esta cama son los definidos dentro del .scad del producto (antes de 4b), no los componentes de lib/electronica: ESP32-C3 sin bloque de chip y switches con vástago de 1.2 mm. Cumplen la misma función de prueba de ensamble. |
 
 ### Cama A · `OI-006-A`
 

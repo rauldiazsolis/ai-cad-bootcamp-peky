@@ -240,7 +240,7 @@ def validar(cat: dict, con_stl: bool) -> Validador:
                 v.aviso(f"{donde}: perfil {c['perfil']} no figura en {imp['id']}")
             if c["stl"] is None and not o.get("notas"):
                 v.error(f"{donde}: sin STL y sin nota en la orden que explique dónde está")
-            for clave in ("stl", "preview"):
+            for clave in ("stl", "3mf", "preview"):
                 v.archivo(c.get(clave), donde)
 
             ec = estado_cama(c)

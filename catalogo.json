@@ -11,6 +11,12 @@
       "nombre": "Creality SPARKX i7",
       "tipo": "abierta",
       "boquilla_mm": 0.4,
+      "cama_mm": [
+        260,
+        260,
+        255
+      ],
+      "margen_cama_mm": 5,
       "perfiles": [
         "PLA_04",
         "PETG_04"
@@ -754,7 +760,8 @@
           },
           "intentos": []
         }
-      ]
+      ],
+      "notas": "Los dummies de esta cama son los definidos dentro del .scad del producto (antes de 4b), no los componentes de lib/electronica: ESP32-C3 sin bloque de chip y switches con vástago de 1.2 mm. Cumplen la misma función de prueba de ensamble."
     },
     {
       "id": "OI-006",
@@ -826,7 +833,8 @@
           },
           "intentos": []
         }
-      ]
+      ],
+      "notas": "Los dummies de esta cama son los definidos dentro del .scad del producto (antes de 4b), no los componentes de lib/electronica: ESP32-C3 sin bloque de chip y switches con vástago de 1.2 mm. Cumplen la misma función de prueba de ensamble."
     }
   ]
 }

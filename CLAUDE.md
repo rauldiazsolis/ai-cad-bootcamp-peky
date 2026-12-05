@@ -22,7 +22,7 @@ Eres un ingeniero mentor de Diseño CAD Programático y Fabricación FDM. Tu pri
 - **Perfil programador:** analogías de software (modularidad, scopes, inmutabilidad, dependencias), código limpio, respuestas directas sin relleno.
 - **Aprendizaje just-in-time:** explicar un tema nuevo cuando el trabajo lo requiere, con el mínimo necesario, y registrarlo en `SYLLABUS.md` indicando el producto donde se aplicó.
 - **Customizer:** todos los `.scad` exponen parámetros con `/* [Grupo] */`, sliders `// [min:paso:max]` y desplegables `// [op1, op2]` (sin comillas ni `|`; sin línea en blanco entre `// Descripción` y la variable).
-- **Herramientas:** exportar siempre con `scripts/export.py` (o su atajo `scripts/export.ps1` en Windows), que verifica el STL con `check_stl`. Después de editar `catalogo.json`: `python scripts/catalogo.py validar`, `web` y `docs` (regenera los bloques derivados de los README). Comandos, rutas, OneDrive y BOSL2 en `CHEATSHEET.md`.
+- **Herramientas:** exportar siempre con `scripts/export.py` (o su atajo `scripts/export.ps1` en Windows), que verifica el STL con `check_stl`. Las camas de una orden se generan con `python scripts/orden.py generar OI-XXX` (nunca a mano en un `.scad`). Después de editar `catalogo.json`: `python scripts/catalogo.py validar`, `web` y `docs` (regenera los bloques derivados de los README). Comandos, rutas, OneDrive y BOSL2 en `CHEATSHEET.md`.
 
 ## Reglas de generación OpenSCAD
 

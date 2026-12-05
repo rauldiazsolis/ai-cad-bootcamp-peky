@@ -47,6 +47,8 @@ winget install Python.Python.3.12   # una sola vez
 | `python scripts/catalogo.py validar [--stl]` | Referencias, versiones y estados de `catalogo.json`. |
 | `python scripts/catalogo.py estado` | Versiones vigentes, órdenes y camas pendientes, validaciones abiertas. |
 | `python scripts/catalogo.py web` | Regenera `batches.json` (derivado) para la web. |
+| `python scripts/orden.py plan OI-007` | Muestra cómo se acomodaría cada cama de la orden. |
+| `python scripts/orden.py generar OI-007 [--cama A]` | Genera `OI-007-A.stl`, `.3mf` y `.png` en la carpeta de la orden. |
 | `python scripts/catalogo.py docs` | Regenera los bloques derivados de los README de órdenes y productos. |
 | `python scripts/export.py <producto.scad> -D vista=pieza -D pieza=tapa -o …/stl/tapa_v1.3.stl` | Exportar una pieza individual de un producto multi-pieza. |
 

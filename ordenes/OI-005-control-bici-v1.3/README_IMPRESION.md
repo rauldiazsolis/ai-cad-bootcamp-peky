@@ -7,6 +7,7 @@
 | **Orden** | `OI-005` · Control remoto BLE v1.3 (con dummies de ensamble) |
 | **Objetivo** | Prototipo 1.3: validar snap-fit, recorrido de botones con keycaps centrados, calce de dummies y ergonomía en la bici. |
 | **Estado** | ⏳ Pendiente de impresión |
+| **Notas** | Los dummies de esta cama son los definidos dentro del .scad del producto (antes de 4b), no los componentes de lib/electronica: ESP32-C3 sin bloque de chip y switches con vástago de 1.2 mm. Cumplen la misma función de prueba de ensamble. |
 
 ### Cama A · `OI-005-A`
 
