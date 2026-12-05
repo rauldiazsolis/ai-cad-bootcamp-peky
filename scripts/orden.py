@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera las camas de una orden de impresión desde catalogo.json (METODO.md §6, fase 3).
+"""Genera las camas de una orden de impresión desde catalogo.json (METODO.md §8, paso 3).
 
 Para cada cama: toma el STL publicado de cada pieza/componente del contenido,
 acomoda las copias en la cama de la impresora (separación mínima, margen,
@@ -35,7 +35,7 @@ import catalogo  # noqa: E402
 import check_stl  # noqa: E402
 
 RAIZ = catalogo.RAIZ
-SEPARACION_DEFECTO = 4.0  # mm, METODO.md §6 / CLAUDE.md regla 6
+SEPARACION_DEFECTO = 4.0  # mm, CLAUDE.md regla 6
 COLORES = ["Gold", "SteelBlue", "OliveDrab", "OrangeRed", "DimGray", "MediumPurple", "Teal", "Sienna"]
 
 
@@ -99,7 +99,7 @@ def transformar(tris: list[Tri], x: float, y: float, rotada: bool) -> list[Tri]:
 # --------------------------------------------------------------------------- resolución de STL
 
 def _stl_de_version(versiones: list[dict], version: str) -> str | None:
-    """STL de la versión, o del PATCH que ocupa el mismo archivo vMAJOR.MINOR (METODO.md §3.2)."""
+    """STL de la versión, o del PATCH que ocupa el mismo archivo vMAJOR.MINOR (METODO.md §5.2)."""
     mm = catalogo.semver(version)[:2]
     for v in sorted(versiones, key=lambda v: catalogo.semver(v["version"]), reverse=True):
         if catalogo.semver(v["version"])[:2] == mm and v.get("stl"):

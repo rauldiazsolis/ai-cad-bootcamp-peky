@@ -2,7 +2,7 @@
 """Verificación y regresión geométrica de archivos STL (solo biblioteca estándar).
 
 Uso:
-    python scripts/check_stl.py check <archivo.stl> [...]      # reglas de publicación (METODO.md §6)
+    python scripts/check_stl.py check <archivo.stl> [...]      # reglas de publicación (METODO.md §8)
     python scripts/check_stl.py compare <antes.stl> <despues.stl>  # regresión geométrica
     python scripts/check_stl.py info <archivo.stl> [--json]    # métricas sin juzgar
 
@@ -29,7 +29,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-# Tolerancias (mm / mm³). Documentadas en METODO.md §7.
+# Tolerancias (mm / mm³). Documentadas en METODO.md §9.
 TOL_Z = 0.01
 TOL_BBOX = 0.05
 TOL_VOL_REL = 0.005  # 0.5 % (distintos backends de OpenSCAD triangulan distinto)

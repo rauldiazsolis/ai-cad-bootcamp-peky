@@ -1,6 +1,6 @@
 # Ruta de Aprendizaje — CAD Programático (OpenSCAD) + Fabricación FDM
 
-> Mapa de temas, **no** una secuencia obligatoria. El trabajo real (productos en `catalogo.json`) define qué se aprende y cuándo (`METODO.md §10`).
+> Mapa de temas, **no** una secuencia obligatoria. El trabajo real (productos en `catalogo.json`) define qué se aprende y cuándo (`METODO.md §12`).
 > Este archivo **no** registra el estado de versiones, órdenes ni intentos: eso vive en el catálogo (SPOT).
 >
 > Leyenda: `[x]` dominado · `[~]` aplicado, falta validar en físico · `[ ]` pendiente · **Aplicado en:** producto o ejercicio donde se usó.

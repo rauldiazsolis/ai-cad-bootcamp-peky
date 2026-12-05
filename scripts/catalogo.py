@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Herramientas de catalogo.json (fuente de verdad del estado de fabricación, METODO.md §4).
+"""Herramientas de catalogo.json (fuente de verdad del estado de fabricación, METODO.md §6).
 
 Modelo: producto → piezas versionadas; orden de impresión → camas → intentos.
 

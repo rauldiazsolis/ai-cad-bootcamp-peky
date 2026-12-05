@@ -17,7 +17,7 @@ Repositorio de trabajo para diseñar, versionar, fabricar y validar piezas reale
 | [`SYLLABUS.md`](SYLLABUS.md) | Mapa de temas de aprendizaje y dónde se aplicó cada uno. |
 | [`CHEATSHEET.md`](CHEATSHEET.md) | Referencia rápida: instalación, convenciones `.scad`, reglas FDM y de *slicing*. |
 
-Estructura de carpetas y mapa de fuentes de verdad: [`METODO.md §4–5`](METODO.md#4-fuentes-de-verdad-mapa-spot).
+Proyectos y fases: [`METODO.md §3`](METODO.md#3-proyectos-y-fases-objetivo). Componentes (importar, adaptar, candidatear, publicar): [`§4`](METODO.md#4-componentes-importar-adaptar-candidatear-publicar-objetivo). Fuentes de verdad y estructura: [`§6–7`](METODO.md#6-fuentes-de-verdad-mapa-spot).
 
 ---
 
@@ -29,7 +29,7 @@ Diseño (.scad) ─► Publicación (STL + versión + tag) ─► Orden (camas) 
        └──────────────────────────── nueva versión con motivo ◄─────────────────────────────────┘
 ```
 
-Cada etapa tiene su *Definition of Done* en [`METODO.md §6`](METODO.md#6-ciclo-de-vida).
+Cada paso tiene su *Definition of Done* en [`METODO.md §8`](METODO.md#8-ciclo-de-una-versión).
 
 ---
 
