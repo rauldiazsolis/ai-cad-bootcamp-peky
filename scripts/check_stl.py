@@ -14,7 +14,8 @@ Reglas de `check` (falla con código de salida 1):
     - Toda componente conexa apoya en Zmin = 0.00 (± tolerancia).
 
 `compare` (falla con código 1) exige igualdad, dentro de tolerancia, de:
-    cantidad de componentes conexas, volumen total y por componente, bounding box.
+    cantidad de componentes conexas, volumen total y por componente, bounding box
+    y secciones horizontales (área y contorno XY) cada `--paso` mm en Z.
 """
 
 from __future__ import annotations
@@ -33,6 +34,9 @@ TOL_Z = 0.01
 TOL_BBOX = 0.05
 TOL_VOL_REL = 0.005  # 0.5 % (distintos backends de OpenSCAD triangulan distinto)
 TOL_AREA_DEGENERADA = 1e-6
+TOL_SECCION_AREA_REL = 0.005  # 0.5 %
+TOL_SECCION_AREA_ABS = 0.5    # mm² (secciones casi tangentes a una cara)
+PASO_SECCION = 0.5            # mm
 WELD_DECIMALES = 4
 
 
@@ -178,6 +182,40 @@ def analizar(ruta: Path) -> Reporte:
     )
 
 
+def secciones(tris, zs: list[float]) -> list[tuple[float, list[float] | None]]:
+    """Área y bbox XY de la sección z = cte (teorema de Green, sin armar contornos).
+
+    Cada triángulo cortado aporta un segmento orientado según su normal exterior
+    (interior a la izquierda), por lo que la suma del área con signo es exacta
+    en mallas cerradas.
+    """
+    salida = []
+    for z in zs:
+        area = 0.0
+        lo = [math.inf, math.inf]
+        hi = [-math.inf, -math.inf]
+        for a, b, c in tris:
+            pts = []
+            for p, q in ((a, b), (b, c), (c, a)):
+                if (p[2] - z) * (q[2] - z) < 0:
+                    t = (z - p[2]) / (q[2] - p[2])
+                    pts.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+            if len(pts) != 2:
+                continue
+            ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+            vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
+            nx, ny = uy * vz - uz * vy, uz * vx - ux * vz
+            (x1, y1), (x2, y2) = pts
+            if (x2 - x1) * (-ny) + (y2 - y1) * nx < 0:
+                x1, y1, x2, y2 = x2, y2, x1, y1
+            area += 0.5 * (x1 * y2 - x2 * y1)
+            for x, y in pts:
+                lo = [min(lo[0], x), min(lo[1], y)]
+                hi = [max(hi[0], x), max(hi[1], y)]
+        salida.append((area, lo + hi if area else None))
+    return salida
+
+
 # --------------------------------------------------------------------------- comandos
 
 def _fmt3(v) -> str:
@@ -220,9 +258,41 @@ def cmd_check(rutas: list[Path]) -> int:
     return 1 if fallas_total else 0
 
 
-def cmd_compare(a: Path, b: Path) -> int:
+def cmd_compare(a: Path, b: Path, paso: float = PASO_SECCION, tol_xy: float = TOL_BBOX) -> int:
     ra, rb = analizar(a), analizar(b)
     fallas = []
+    z0 = min(ra.bbox_min[2], rb.bbox_min[2])
+    z1 = max(ra.bbox_max[2], rb.bbox_max[2])
+    # Niveles desfasados medio paso para no caer sobre caras horizontales.
+    zs = [z0 + paso * (i + 0.5) for i in range(int((z1 - z0) / paso))]
+    # Tolerancia vertical TOL_Z: cerca de caras casi horizontales (cima de una cúpula)
+    # una diferencia de milésimas en Z se ve como décimas en XY. La sección nueva debe
+    # coincidir con alguna sección vieja en z ± TOL_Z.
+    tris_a, tris_b = leer_stl(a)[0], leer_stl(b)[0]
+    sa = {d: secciones(tris_a, [z + d for z in zs]) for d in (-TOL_Z, 0.0, TOL_Z)}
+    sb = secciones(tris_b, zs)
+    peor = 0.0
+
+    def difs(i):
+        ab, bb = sb[i]
+        mejor_area, mejor_cont = math.inf, math.inf
+        for d in sa:
+            aa, ba = sa[d][i]
+            mejor_area = min(mejor_area, abs(aa - ab))
+            if ba and bb:
+                mejor_cont = min(mejor_cont, max(abs(x - y) for x, y in zip(ba, bb)))
+            elif not ba and not bb:
+                mejor_cont = 0.0
+        return sa[0.0][i][0], ab, mejor_area, mejor_cont
+
+    for i, z in enumerate(zs):
+        aa, ab, dif, cont = difs(i)
+        if aa > TOL_SECCION_AREA_ABS:
+            peor = max(peor, dif / aa)
+        if dif > max(TOL_SECCION_AREA_REL * aa, TOL_SECCION_AREA_ABS):
+            fallas.append(f"sección z={z:.2f}: área {aa:.2f} → {ab:.2f} mm²")
+        elif cont > tol_xy:
+            fallas.append(f"sección z={z:.2f}: contorno XY cambia {cont:.3f} mm")
     if len(ra.componentes) != len(rb.componentes):
         fallas.append(f"componentes: {len(ra.componentes)} → {len(rb.componentes)}")
     for k, eje in enumerate("XYZ"):
@@ -241,6 +311,7 @@ def cmd_compare(a: Path, b: Path) -> int:
                 fallas.append(f"componente {i} (origen {_fmt3(ca.bbox_min)}): volumen {ca.volumen:.1f} → {cb.volumen:.1f}")
     print(f"antes  : {a}  ({len(ra.componentes)} comp., {ra.volumen:.1f} mm³)")
     print(f"después: {b}  ({len(rb.componentes)} comp., {rb.volumen:.1f} mm³)")
+    print(f"secciones: {len(zs)} cortes cada {paso} mm · máxima diferencia de área {peor:.3%}")
     for f in fallas:
         print(f"  ✗ {f}")
     if not fallas:
@@ -256,6 +327,9 @@ def main(argv: list[str] | None = None) -> int:
     pk = sub.add_parser("compare", help="regresión geométrica entre dos STL")
     pk.add_argument("antes", type=Path)
     pk.add_argument("despues", type=Path)
+    pk.add_argument("--paso", type=float, default=PASO_SECCION, help="separación entre secciones en mm")
+    pk.add_argument("--tol-xy", type=float, default=TOL_BBOX,
+                    help="tolerancia de contorno por sección en mm (aceptar explícitamente una diferencia conocida y registrarla)")
     pi = sub.add_parser("info", help="métricas del STL")
     pi.add_argument("stl", nargs="+", type=Path)
     pi.add_argument("--json", action="store_true")
@@ -264,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "check":
         return cmd_check(args.stl)
     if args.cmd == "compare":
-        return cmd_compare(args.antes, args.despues)
+        return cmd_compare(args.antes, args.despues, args.paso, args.tol_xy)
     for ruta in args.stl:
         r = analizar(ruta)
         if args.json:

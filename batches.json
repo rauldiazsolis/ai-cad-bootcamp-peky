@@ -10,10 +10,10 @@
       "descripcion": "Peine de holguras (+0.10 a +0.40 mm), perno, bloque 20×20×10 mm, voladizos 30°–65° y puente de 20 mm.",
       "estado": "aprobado",
       "estimado": "≈ 18–23 g PLA (6–7.7 m) · ≈ 35–55 min",
-      "thumbnail": "modulos/01-calibracion-fdm/preview_batch_01.png",
-      "readme": "modulos/01-calibracion-fdm/README_IMPRESION.md",
-      "stl": "modulos/01-calibracion-fdm/batch_01_calibracion.stl",
-      "scad": "modulos/01-calibracion-fdm/batch_01_calibracion.scad"
+      "thumbnail": "batches/B-001-calibracion-fdm/preview.png",
+      "readme": "batches/B-001-calibracion-fdm/README_IMPRESION.md",
+      "stl": "batches/B-001-calibracion-fdm/B-001-calibracion-fdm.stl",
+      "scad": "productos/calibracion-fdm/calibracion_fdm.scad"
     },
     {
       "id": "b-002",
@@ -22,10 +22,22 @@
       "descripcion": "Réplica paramétrica de doble pared (tubo funcional + cúpula Bézier G1 + marca curva en relieve), impresa boca abajo sin soportes.",
       "estado": "impreso",
       "estimado": "≈ 5.5–6.5 g PLA (1.8–2.2 m) · ≈ 15–25 min",
-      "thumbnail": "modulos/02-ingenieria-inversa/preview_batch_02.png",
-      "readme": "modulos/02-ingenieria-inversa/README_IMPRESION.md",
-      "stl": "modulos/02-ingenieria-inversa/batch_02_tapa_salero.stl",
-      "scad": "modulos/02-ingenieria-inversa/batch_02_tapa_salero.scad"
+      "thumbnail": "batches/B-002-tapa-salero/preview.png",
+      "readme": "batches/B-002-tapa-salero/README_IMPRESION.md",
+      "stl": "batches/B-002-tapa-salero/B-002-tapa-salero.stl",
+      "scad": "productos/tapa-salero/tapa_salero.scad"
+    },
+    {
+      "id": "b-004",
+      "modulo": "B-004 · Control remoto BLE para manillar (con batería)",
+      "titulo": "Control remoto BLE v1.2 (con dummies de ensamble)",
+      "descripcion": "Carcasa ergonómica inclinada (ESP32-C3 + LiPo 402030) con tapa snap-fit, bandeja porta-switches, keycaps y montura cola de milano.",
+      "estado": "pendiente",
+      "estimado": "≈ 24–30 g PLA (8–10 m) · ≈ 45–65 min",
+      "thumbnail": "batches/B-004-control-bici-v1.2/preview.png",
+      "readme": "batches/B-004-control-bici-v1.2/README_IMPRESION.md",
+      "stl": "batches/B-004-control-bici-v1.2/B-004-control-bici-v1.2.stl",
+      "scad": "productos/control-bici/control_bici.scad"
     },
     {
       "id": "b-005",
@@ -34,10 +46,10 @@
       "descripcion": "Carcasa ergonómica inclinada (ESP32-C3 + LiPo 402030) con tapa snap-fit, bandeja porta-switches, keycaps y montura cola de milano.",
       "estado": "pendiente",
       "estimado": "≈ 24–30 g PLA (8–10 m) · ≈ 45–65 min",
-      "thumbnail": "modulos/03-carcasas-ergonomia/preview_batch_03.png",
-      "readme": "modulos/03-carcasas-ergonomia/README_IMPRESION.md",
-      "stl": "modulos/03-carcasas-ergonomia/batch_03_control_bici.stl",
-      "scad": "modulos/03-carcasas-ergonomia/batch_03_control_bici.scad"
+      "thumbnail": "batches/B-005-control-bici-v1.3/preview.png",
+      "readme": "batches/B-005-control-bici-v1.3/README_IMPRESION.md",
+      "stl": "batches/B-005-control-bici-v1.3/B-005-control-bici-v1.3.stl",
+      "scad": "productos/control-bici/control_bici.scad"
     },
     {
       "id": "b-006",
@@ -46,10 +58,10 @@
       "descripcion": "Variante ultradelgada (10.5–15.0 mm) alimentada por USB-C OTG del celular, con keycaps centrados, bandeja porta-switches y montura cola de milano.",
       "estado": "pendiente",
       "estimado": "≈ 17–22 g PLA (5.7–7.3 m) · ≈ 35–50 min",
-      "thumbnail": "modulos/03-carcasas-ergonomia/preview_batch_03b.png",
-      "readme": "modulos/03-carcasas-ergonomia/README_IMPRESION_SLIM.md",
-      "stl": "modulos/03-carcasas-ergonomia/batch_03b_control_bici_slim.stl",
-      "scad": "modulos/03-carcasas-ergonomia/batch_03b_control_bici_slim.scad"
+      "thumbnail": "batches/B-006-control-bici-slim-v1.0/preview.png",
+      "readme": "batches/B-006-control-bici-slim-v1.0/README_IMPRESION.md",
+      "stl": "batches/B-006-control-bici-slim-v1.0/B-006-control-bici-slim-v1.0.stl",
+      "scad": "productos/control-bici-slim/control_bici_slim.scad"
     }
   ]
 }

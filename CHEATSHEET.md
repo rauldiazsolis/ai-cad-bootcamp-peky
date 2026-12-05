@@ -43,10 +43,12 @@ winget install Python.Python.3.12   # una sola vez
 | `python scripts/export.py <archivo.scad> [-o salida.stl] [-D var=valor] [--preview p.png]` | Exporta Binary STL (Manifold si está disponible), genera preview y corre `check_stl`. Busca OpenSCAD en `OPENSCAD`, rutas habituales o `PATH`. |
 | `.\scripts\export_batch.ps1 -ScadPath … [-Perfiles @(…)] [-PreviewPath …]` | Atajo PowerShell de `export.py`. |
 | `python scripts/check_stl.py check <stl…>` | Malla estanca, binaria y toda componente en `Zmin = 0`. |
-| `python scripts/check_stl.py compare <antes.stl> <después.stl>` | Regresión geométrica (componentes, volumen, bounding box). |
+| `python scripts/check_stl.py compare <antes.stl> <después.stl> [--paso 0.1] [--tol-xy …]` | Regresión geométrica (componentes, volumen, bounding box y secciones en Z). |
 | `python scripts/catalogo.py validar [--stl]` | Referencias, versiones y estados de `catalogo.json`. |
 | `python scripts/catalogo.py estado` | Versiones vigentes, batches pendientes y validaciones abiertas. |
 | `python scripts/catalogo.py web` | Regenera `batches.json` (derivado) para la web. |
+| `python scripts/catalogo.py docs` | Regenera los bloques derivados de los README de batches y productos. |
+| `python scripts/export.py <producto.scad> -D modo_vista=impresion -D pieza_export=tapa -o …/stl/tapa_v1.3.stl` | Exportar una pieza individual de un producto multi-pieza. |
 
 ### Exportación Binary STL directa (sin scripts)
 ```powershell

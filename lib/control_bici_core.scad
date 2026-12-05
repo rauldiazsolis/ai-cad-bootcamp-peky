@@ -10,10 +10,10 @@
 
 include <BOSL2/std.scad>
 include <perfiles.scad>
-use <electronica_dummies/esp32_c3.scad>
-use <electronica_dummies/lipo_402030.scad>
-use <electronica_dummies/switch_6x6.scad>
-use <electronica_dummies/fijaciones.scad>
+use <electronica/esp32_c3.scad>
+use <electronica/lipo_402030.scad>
+use <electronica/switch_6x6.scad>
+use <fijaciones/fijaciones.scad>
 
 /* [Preview / Customizer] */
 preview_tanda        = "ensamblado"; // [ensamblado, tanda_a_estructura, tanda_b_tpu, piloto_carcasas, piloto_tpu]

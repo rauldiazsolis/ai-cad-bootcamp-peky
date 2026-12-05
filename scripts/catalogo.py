@@ -11,6 +11,11 @@ Uso:
         Genera batches.json (formato de la web actual) desde catalogo.json.
         --check     no escribe; falla si batches.json está desactualizado.
 
+    python scripts/catalogo.py docs [--check]
+        Regenera los bloques derivados (entre <!-- catalogo:inicio --> y
+        <!-- catalogo:fin -->) de cada README de batch y de producto.
+        --check     no escribe; falla si algún bloque está desactualizado.
+
     python scripts/catalogo.py estado
         Resumen: versiones vigentes, batches pendientes y validaciones abiertas.
 """
@@ -105,8 +110,11 @@ class Validador:
                     mayor, menor, _ = semver(v["version"])
                     if m and (int(m[1]), int(m[2])) != (mayor, menor):
                         self.error(f"{donde}@{v['version']}: el nombre del STL no coincide con la versión")
-            elif lleva_stl and v["estado"] in ESTADOS_CON_STL - {"obsoleta"}:
-                self.aviso(f"{donde}@{v['version']}: '{v['estado']}' sin STL propio (pendiente de la migración, etapa 3)")
+            elif lleva_stl and v["estado"] in ESTADOS_CON_STL - {"obsoleta"} and not any(
+                    "stl" in w and semver(w["version"])[:2] == semver(v["version"])[:2]
+                    and semver(w["version"]) > semver(v["version"]) for w in versiones):
+                # Sin aviso si un PATCH posterior ya ocupa el mismo STL vMAJOR.MINOR.
+                self.aviso(f"{donde}@{v['version']}: '{v['estado']}' sin STL propio")
 
     def version_en_scad(self, scad: str, esperadas: dict[str | None, str], donde: str) -> None:
         """esperadas: {None: versión de producto/componente, 'pieza': versión de pieza}."""
@@ -217,11 +225,24 @@ def validar(cat: dict, con_stl: bool) -> Validador:
             if it["fecha"] is None:
                 v.aviso(f"{donde}#{it['n']}: fecha no registrada")
 
-        if con_stl and b.get("stl"):
+        if con_stl and b.get("stl") and (RAIZ / b["stl"]).exists():
             import check_stl
             print(f"— check_stl {b['id']}")
             if check_stl.cmd_check([RAIZ / b["stl"]]):
-                v.error(f"{donde}: el STL no pasa check_stl")
+                if b["intentos"]:
+                    # Registro histórico inmutable: lo que se imprimió no se corrige.
+                    v.aviso(f"{donde}: el STL (registro histórico) no pasa check_stl")
+                else:
+                    v.error(f"{donde}: el STL no pasa check_stl y el batch está pendiente de imprimir")
+
+    if con_stl:
+        import check_stl
+        publicados = [x for c in cat["componentes"] for x in c["versiones"] if x.get("stl")]
+        publicados += [x for p in cat["productos"] for pz in p["piezas"] for x in pz["versiones"] if x.get("stl")]
+        for x in publicados:
+            ruta = RAIZ / x["stl"]
+            if ruta.exists() and check_stl.cmd_check([ruta]):
+                v.error(f"{x['stl']}: STL publicado que no pasa check_stl")
 
     for (pid, pieza, ver), est in esperado.items():
         p = productos[pid]
@@ -283,6 +304,120 @@ def generar_web(cat: dict) -> dict:
     }
 
 
+# --------------------------------------------------------------------------- docs (bloques derivados en README)
+
+MARCA_INI = "<!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->"
+MARCA_FIN = "<!-- catalogo:fin -->"
+ICONO_BATCH = {"pendiente": "⏳ Pendiente de impresión", "fallido": "❌ Último intento fallido",
+               "impreso": "🟦 Impreso · validación pendiente", "ajustar": "🟧 Impreso · requiere ajuste",
+               "validado": "✅ Validado"}
+ICONO_RESULTADO = {"rechazo-slicer": "❌ rechazo del slicer", "fallo-arranque": "❌ no arrancó",
+                   "fallo-parcial": "⚠️ quedó a medias", "impreso": "✅ impreso"}
+ICONO_VALIDACION = {"pendiente": "⏳ pendiente", "ok": "✅ OK", "ajustar": "🟧 ajustar"}
+
+
+def _raw(cat: dict, ruta: str) -> str:
+    return f"https://raw.githubusercontent.com/{cat['meta']['repo']}/{cat['meta']['rama_publicada']}/{ruta}"
+
+
+def _rel(desde: str, hacia: str) -> str:
+    import os.path
+    return os.path.relpath(hacia, os.path.dirname(desde)).replace("\\", "/")
+
+
+def _md(texto: str | None) -> str:
+    return (texto or "—").replace("|", "\\|").replace("\n", " ")
+
+
+def _estimado_txt(b: dict) -> str:
+    e = b.get("estimado", {})
+    material = b["perfil"].split("_")[0]
+    partes = []
+    if "gramos" in e:
+        partes.append(f"≈ {_rango(e['gramos'])} g {material}" + (f" ({_rango(e['metros'])} m)" if "metros" in e else ""))
+    if "minutos" in e:
+        partes.append(f"≈ {_rango(e['minutos'])} min")
+    return " · ".join(partes) or "—"
+
+
+def bloque_batch(cat: dict, b: dict) -> str:
+    imp = {i["id"]: i for i in cat["impresoras"]}[b["impresora"]]
+    productos = {p["id"]: p for p in cat["productos"]}
+    destino = b["readme"]
+    filas = [
+        f"| **Batch** | `{b['id']}` · {_md(b['titulo'])} |",
+        f"| **Estado** | {ICONO_BATCH[estado_batch(b)]} |",
+        f"| **Impresora / perfil** | {imp['nombre']} · `{b['perfil']}` |",
+        f"| **Estimado** | {_estimado_txt(b)} |",
+        f"| **Descarga** | " + (f"[{Path(b['stl']).name}]({_raw(cat, b['stl'])})" if b.get("stl") else _md(b.get("notas"))) + " |",
+    ]
+    if b.get("stl") and b.get("notas"):
+        filas.append(f"| **Notas** | {_md(b['notas'])} |")
+    out = ["| | |", "| :--- | :--- |", *filas, "", "**Contenido de la cama**", "",
+           "| Cant. | Elemento | Versión |", "| ---: | :--- | :--- |"]
+    for it in b["contenido"]:
+        if "componente" in it:
+            nombre = f"componente `{it['componente']}`"
+        else:
+            p = productos[it["producto"]]
+            ficha = _rel(destino, str(Path(p["scad"]).parent / "README.md"))
+            nombre = f"[{p['id']}]({ficha})" + (f" / `{it['pieza']}`" if "pieza" in it else " (producto completo)")
+        out.append(f"| {it['cantidad']} | {nombre} | `{it['version']}` |")
+    out += ["", "**Intentos**", ""]
+    if not b["intentos"]:
+        out.append("_Sin intentos registrados._")
+    else:
+        out += ["| # | Fecha | Resultado | Real | Validación | Notas |", "| ---: | :--- | :--- | :--- | :--- | :--- |"]
+        for it in b["intentos"]:
+            real = it.get("real", {})
+            real_txt = " · ".join(f"{v:g} {k[0] if k != 'minutos' else 'min'}" for k, v in real.items()) or "—"
+            val = it.get("validacion")
+            val_txt = (ICONO_VALIDACION[val["estado"]] + (f" — {_md(val.get('notas'))}" if val.get("notas") else "")) if val else "—"
+            out.append(f"| {it['n']} | {it['fecha'] or '—'} | {ICONO_RESULTADO[it['resultado']]} | {real_txt} | {val_txt} | {_md(it.get('notas'))} |")
+    return "\n".join(out)
+
+
+def bloque_producto(cat: dict, p: dict) -> str:
+    destino = str(Path(p["scad"]).parent / "README.md")
+    vig = version_vigente(p["versiones"])
+    out = [f"**Versión vigente:** `{vig['version']}` ({vig['estado']})" if vig else "**Versión vigente:** —", "",
+           "### Piezas", "", "| Pieza | Versión | Estado | STL |", "| :--- | :--- | :--- | :--- |"]
+    for pz in p["piezas"]:
+        for v in reversed(pz["versiones"]):
+            stl = f"[{Path(v['stl']).name}]({_rel(destino, v['stl'])})" if v.get("stl") else "—"
+            out.append(f"| `{pz['id']}` | `{v['version']}` | {v['estado']} | {stl} |")
+    out += ["", "### Historial de versiones", "", "| Versión | Estado | Fecha | Motivo |", "| :--- | :--- | :--- | :--- |"]
+    for v in reversed(p["versiones"]):
+        out.append(f"| `{v['version']}` | {v['estado']} | {v['fecha']} | {_md(v['motivo'])} |")
+    out += ["", "### Batches", "", "| Batch | Estado | Contenido |", "| :--- | :--- | :--- |"]
+    for b in cat["batches"]:
+        items = [it for it in b["contenido"] if it.get("producto") == p["id"]]
+        if not items:
+            continue
+        cont = ", ".join(f"{it['cantidad']}× {it.get('pieza', 'producto')}@{it['version']}" for it in items)
+        enlace = f"[{b['id']}]({_rel(destino, b['readme'])})" if b.get("readme") else b["id"]
+        out.append(f"| {enlace} | {ICONO_BATCH[estado_batch(b)]} | {cont} |")
+    return "\n".join(out)
+
+
+def documentos(cat: dict) -> dict[Path, str]:
+    docs = {}
+    for b in cat["batches"]:
+        if b.get("readme"):
+            docs[RAIZ / b["readme"]] = bloque_batch(cat, b)
+    for p in cat["productos"]:
+        docs[RAIZ / Path(p["scad"]).parent / "README.md"] = bloque_producto(cat, p)
+    return docs
+
+
+def aplicar_bloque(texto: str, bloque: str) -> str | None:
+    if MARCA_FIN not in texto or "<!-- catalogo:inicio" not in texto:
+        return None
+    ini = texto.index("<!-- catalogo:inicio")
+    fin = texto.index(MARCA_FIN) + len(MARCA_FIN)
+    return texto[:ini] + MARCA_INI + "\n\n" + bloque + "\n\n" + MARCA_FIN + texto[fin:]
+
+
 # --------------------------------------------------------------------------- estado
 
 def resumen(cat: dict) -> None:
@@ -311,6 +446,8 @@ def main() -> int:
     pv.add_argument("--estricto", action="store_true")
     pw = sub.add_parser("web")
     pw.add_argument("--check", action="store_true")
+    pd = sub.add_parser("docs")
+    pd.add_argument("--check", action="store_true")
     sub.add_parser("estado")
     args = p.parse_args()
     cat = cargar()
@@ -335,6 +472,31 @@ def main() -> int:
             return 0
         BATCHES_WEB.write_text(nuevo, encoding="utf-8")
         print(f"Escrito {BATCHES_WEB.relative_to(RAIZ)} ({len(generar_web(cat)['batches'])} batches)")
+        return 0
+
+    if args.cmd == "docs":
+        desactualizados = 0
+        for ruta, bloque in documentos(cat).items():
+            nombre = ruta.relative_to(RAIZ)
+            if not ruta.exists():
+                print(f"  ✗ falta {nombre}")
+                desactualizados += 1
+                continue
+            actual = ruta.read_text(encoding="utf-8")
+            nuevo = aplicar_bloque(actual, bloque)
+            if nuevo is None:
+                print(f"  ✗ {nombre}: sin marcas <!-- catalogo:inicio --> / <!-- catalogo:fin -->")
+                desactualizados += 1
+            elif nuevo != actual:
+                desactualizados += 1
+                if args.check:
+                    print(f"  ✗ {nombre} desactualizado")
+                else:
+                    ruta.write_text(nuevo, encoding="utf-8")
+                    print(f"  ✎ {nombre}")
+        if args.check:
+            print("docs al día" if not desactualizados else "correr `python scripts/catalogo.py docs`")
+            return 1 if desactualizados else 0
         return 0
 
     resumen(cat)

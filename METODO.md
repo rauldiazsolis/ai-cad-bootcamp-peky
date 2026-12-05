@@ -54,11 +54,12 @@
   version_carcasa = "1.3.0";
   ```
 - **Nombre de archivo STL:** `MAJOR.MINOR` → `carcasa_v1.3.stl`. Un PATCH sobrescribe el STL con el mismo nombre (por definición no cambia nada funcional).
+- **El batch guarda el STL exacto que se envió a imprimir** (`batches/B-XXX-<slug>/B-XXX-<slug>.stl`). Es el registro inmutable: aunque un PATCH reemplace el STL de la pieza, el batch conserva lo que realmente se imprimió.
 - **Tag git al publicar:** `<id>/v<MAJOR.MINOR.PATCH>` → `control-bici-slim/v1.0.0`, `tapa-salero/v1.0.1`.
 
 ### 3.3 Conservación de STL
 
-- Se conservan en el árbol los STL **referenciados** por un producto, batch o intento vigente (incluidas versiones obsoletas que el operador todavía puede imprimir).
+- Se conservan en el árbol los STL **referenciados** por un producto o batch del catálogo (incluidas versiones obsoletas que el operador todavía puede imprimir). Todo batch con intentos o enviado al operador conserva su STL.
 - El resto se elimina del árbol y queda recuperable por su **tag git**.
 
 ### 3.4 Estados de una versión
@@ -114,7 +115,8 @@ borrador ──► publicada ──► en-prueba ──► validada
 ├── index.html                # Catálogo web (lee catalogo.json)
 ├── lib/                      # Componentes (SDK)
 │   ├── perfiles.scad
-│   └── <categoria>/          # ej. electronica/, fijaciones/
+│   ├── control_bici_core.scad  # Core v2 compartido por 2 productos (borrador)
+│   └── <categoria>/          # electronica/, fijaciones/
 │       ├── _catalogo.scad    # Vista de todos los componentes de la categoría
 │       ├── <componente>.scad
 │       └── stl/<componente>_vX.Y.stl
@@ -128,7 +130,7 @@ borrador ──► publicada ──► en-prueba ──► validada
 │       ├── B-XXX-<slug>.stl  # Placa completa
 │       ├── preview.png
 │       └── README_IMPRESION.md   # Instrucciones al operador + registro de intentos
-├── ejercicios/               # Prácticas de aprendizaje que no son producto
+├── ejercicios/               # Prácticas de aprendizaje que no son producto (test_entorno)
 └── scripts/                  # Export, verificación de STL y del catálogo
 ```
 
@@ -154,10 +156,12 @@ borrador ──► publicada ──► en-prueba ──► validada
 | :--- | :--- |
 | `scripts/export.py` | Exporta Binary STL multiplataforma (Manifold si está disponible) y corre `check_stl`. |
 | `scripts/check_stl.py check` | STL binario, malla estanca (cada arista en exactamente 2 caras), toda componente conexa en `Zmin = 0.00 ± 0.01 mm`. Caras degeneradas: aviso. |
-| `scripts/check_stl.py compare` | Regresión: igual cantidad de componentes, bounding box `± 0.05 mm` y volumen total y por componente `± 0.5 %`. |
+| `scripts/check_stl.py compare` | Regresión: igual cantidad de componentes, bounding box `± 0.05 mm`, volumen total y por componente `± 0.5 %`, y secciones horizontales cada `0.5 mm` (área `± 0.5 %`, contorno XY `± 0.05 mm`, tolerancia vertical `± 0.01 mm`). `--tol-xy` acepta explícitamente una diferencia conocida, que se registra en las notas de la versión. |
 | `scripts/catalogo.py validar` | Unicidad de IDs, archivos existentes, SemVer y orden, composiciones y contenidos de batch válidos, numeración de intentos, versión del `.scad` = catálogo, estado de versiones coherente con los intentos. |
 | `scripts/catalogo.py web` | Genera los archivos derivados de la web (`--check` falla si están desactualizados). |
-| CI (`.github/workflows/verificar.yml`) | Corre `catalogo.py validar --stl` y `web --check` en cada Pull Request. |
+| `scripts/catalogo.py docs` | Regenera los bloques derivados de cada README de batch y de producto (entre `<!-- catalogo:inicio -->` y `<!-- catalogo:fin -->`). El resto del README es texto escrito a mano. |
+| `scripts/catalogo.py validar --stl` | Corre `check_stl` sobre todo STL publicado (piezas, componentes) y de batches pendientes: si falla, error. El STL de un batch con intentos es registro histórico inmutable: si falla, solo aviso. |
+| CI (`.github/workflows/verificar.yml`) | Corre `catalogo.py validar --stl`, `web --check` y `docs --check` en cada Pull Request. |
 
 Los **estados de batch** no se guardan: se derivan de sus intentos (`pendiente`, `fallido`, `impreso`, `validado`, `ajustar`).
 
@@ -197,10 +201,10 @@ Los **estados de batch** no se guardan: se derivan de sus intentos (`pendiente`,
 
 > Esta sección se elimina cuando la migración termine.
 
-El repositorio está migrando desde la estructura de curso (`modulos/`, `batches.json`, "Batch #N" por módulo) hacia la estructura de este documento. Hasta completarla, conviven ambas. `batches.json` ya es un archivo derivado de `catalogo.json`. La hoja de ruta v2 de `control-bici` (antes en `SYLLABUS.md`) pasa a `productos/control-bici/README.md` en la etapa 3; mientras tanto, ver `git show 15f6786:SYLLABUS.md`. Etapas en la rama `refactor/orden-repo`:
+Migración desde la estructura de curso (`modulos/`, "Batch #N" por módulo) en la rama `refactor/orden-repo`:
 
 1. ✅ Método y reglas (este documento).
-2. ✅ SPOT y herramientas: `catalogo.json` (+ esquema), `export.py` multiplataforma, `check_stl`, `catalogo.py`, CI. `batches.json` pasa a ser derivado.
-3. ⏳ Migración de archivos a `productos/`, `batches/`, `lib/`, `ejercicios/`; historia de intentos; tags.
+2. ✅ SPOT y herramientas: `catalogo.json` (+ esquema), `export.py`, `check_stl`, `catalogo.py`, CI. `batches.json` es derivado.
+3. ✅ Migración a `productos/`, `batches/`, `lib/`, `ejercicios/`; STL por pieza y por componente; fichas de producto; `tapa-salero` 1.0.1. Tags pendientes hasta el merge.
 4. ⏳ Limpieza de código (Customizer, números mágicos, extracción a `lib/`) con regresión geométrica.
 5. ⏳ Rediseño de la web sobre `catalogo.json`.

@@ -21,7 +21,7 @@
 - [x] Anti *Z-fighting*: cortes `+2·eps` y uniones con penetración `eps`. — **Aplicado en:** `control-bici` (v1.2)
 - [x] Curvas Bézier y texto curvo en relieve. — **Aplicado en:** `tapa-salero`
 - [x] Modularización con `module`, separando encastres exactos de geometría estética. — **Aplicado en:** `tapa-salero`
-- [x] `include` vs. `use`, scopes y firma explícita en bibliotecas. — **Aplicado en:** `lib/electronica_dummies`
+- [x] `include` vs. `use`, scopes y firma explícita en bibliotecas. — **Aplicado en:** `lib/electronica`, `lib/fijaciones`
 - [ ] Organización de bibliotecas versionadas (componentes SemVer, `_catalogo.scad`).
 
 ## 3. Física FDM y calibración

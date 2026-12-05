@@ -17,3 +17,5 @@ jobs:
         run: python scripts/catalogo.py validar --stl
       - name: batches.json derivado al día
         run: python scripts/catalogo.py web --check
+      - name: Bloques derivados de los README al día
+        run: python scripts/catalogo.py docs --check

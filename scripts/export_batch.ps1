@@ -3,9 +3,9 @@
     Atajo PowerShell de scripts/export.py (la lógica vive en Python: un solo lugar, SPOT).
     Exporta un .scad a Binary STL (uno o uno por perfil), genera el preview PNG y verifica el STL.
 .EXAMPLE
-    .\scripts\export_batch.ps1 -ScadPath "modulos\01-calibracion-fdm\batch_01_calibracion.scad" -PreviewPath "modulos\01-calibracion-fdm\preview_batch_01.png"
+    .\scripts\export_batch.ps1 -ScadPath "productos\calibracion-fdm\calibracion_fdm.scad" -PreviewPath "batches\B-007-ejemplo\preview.png"
 .EXAMPLE
-    .\scripts\export_batch.ps1 -ScadPath "modulos\02-ingenieria-inversa\batch_02.scad" -Perfiles @("PLA_04", "PETG_04")
+    .\scripts\export_batch.ps1 -ScadPath "productos\calibracion-fdm\calibracion_fdm.scad" -Perfiles @("PLA_04", "PETG_04")
 .NOTES
     Requiere Python 3.9+ (winget install Python.Python.3.12). Ruta de OpenSCAD: variable OPENSCAD o instalación por defecto.
 #>
