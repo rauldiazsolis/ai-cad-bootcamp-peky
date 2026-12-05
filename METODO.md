@@ -2,7 +2,6 @@
 
 > Documento normativo. Define **cómo** se diseña, versiona, fabrica y valida todo lo que vive en este repositorio.
 > El aprendizaje (`SYLLABUS.md`) acompaña al método: los temas se estudian cuando un trabajo real los necesita.
-> Las secciones marcadas **(objetivo)** describen el modelo hacia el que migra el repositorio (§13).
 
 ---
 
@@ -41,7 +40,7 @@
 
 ---
 
-## 3. Proyectos y fases (objetivo)
+## 3. Proyectos y fases
 
 ### 3.1 Qué contiene un proyecto
 
@@ -98,7 +97,7 @@ Referencias: [Formlabs — Validation testing: POC, EVT, DVT, PVT y MP](https://
 
 ---
 
-## 4. Componentes: importar, adaptar, candidatear, publicar (objetivo)
+## 4. Componentes: importar, adaptar, candidatear, publicar
 
 ### 4.1 El flujo
 
@@ -210,7 +209,7 @@ borrador ──► publicada ──► en-prueba ──► validada
 
 ---
 
-## 7. Estructura del repositorio (objetivo)
+## 7. Estructura del repositorio
 
 Un repositorio con varios proyectos adentro; cada proyecto puede pasar a su propio repositorio el día que haga falta.
 
@@ -301,24 +300,3 @@ Cuando las validaciones cumplen el criterio de salida de la fase (§3.2), el pro
 
 - El trabajo real manda; el `SYLLABUS.md` es un mapa de temas, no una secuencia obligatoria.
 - Cuando un trabajo necesita un tema nuevo, el mentor lo explica **en ese momento**, con el mínimo necesario, y lo registra en el `SYLLABUS.md` indicando el proyecto donde se aplicó.
-
----
-
-## 13. Estado de migración (temporal)
-
-> Esta sección se elimina cuando la migración termine. Todo ocurre en la rama `refactor/orden-repo`; `main` no se toca hasta la aprobación final.
-
-1. ✅ Método y reglas.
-2. ✅ SPOT y herramientas: `catalogo.json` (+ esquema), `export.py`, `check_stl`, `catalogo.py`, CI.
-3. ✅ Migración a `productos/`, `ordenes/`, `lib/`, `ejercicios/`; STL por pieza y por componente; fichas; `tapa-salero` 1.0.1.
-4. ✅ Órdenes con camas (4a), `.scad` solo geometría con `control-bici` 1.3.1 y slim 1.0.1 (4b), generador de camas con STL + 3MF (4c).
-5. ✅ Web sobre `catalogo.json`.
-6. ⏳ **Proyectos, fases y componentes autónomos** (este documento, §3–§4 y §7):
-   - ✅ 6a. Catálogo con proyectos y fases; `taller/` (calibración, perfiles fuente y OI-001); `proyectos/control-bici` y `proyectos/tapa-salero` con `PROYECTO.md`, productos y órdenes; `lib/` como proyecto con copia congelada de perfiles; validación de enlaces relativos.
-   - ✅ 6b. Vendorizado: `control-bici` importa a `comun/` carcasa inclinada (con keycap), montura, fijaciones y dummies; `control-bici` y `tapa-salero` congelan perfiles en `proceso/`; cero `include`/`use` fuera del proyecto (chequeo de autonomía en `validar`). Regresión pieza por pieza y de ensamble: idéntica. Entra en las versiones 1.3.1 / 1.0.1 aún no publicadas fuera de la rama.
-   - ✅ 6c. Fichas técnicas como dato en `lib/electronica` 1.1.0 (MINOR) reimportadas a `comun/`; Customizer de los controles con desplegables de componentes y holguras del USB-C; keycap separado como primer candidato a `lib/`. Regresión idéntica.
-   - ✅ 6d. `scripts/lib.py` completo (`importar`, `diff`, `publicar`, `deprecar`) y verificación de autonomía en `validar`. `publicar`/`deprecar` probados sobre una copia; el keycap sigue como candidato hasta generalizarlo y validarlo.
-   - ✅ 6e. Web: entrada por proyectos con tablero de fases (siglas y referencias al pie), vista de proyecto (fases, productos, órdenes, componentes importados, candidatos y `PROYECTO.md`), biblioteca con candidatos; producto con ruta proyecto → producto.
-   - ✅ 6f. UX/UI y móvil: barra compacta y no fija en teléfonos con navegación deslizable, tablero de fases como lista con barra de segmentos, fichas clave/valor en una columna, panel "Qué sigue" (imprimir, validar, revisar; solo lo vigente), índice de secciones en documentos largos. Visor 3D y Markdown probados con las librerías servidas localmente.
-
-Al mergear la rama se crean los tags de versión y se elimina esta sección.
