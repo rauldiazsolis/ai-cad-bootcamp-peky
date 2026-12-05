@@ -14,7 +14,11 @@ Variante ultradelgada de la botonera, **sin batería interna**: se alimenta dire
 | Altura (frente → atrás) | `16 → 23 mm` | `10.5 → 15.0 mm` |
 | Piso | Topes de batería | Rieles bajos + tope anti-empuje del USB-C |
 
-Piezas, *snap-fit*, keycaps con rebaje y montura cola de milano siguen el mismo diseño que `control-bici`.
+Piezas, *snap-fit*, keycaps con rebaje y montura cola de milano usan el mismo código que `control-bici`: [`lib/carcasas/carcasa_inclinada.scad`](../../lib/carcasas/carcasa_inclinada.scad) y [`lib/fijaciones/montura_manillar.scad`](../../lib/fijaciones/montura_manillar.scad).
+
+## Deuda técnica
+
+- **Montura:** `riel_recorte = 0.05 mm` y `riel_desfase = −0.1 mm` difieren de `control-bici` (`0.15` / `0`). Unificar en la próxima MINOR, después de probar el encastre real.
 
 ## Hoja de ruta v2 (borrador)
 
@@ -24,24 +28,30 @@ Comparte el *core* v2 ([`lib/control_bici_core.scad`](../../lib/control_bici_cor
 
 <!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->
 
-**Versión vigente:** `1.0.0` (publicada)
+**Versión vigente:** `1.0.1` (publicada)
 
 ### Piezas
 
 | Pieza | Versión | Estado | STL |
 | :--- | :--- | :--- | :--- |
-| `carcasa` | `1.0.0` | publicada | [carcasa_v1.0.stl](stl/carcasa_v1.0.stl) |
-| `tapa` | `1.0.0` | publicada | [tapa_v1.0.stl](stl/tapa_v1.0.stl) |
-| `bandeja` | `1.0.0` | publicada | [bandeja_v1.0.stl](stl/bandeja_v1.0.stl) |
-| `keycap` | `1.0.0` | publicada | [keycap_v1.0.stl](stl/keycap_v1.0.stl) |
-| `montura` | `1.0.0` | publicada | [montura_v1.0.stl](stl/montura_v1.0.stl) |
+| `carcasa` | `1.0.1` | publicada | [carcasa_v1.0.stl](stl/carcasa_v1.0.stl) |
+| `carcasa` | `1.0.0` | obsoleta | — |
+| `tapa` | `1.0.1` | publicada | [tapa_v1.0.stl](stl/tapa_v1.0.stl) |
+| `tapa` | `1.0.0` | obsoleta | — |
+| `bandeja` | `1.0.1` | publicada | [bandeja_v1.0.stl](stl/bandeja_v1.0.stl) |
+| `bandeja` | `1.0.0` | obsoleta | — |
+| `keycap` | `1.0.1` | publicada | [keycap_v1.0.stl](stl/keycap_v1.0.stl) |
+| `keycap` | `1.0.0` | obsoleta | — |
+| `montura` | `1.0.1` | publicada | [montura_v1.0.stl](stl/montura_v1.0.stl) |
+| `montura` | `1.0.0` | obsoleta | — |
 
 ### Historial de versiones
 
 | Versión | Estado | Fecha | Motivo |
 | :--- | :--- | :--- | :--- |
 | `2.0.0` | borrador | 2026-12-04 | Rediseño v2: core compartido con control-bici, strain relief USB. |
-| `1.0.0` | publicada | 2026-12-04 | Lanzamiento inicial: sin LiPo, altura 10.5–15.0 mm. |
+| `1.0.1` | publicada | 2026-12-05 | PATCH: .scad solo geometría (sin layout de cama), código compartido en lib/carcasas/carcasa_inclinada y lib/fijaciones/montura_manillar, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. |
+| `1.0.0` | obsoleta | 2026-12-04 | Lanzamiento inicial: sin LiPo, altura 10.5–15.0 mm. |
 
 ### Órdenes de impresión
 

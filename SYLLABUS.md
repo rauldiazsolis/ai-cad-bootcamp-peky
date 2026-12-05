@@ -22,7 +22,9 @@
 - [x] Curvas Bézier y texto curvo en relieve. — **Aplicado en:** `tapa-salero`
 - [x] Modularización con `module`, separando encastres exactos de geometría estética. — **Aplicado en:** `tapa-salero`
 - [x] `include` vs. `use`, scopes y firma explícita en bibliotecas. — **Aplicado en:** `lib/electronica`, `lib/fijaciones`
-- [ ] Organización de bibliotecas versionadas (componentes SemVer, `_catalogo.scad`).
+- [x] Organización de bibliotecas versionadas (componentes SemVer, `_catalogo.scad`). — **Aplicado en:** `lib/carcasas`, `lib/fijaciones`, `lib/electronica`
+- [x] Structs de BOSL2 como objeto de configuración inmutable (`carcasa_geom()` → `struct_val`). — **Aplicado en:** `lib/carcasas/carcasa_inclinada`
+- [x] Separar geometría de layout: el `.scad` define piezas y ensamble; la cama la arma la orden. — **Aplicado en:** `control-bici`, `control-bici-slim`
 
 ## 3. Física FDM y calibración
 

@@ -119,7 +119,7 @@ borrador ──► publicada ──► en-prueba ──► validada
 ├── lib/                      # Componentes (SDK)
 │   ├── perfiles.scad
 │   ├── control_bici_core.scad  # Core v2 compartido por 2 productos (borrador)
-│   └── <categoria>/          # electronica/, fijaciones/
+│   └── <categoria>/          # carcasas/, electronica/, fijaciones/
 │       ├── _catalogo.scad    # Vista de todos los componentes de la categoría
 │       ├── <componente>.scad
 │       └── stl/<componente>_vX.Y.stl
@@ -187,9 +187,10 @@ Los **estados de cama y de orden** no se guardan: se derivan de los intentos (§
 ## 9. Reglas de modularización (`lib/`)
 
 1. **Criterio de extracción:** un módulo pasa a `lib/` cuando lo usan **≥ 2 productos**. Antes, vive en el producto.
-2. **Firma explícita:** los módulos de `lib/` reciben todo por argumento; no leen variables globales del archivo que los importa (con `use`, el Customizer del consumidor no pisa las globales de la biblioteca).
+2. **Firma explícita:** los módulos de `lib/` reciben todo por argumento; no leen variables globales del archivo que los importa (con `use`, el Customizer del consumidor no pisa las globales de la biblioteca). Cuando varias piezas comparten muchas cotas derivadas, se agrupan en un **struct** inmutable (BOSL2 `struct_set` / `struct_val`) creado por una función pura, p. ej. `carcasa_geom()`.
 3. **`include` antes de `use`:** todo consumidor pone `include <BOSL2/std.scad>` e `include <…/lib/perfiles.scad>` antes de cualquier `use <…>`.
 4. **Preview individual:** cada archivo de `lib/` tiene Customizer y una llamada de vista previa al final (ignorada al importarse con `use`). Cada categoría tiene `_catalogo.scad`.
+5. **Solo geometría:** el `.scad` de un producto define parámetros, piezas (`vista = pieza`) y ensamble (`vista = ensamblado`). La disposición en la cama no vive en el `.scad`: la arma la orden de impresión.
 
 ---
 
@@ -211,6 +212,6 @@ Migración desde la estructura de curso (`modulos/`, "Batch #N" por módulo, lue
 3. ✅ Migración a `productos/`, `ordenes/`, `lib/`, `ejercicios/`; STL por pieza y por componente; fichas de producto; `tapa-salero` 1.0.1. Tags pendientes hasta el merge.
 4. Órdenes de impresión y `.scad` solo geometría:
    - ✅ 4a. Batch → orden de impresión con camas (`OI-XXX-A`).
-   - ⏳ 4b. `.scad` solo geometría (Customizer, números mágicos, snap-fit, extracción a `lib/`), regresión pieza por pieza.
+   - ✅ 4b. `.scad` solo geometría: `control-bici` 1.3.1 y `control-bici-slim` 1.0.1 con `lib/carcasas` y `lib/fijaciones/montura_manillar`; regresión pieza por pieza (solo cambia la pestaña snap-fit).
    - ⏳ 4c. Generador de camas desde la orden (`scripts/orden.py`): acomodo automático, STL + 3MF + preview.
 5. ⏳ Rediseño de la web sobre `catalogo.json`.

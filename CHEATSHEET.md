@@ -48,7 +48,7 @@ winget install Python.Python.3.12   # una sola vez
 | `python scripts/catalogo.py estado` | Versiones vigentes, órdenes y camas pendientes, validaciones abiertas. |
 | `python scripts/catalogo.py web` | Regenera `batches.json` (derivado) para la web. |
 | `python scripts/catalogo.py docs` | Regenera los bloques derivados de los README de órdenes y productos. |
-| `python scripts/export.py <producto.scad> -D modo_vista=impresion -D pieza_export=tapa -o …/stl/tapa_v1.3.stl` | Exportar una pieza individual de un producto multi-pieza. |
+| `python scripts/export.py <producto.scad> -D vista=pieza -D pieza=tapa -o …/stl/tapa_v1.3.stl` | Exportar una pieza individual de un producto multi-pieza. |
 
 ### Exportación Binary STL directa (sin scripts)
 ```powershell

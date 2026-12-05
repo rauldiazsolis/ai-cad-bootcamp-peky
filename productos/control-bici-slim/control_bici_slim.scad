@@ -1,487 +1,284 @@
 // =============================================================================
-// BATCH #3B (Módulo 3): Control Remoto Slim USB-C (Sin Batería) para Bicicleta
-// Fase 1: Diseño ultradelgado (ESP32-C3 SuperMini por OTG) + keycaps centrados
+// control-bici-slim — Control remoto Slim USB-C para manillar (sin batería)
+// Solo geometría: piezas + vista de ensamble. Las camas de impresión las arma
+// la orden (scripts/, METODO.md §6), no este archivo.
+//
+// Export de una pieza:
+//   python scripts/export.py productos/control-bici-slim/control_bici_slim.scad \
+//       -D vista=pieza -D pieza=tapa -o productos/control-bici-slim/stl/tapa_v1.0.stl
 // =============================================================================
 
+// 1. Imports ------------------------------------------------------------------
 include <BOSL2/std.scad>
 include <../../lib/perfiles.scad>
+use <../../lib/carcasas/carcasa_inclinada.scad>
+use <../../lib/fijaciones/montura_manillar.scad>
+use <../../lib/electronica/esp32_c3.scad>
+use <../../lib/electronica/switch_6x6.scad>
 
-// -----------------------------------------------------------------------------
-// 1. INTERFAZ DE PARÁMETROS (Hardware + Ergonomía)
-// -----------------------------------------------------------------------------
-perfil_material = "PLA_04"; // [PLA_04, PETG_04, TPU_04]
+// 2. Customizer ---------------------------------------------------------------
+/* [Vista] */
+// Qué mostrar: ensamble para diseñar, o una pieza sola apoyada en Z = 0 para exportar
+vista = "ensamblado"; // [ensamblado, pieza]
+// Pieza a mostrar/exportar en vista "pieza"
+pieza = "carcasa"; // [carcasa, tapa, bandeja, keycap, montura]
+// Mostrar la tapa y los keycaps en el ensamble
+ver_tapa = true;
+// Cortar el ensamble a la mitad (plano X = 0)
+ver_corte_mitad = false;
+// Mostrar electrónica de referencia (fantasma) en el ensamble
+ver_electronica = false;
 
-// Electrónica (ESP32-C3 SuperMini alimentado directo por USB-C del celular)
-pcb_largo  = 22.5;
-pcb_ancho  = 18.0;
-pcb_alto   = 4.5;
+/* [Perfil de impresión] */
+// Perfil de tolerancias (lib/perfiles.scad)
+perfil_material = "PLA_04"; // [PLA_04, PETG_04, ASA_04, TPU_04]
 
-// Dimensiones de la carcasa (ultradelgada al eliminar la LiPo)
-holgura_interna     = 2.0;  // Espacio libre por lado alrededor del PCB
-largo_extra_botones = 20.0; // Largo interno total = 46.5 mm para 3 botones cómodos
-espesor_pared       = 2.2;
-espesor_piso        = 3.2;  // 1.8 mm canal cola de milano + 1.4 mm sólido
+/* [Electrónica] */
+// Largo del PCB ESP32-C3 SuperMini en mm
+pcb_largo = 22.5; // [15:0.5:40]
+// Ancho del PCB en mm
+pcb_ancho = 18.0; // [12:0.5:30]
 
-// Ergonomía: perfil slim inclinado hacia el pulgar
-alto_frente     = 10.5; // Altura en Y- (lado hacia el ciclista)
-alto_atras      = 15.0; // Altura en Y+ (lado hacia adelante / USB-C)
-radio_borde     = 4.0;
+/* [Carcasa] */
+// Espacio libre por lado alrededor del PCB en mm
+holgura_interna = 2.0; // [0.5:0.1:5]
+// Largo interno extra para la zona de los 3 pulsadores en mm
+largo_extra_botones = 20.0; // [0:0.5:30]
+// Espesor de pared en mm (>= 5 perímetros con boquilla 0.4)
+espesor_pared = 2.2; // [1.2:0.2:4]
+// Espesor de piso en mm (1.8 canal cola de milano + 1.4 sólido)
+espesor_piso = 3.2; // [2:0.2:6]
+// Radio de las esquinas verticales en mm
+radio_borde = 4.0; // [1:0.5:8]
 
-// Puerto USB-C en pared trasera (Y+)
-usbc_ancho      = 10.5;
-usbc_alto       = 5.0;
-usbc_radio      = 1.5;
-usbc_offset_z   = 2.6;  // Centro del conector sobre la base del PCB
+/* [Ergonomía] */
+// Altura en Y- (lado del ciclista) en mm
+alto_frente = 10.5; // [8:0.5:30]
+// Altura en Y+ (lado hacia adelante / USB-C) en mm
+alto_atras = 15.0; // [10:0.5:35]
 
-// Tapa y encastre snap-fit
-espesor_tapa    = 2.0;
-alto_labio      = 2.6;
-espesor_labio   = 1.4;
-snap_saliente   = 0.6;
-snap_largo      = 8.0;
+/* [Puerto USB-C] */
+// Ancho del calado en mm
+usbc_ancho = 10.5; // [8:0.1:14]
+// Alto del calado en mm
+usbc_alto = 5.0; // [3:0.1:8]
+// Radio de las esquinas del calado en mm
+usbc_radio = 1.5; // [0.5:0.1:3]
+// Altura del centro del conector sobre la base del PCB en mm
+usbc_offset_z = 2.6; // [1:0.1:5]
 
-// Pulsadores táctiles (3 en fila), bandeja porta-switches y keycaps con rebaje
-btn_lado            = 6.0;
-btn_cuerpo_h        = 3.5;  // Altura del cuerpo del switch
-btn_vastago_d       = 3.0;  // Diámetro del vástago del switch 6x6 mm
-btn_paso_y          = 11.5;
-btn_orificio_d      = 7.2;
-keycap_saliente     = 1.2;
-keycap_ala_h        = 1.4;  // Espesor del ala inferior (permite rebaje sin debilitar)
-keycap_ala_d        = btn_orificio_d + 2.4;
-keycap_rebaje_prof  = 0.8;  // Rebaje en Z=0 del keycap para centrar el vástago
-keycap_luz_switch   = 0.5;  // Recorrido/luz libre entre brida del keycap y cuerpo switch
-bandeja_piso_h      = 1.2;
-bandeja_pared_h     = 2.0;
-bandeja_largo       = 2 * btn_paso_y + btn_lado + 8.0;
-bandeja_ancho       = 21.4; // Calza dentro de int_ancho (22.0 mm)
+/* [Tapa y snap-fit] */
+// Espesor de la tapa en mm
+espesor_tapa = 2.0; // [1.2:0.2:4]
+// Profundidad del labio guía que entra en la carcasa en mm
+alto_labio = 2.6; // [1.5:0.1:6]
+// Espesor del labio en mm
+espesor_labio = 1.4; // [0.8:0.2:3]
+// Saliente del diente snap-fit en mm
+snap_saliente = 0.6; // [0.2:0.1:1.5]
+// Largo del diente snap-fit en mm
+snap_largo = 8.0; // [3:0.5:20]
+// Altura del centro del diente medida desde el borde del labio en mm
+snap_z_desde_borde = 1.0; // [0.6:0.1:2.5]
 
-// Montura al manillar (compatible con cola de milano)
-d_manillar      = 22.2; // 22.2 mm zona de puños | 31.8 mm cerca del stem
-montura_largo   = 32.0;
-dovetail_ancho  = 11.0;
-dovetail_alto   = 1.8;
-precinto_ancho  = 4.8;
-precinto_alto   = 2.2;
+/* [Botones] */
+// Lado del pulsador táctil en mm
+btn_lado = 6.0; // [3:0.5:12]
+// Altura del cuerpo del pulsador (sin vástago) en mm
+btn_cuerpo_h = 3.5; // [2:0.1:6]
+// Diámetro del vástago del pulsador en mm
+btn_vastago_d = 3.0; // [1.5:0.1:5]
+// Separación entre pulsadores en mm
+btn_paso_y = 11.5; // [8:0.5:20]
+// Desplazamiento de la botonera hacia atrás (Y+ de la tapa) en mm
+btn_y_centro = 3.0; // [-10:0.5:10]
+// Diámetro del orificio en la tapa en mm
+btn_orificio_d = 7.2; // [4:0.1:12]
+// Cuánto sobresale el keycap por encima de la tapa en mm
+keycap_saliente = 1.2; // [0:0.1:4]
+// Espesor del ala anti-escape del keycap en mm
+keycap_ala_h = 1.4; // [0.8:0.1:3]
+// Diámetro extra del ala respecto del orificio en mm
+keycap_ala_extra = 2.4; // [1:0.2:5]
+// Profundidad del rebaje que centra el vástago en mm
+keycap_rebaje_prof = 0.8; // [0.4:0.1:2]
+// Luz libre entre el ala del keycap y el cuerpo del switch en mm
+keycap_luz_switch = 0.5; // [0:0.1:2]
 
-// Modo de visualización y ayudas (en Fase 2 exportar en modo "impresion")
-modo_vista                  = "impresion"; // [ensamblado, impresion]
-// Pieza a exportar en modo impresion (placa = cama completa del batch)
-pieza_export                = "placa"; // [placa, carcasa, tapa, bandeja, keycap, montura]
-incluir_mockups_impresion   = true;
-ver_corte_mitad             = false;
-ver_tapa                    = true;
-mostrar_electronica_ref     = false;
+/* [Bandeja porta-switches] */
+// Piso de la bandeja bajo cada switch en mm
+bandeja_piso_h = 1.2; // [0.8:0.2:3]
+// Altura del bolsillo que abraza el cuerpo del switch en mm
+bandeja_pared_h = 2.0; // [1:0.2:4]
+// Ancho de la bandeja en mm (debe calzar en el ancho interno)
+bandeja_ancho = 21.4; // [15:0.1:35]
+// Largo extra de la bandeja más allá de los switches en mm
+bandeja_margen = 8.0; // [4:0.5:16]
 
-$fn = 48;
+/* [Montura al manillar] */
+// Diámetro del manillar en mm (22.2 zona de puños · 31.8 cerca del stem)
+d_manillar = 22.2; // [22.2, 25.4, 31.8]
+// Largo de la montura en mm
+montura_largo = 32.0; // [20:1:50]
+// Ancho superior del trapecio cola de milano en mm
+dovetail_ancho = 11.0; // [6:0.5:16]
+// Alto de la cola de milano en mm
+dovetail_alto = 1.8; // [1:0.1:3]
+// Juego vertical del riel macho (recorte del techo) en mm
+riel_recorte = 0.05; // [0:0.05:0.5]
+// Desplazamiento vertical del riel macho sobre la cresta en mm (negativo = penetra en el cuerpo)
+riel_desfase = -0.1; // [-0.5:0.05:0.5]
+// Ancho de la ranura para precinto en mm
+precinto_ancho = 4.8; // [2:0.2:8]
+// Alto de la ranura para precinto en mm
+precinto_alto = 2.2; // [1:0.2:4]
 
+/* [Calidad de malla] */
+$fn = 48; // [24:8:128]
+
+// 3. Hidden -------------------------------------------------------------------
 /* [Hidden] */
 // Versiones (METODO.md §3). Producto = composición de piezas.
-version          = "1.0.0";
-version_carcasa  = "1.0.0";
-version_tapa     = "1.0.0";
-version_bandeja  = "1.0.0";
-version_keycap   = "1.0.0";
-version_montura  = "1.0.0";
+version          = "1.0.1";
+version_carcasa  = "1.0.1";
+version_tapa     = "1.0.1";
+version_bandeja  = "1.0.1";
+version_keycap   = "1.0.1";
+version_montura  = "1.0.1";
 
-// -----------------------------------------------------------------------------
-// 2. CÁLCULOS DERIVADOS (Sin números mágicos)
-// -----------------------------------------------------------------------------
+// Constantes de diseño
+pcb_espesor            = 1.6;  // Espesor del PCB
+luz_bajo_pcb           = 0.6;  // Luz entre piso y PCB para pines y soldaduras
+riel_solapa            = 1.2;  // Escalón que entra bajo el borde del PCB
+riel_alto_guia         = 1.6;  // Pared lateral que evita que el PCB deslice en X
+tope_pcb_espesor       = 1.6;  // Tope frontal anti-empuje del USB-C
+tope_pcb_ancho_frac    = 0.6;  // Fracción del ancho del PCB que cubre el tope frontal
+tope_pcb_redondeo      = 0.4;
+inset_pernos_x         = 1.8;  // Pernos de la bandeja: distancia a la pared interna
+inset_pernos_y         = 3.0;  // Pernos de la bandeja: distancia al extremo de la bandeja
+espesor_cresta_montura = 4.5;  // Material de la montura sobre la cresta del manillar
+
+// Derivados
+holgura_pcb  = profile_holgura_deslizante(perfil_material);
+holgura_tapa = profile_holgura_presion(perfil_material);
 int_ancho = pcb_ancho + 2 * holgura_interna;
 int_largo = pcb_largo + largo_extra_botones + 2 * holgura_interna;
+g = carcasa_geom(int_ancho, int_largo, espesor_pared, espesor_piso, alto_frente, alto_atras, radio_borde);
+ext_ancho = struct_val(g, "ext_ancho");
+ext_largo = struct_val(g, "ext_largo");
 
-ext_ancho = int_ancho + 2 * espesor_pared;
-ext_largo = int_largo + 2 * espesor_pared;
+z_base_pcb   = espesor_piso + luz_bajo_pcb;
+y_centro_pcb = int_largo / 2 - pcb_largo / 2 - holgura_pcb;
 
-angulo_pendiente = atan2(alto_atras - alto_frente, ext_largo);
-
-holgura_pcb     = profile_holgura_deslizante(perfil_material);
-holgura_tapa    = profile_holgura_presion(perfil_material);
-z_base_pcb      = espesor_piso + 0.6; // 0.6 mm de luz bajo el PCB para pines/soldaduras
-y_centro_pcb    = int_largo / 2 - pcb_largo / 2 - holgura_pcb;
-
-y_centro_btns   = 3.0;
+bandeja_largo   = 2 * btn_paso_y + btn_lado + bandeja_margen;
+x_pernos        = int_ancho / 2 - inset_pernos_x;
+y_pernos        = bandeja_largo / 2 - inset_pernos_y;
+// Distancia vertical del plano superior a la base de la bandeja (pila keycap + switch + piso)
+descuento_bandeja = keycap_ala_h + keycap_luz_switch + btn_cuerpo_h + bandeja_piso_h;
 keycap_d        = btn_orificio_d - 2 * holgura_pcb;
 keycap_rebaje_d = btn_vastago_d + 2 * holgura_pcb;
 
-// -----------------------------------------------------------------------------
-// 3. MÓDULOS DE GEOMETRÍA
-// -----------------------------------------------------------------------------
+// 4. Módulos del producto -------------------------------------------------------
 
-module bloque_ergonomico(ancho, largo, h_frente, h_atras, radio) {
-    h_media = (h_frente + h_atras) / 2;
-    h_bruta = max(h_frente, h_atras) + 10.0;
-
-    difference() {
-        cuboid([ancho, largo, h_bruta], rounding=radio, edges="Z", anchor=BOTTOM);
-
-        translate([0, 0, h_media])
-            rotate([angulo_pendiente, 0, 0])
-                cuboid([ancho + 20, largo + 20, h_bruta], anchor=BOTTOM);
-    }
-}
-
-module carcasa_base() {
-    radio_int = max(1.0, radio_borde - espesor_pared);
-    h_corte_extra = 2.0;
-
-    difference() {
-        bloque_ergonomico(ext_ancho, ext_largo, alto_frente, alto_atras, radio_borde);
-
-        translate([0, 0, espesor_piso])
-            bloque_ergonomico(
-                int_ancho,
-                int_largo,
-                alto_frente - espesor_piso + h_corte_extra,
-                alto_atras  - espesor_piso + h_corte_extra,
-                radio_int
-            );
-    }
-}
-
-// Rieles bajos desde el piso para sostener y centrar el PCB + tope anti-empuje USB-C
+// Rieles bajos desde el piso que sostienen y centran el PCB + tope frontal anti-empuje del USB-C
 module rieles_pcb() {
-    ancho_canal_pcb = pcb_ancho + 2 * holgura_pcb;
-    ancho_rieles    = (int_ancho - ancho_canal_pcb) / 2;
-    solapa_apoyo    = 1.2;
-    alto_guia       = 1.6;
-
+    ancho_rieles = (int_ancho - (pcb_ancho + 2 * holgura_pcb)) / 2;
     for (sx = [-1, 1]) {
-        translate([sx * (int_ancho / 2 - (ancho_rieles + solapa_apoyo) / 2), y_centro_pcb, espesor_piso - $profile_eps])
-            cuboid([ancho_rieles + solapa_apoyo + 0.2, pcb_largo, z_base_pcb - espesor_piso + $profile_eps], anchor=BOTTOM);
-
+        translate([sx * (int_ancho / 2 - (ancho_rieles + riel_solapa) / 2), y_centro_pcb, espesor_piso - $profile_eps])
+            cuboid([ancho_rieles + riel_solapa + $profile_eps, pcb_largo, z_base_pcb - espesor_piso + $profile_eps],
+                   anchor = BOTTOM);
         translate([sx * (int_ancho / 2 - ancho_rieles / 2), y_centro_pcb, z_base_pcb - $profile_eps])
-            cuboid([ancho_rieles + 0.2, pcb_largo, alto_guia + $profile_eps], anchor=BOTTOM);
+            cuboid([ancho_rieles + $profile_eps, pcb_largo, riel_alto_guia + $profile_eps], anchor = BOTTOM);
     }
-
-    // Tope frontal en Y- apoyado desde el piso (no hay LiPo debajo en el modelo slim)
-    y_tope_frontal = y_centro_pcb - pcb_largo / 2 - holgura_pcb - 0.8;
-    translate([0, y_tope_frontal, espesor_piso - $profile_eps])
-        cuboid([pcb_ancho * 0.6, 1.6, (z_base_pcb - espesor_piso) + alto_guia + $profile_eps],
-               rounding=0.4, edges="Z", anchor=BOTTOM);
+    y_tope = y_centro_pcb - pcb_largo / 2 - holgura_pcb - tope_pcb_espesor / 2;
+    translate([0, y_tope, espesor_piso - $profile_eps])
+        cuboid([pcb_ancho * tope_pcb_ancho_frac, tope_pcb_espesor, (z_base_pcb - espesor_piso) + riel_alto_guia + $profile_eps],
+               rounding = tope_pcb_redondeo, edges = "Z", anchor = BOTTOM);
 }
 
-module calado_usbc() {
-    z_centro_usbc = z_base_pcb + usbc_offset_z;
-    translate([0, int_largo / 2 + espesor_pared / 2, z_centro_usbc])
-        rotate([90, 0, 0])
-            cuboid([usbc_ancho, usbc_alto, espesor_pared + 2 * $profile_eps],
-                   rounding=usbc_radio, edges="Z", anchor=CENTER);
-}
-
-module electronica_referencia() {
-    // PCB ESP32-C3 SuperMini
-    %color("ForestGreen", 0.75)
-        translate([0, y_centro_pcb, z_base_pcb])
-            cuboid([pcb_ancho, pcb_largo, 1.6], anchor=BOTTOM);
-
-    // Conector USB-C sobre el PCB
-    %color("LightGrey", 0.9)
-        translate([0, y_centro_pcb + pcb_largo / 2 - 3.5, z_base_pcb + 1.6])
-            cuboid([9.0, 7.5, 3.2], rounding=1.0, edges="Y", anchor=BOTTOM);
-
-    // 3 pulsadores 6x6 mm con su vástago entrando en el rebaje de cada keycap
-    z_media = (alto_frente + alto_atras) / 2;
-    z_techo_sw = -(keycap_ala_h + keycap_luz_switch);
-    translate([0, 0, z_media])
-        rotate([angulo_pendiente, 0, 0]) {
-            %color("Crimson", 0.8)
-                for (i = [-1, 0, 1]) {
-                    translate([0, -y_centro_btns + i * btn_paso_y, z_techo_sw]) {
-                        cuboid([btn_lado, btn_lado, btn_cuerpo_h], anchor=TOP);
-                        cyl(h=1.2, d=btn_vastago_d, anchor=BOTTOM);
-                    }
-                }
-        }
-}
-
-module muescas_snap_carcasa() {
-    z_media = (alto_frente + alto_atras) / 2;
-    translate([0, 0, z_media])
-        rotate([angulo_pendiente, 0, 0])
-            for (sx = [-1, 1]) {
-                translate([sx * (int_ancho / 2 + snap_saliente / 2 - 0.1), 0, -alto_labio + 1.0])
-                    cuboid([snap_saliente + 0.4, snap_largo + 2 * holgura_tapa, 1.4], anchor=CENTER);
-            }
-}
-
-module tapa_superior_local() {
-    largo_plano     = ext_largo / cos(angulo_pendiente);
-    int_largo_plano = int_largo / cos(angulo_pendiente) - 2 * holgura_tapa - alto_labio * tan(angulo_pendiente);
-    int_ancho_tapa  = int_ancho - 2 * holgura_tapa;
-    radio_labio     = max(1.0, radio_borde - espesor_pared);
-
+module carcasa() {
     difference() {
         union() {
-            cuboid([ext_ancho, largo_plano, espesor_tapa],
-                   rounding=radio_borde, edges="Z", anchor=BOTTOM);
-
-            translate([0, 0, espesor_tapa - $profile_eps])
-                difference() {
-                    cuboid([int_ancho_tapa, int_largo_plano, alto_labio + $profile_eps],
-                           rounding=radio_labio, edges="Z", anchor=BOTTOM);
-                    translate([0, 0, -$profile_eps])
-                        cuboid([int_ancho_tapa - 2 * espesor_labio,
-                                int_largo_plano - 2 * espesor_labio,
-                                alto_labio + 3 * $profile_eps],
-                               rounding=max(0.5, radio_labio - espesor_labio), edges="Z", anchor=BOTTOM);
-                }
-
-            for (sx = [-1, 1]) {
-                translate([sx * (int_ancho_tapa / 2 + snap_saliente / 2 - 0.1), 0, espesor_tapa + alto_labio - 1.0])
-                    cuboid([snap_saliente + 0.2, snap_largo, 1.1],
-                           chamfer=0.4, edges="Y", anchor=CENTER);
-            }
-        }
-
-        for (i = [-1, 0, 1]) {
-            translate([0, y_centro_btns + i * btn_paso_y, -$profile_eps])
-                cyl(h=espesor_tapa + alto_labio + 2 * $profile_eps, d=btn_orificio_d, anchor=BOTTOM);
-        }
-    }
-}
-
-module pilares_botones() {
-    z_media = (alto_frente + alto_atras) / 2;
-    descuento_stack = keycap_ala_h + keycap_luz_switch + btn_cuerpo_h + bandeja_piso_h;
-
-    for (sy = [-1, 1]) {
-        y_pilar = -y_centro_btns + sy * (bandeja_largo / 2 - 3.0);
-        z_techo_pilar = z_media + y_pilar * tan(angulo_pendiente) - descuento_stack;
-        for (sx = [-1, 1]) {
-            x_pilar = sx * (int_ancho / 2 - 1.8);
-            translate([x_pilar, y_pilar, espesor_piso - $profile_eps]) {
-                cyl(h=z_techo_pilar - espesor_piso + $profile_eps, d=2.6, anchor=BOTTOM);
-                translate([0, 0, z_techo_pilar - espesor_piso])
-                    cyl(h=1.8 + $profile_eps, d=1.8, chamfer2=0.4, anchor=BOTTOM);
-            }
-        }
-    }
-}
-
-module bandeja_switches_local() {
-    h_total = bandeja_piso_h + bandeja_pared_h;
-    lado_bolsillo = btn_lado + 2 * holgura_tapa;
-
-    difference() {
-        cuboid([bandeja_ancho, bandeja_largo, h_total], rounding=1.0, edges="Z", anchor=BOTTOM);
-
-        for (i = [-1, 0, 1]) {
-            y_sw = i * btn_paso_y;
-            translate([0, y_sw, bandeja_piso_h])
-                cuboid([lado_bolsillo, lado_bolsillo, bandeja_pared_h + $profile_eps], anchor=BOTTOM);
-
-            for (sx = [-1, 1]) {
-                translate([sx * 3.3, y_sw, -$profile_eps])
-                    cuboid([1.6, 5.2, bandeja_piso_h + 2 * $profile_eps], anchor=BOTTOM);
-            }
-        }
-
-        for (sy = [-1, 1], sx = [-1, 1]) {
-            translate([sx * (int_ancho / 2 - 1.8), sy * (bandeja_largo / 2 - 3.0), -$profile_eps])
-                cyl(h=h_total + 2 * $profile_eps, d=2.2, anchor=BOTTOM);
-        }
-    }
-}
-
-module canal_montura() {
-    w_boca  = dovetail_ancho - 2 * dovetail_alto + 2 * holgura_pcb;
-    w_techo = dovetail_ancho + 2 * holgura_pcb;
-    l_canal = ext_largo * 0.72;
-
-    translate([0, -ext_largo / 2 + l_canal / 2 - $profile_eps, -$profile_eps])
-        rotate([90, 0, 0])
-            linear_extrude(height=l_canal, center=true)
-                polygon([
-                    [-w_boca / 2, 0],
-                    [ w_boca / 2, 0],
-                    [ w_techo / 2, dovetail_alto + $profile_eps],
-                    [-w_techo / 2, dovetail_alto + $profile_eps]
-                ]);
-}
-
-// Tapita (keycap) con rebaje centrado en Z=0 para alojar el vástago del switch
-module keycap_boton() {
-    alto_cil = espesor_tapa + keycap_saliente;
-    difference() {
-        union() {
-            cyl(h=keycap_ala_h, d=keycap_ala_d, anchor=BOTTOM);
-            translate([0, 0, keycap_ala_h - $profile_eps])
-                cyl(h=alto_cil + $profile_eps, d=keycap_d, chamfer2=0.5, anchor=BOTTOM);
-        }
-
-        // Rebaje ciego en la base (Z = 0) para centrar el keycap sobre el vástago del switch
-        translate([0, 0, -$profile_eps])
-            cyl(h=keycap_rebaje_prof + $profile_eps, d=keycap_rebaje_d, anchor=BOTTOM);
-    }
-}
-
-module montura_manillar_local() {
-    r_man             = d_manillar / 2;
-    espesor_cresta    = 4.5;
-    abrazadera_bajada = 4.5;
-    alto_bloque       = espesor_cresta + abrazadera_bajada;
-    y_centro_bloque   = r_man - abrazadera_bajada + alto_bloque / 2;
-    ancho_silla       = ext_ancho;
-    w_boca            = dovetail_ancho - 2 * dovetail_alto;
-    w_techo           = dovetail_ancho;
-
-    difference() {
-        linear_extrude(height=montura_largo) {
-            difference() {
-                union() {
-                    translate([0, y_centro_bloque])
-                        square([ancho_silla, alto_bloque], center=true);
-
-                    translate([0, r_man + espesor_cresta - 0.1])
-                        polygon([
-                            [-w_boca / 2, 0],
-                            [ w_boca / 2, 0],
-                            [ w_techo / 2, dovetail_alto - 0.05],
-                            [-w_techo / 2, dovetail_alto - 0.05]
-                        ]);
-                }
-                circle(r=r_man);
-            }
-        }
-
-        for (sz = [montura_largo * 0.25, montura_largo * 0.75]) {
-            translate([0, r_man + espesor_cresta / 2, sz])
-                cuboid([ancho_silla + 2 * $profile_eps, precinto_alto, precinto_ancho], anchor=CENTER);
-        }
-    }
-}
-
-// -----------------------------------------------------------------------------
-// 4. ENSAMBLAJE / PREVIEW
-// -----------------------------------------------------------------------------
-module carcasa_completa() {
-    difference() {
-        union() {
-            carcasa_base();
+            carcasa_hueca(g);
             rieles_pcb();
-            pilares_botones();
+            pilares_bandeja(g, x_pernos, y_pernos, -btn_y_centro, descuento_bandeja);
         }
-        calado_usbc();
-        muescas_snap_carcasa();
-        canal_montura();
+        calado_usbc(g, z_base_pcb + usbc_offset_z, usbc_ancho, usbc_alto, usbc_radio);
+        muescas_snap(g, snap_saliente, snap_largo, holgura_tapa, alto_labio, snap_z_desde_borde);
+        canal_cola_milano(ext_largo, dovetail_ancho, dovetail_alto, holgura_pcb);
     }
 }
 
-module tapa_ensamblada() {
-    z_media = (alto_frente + alto_atras) / 2;
-    color("SteelBlue")
-        translate([0, 0, z_media])
-            rotate([angulo_pendiente, 0, 0])
-                translate([0, 0, espesor_tapa])
-                    rotate([180, 0, 0])
-                        tapa_superior_local();
+module tapa() {
+    tapa_inclinada(g, holgura_tapa, espesor_tapa, alto_labio, espesor_labio,
+                   snap_saliente, snap_largo, snap_z_desde_borde,
+                   btn_orificio_d, btn_paso_y, btn_y_centro);
 }
 
-module keycaps_ensamblados() {
-    z_media = (alto_frente + alto_atras) / 2;
-    color("OrangeRed")
-        translate([0, 0, z_media])
-            rotate([angulo_pendiente, 0, 0])
-                for (i = [-1, 0, 1]) {
-                    translate([0, -y_centro_btns + i * btn_paso_y, -keycap_ala_h])
-                        keycap_boton();
-                }
+module bandeja() {
+    bandeja_switches(bandeja_ancho, bandeja_largo, bandeja_piso_h, bandeja_pared_h, btn_lado,
+                     holgura_tapa, btn_paso_y, x_pernos, y_pernos);
 }
 
-module bandeja_ensamblada() {
-    z_media = (alto_frente + alto_atras) / 2;
-    z_base_bandeja = -(keycap_ala_h + keycap_luz_switch + btn_cuerpo_h + bandeja_piso_h);
-    color("OliveDrab")
-        translate([0, 0, z_media])
-            rotate([angulo_pendiente, 0, 0])
-                translate([0, -y_centro_btns, z_base_bandeja])
-                    bandeja_switches_local();
+module keycap_boton() {
+    keycap(keycap_d, espesor_tapa + keycap_saliente, btn_orificio_d + keycap_ala_extra, keycap_ala_h,
+           keycap_rebaje_d, keycap_rebaje_prof);
 }
 
-module montura_ensamblada() {
-    r_man = d_manillar / 2;
-    espesor_cresta = 4.5;
-    color("DimGray")
-        translate([0, -ext_largo / 2 + montura_largo, -(r_man + espesor_cresta)])
-            rotate([90, 0, 0])
-                montura_manillar_local();
+module montura() {
+    montura_manillar(d_manillar, montura_largo, ext_ancho, dovetail_ancho, dovetail_alto,
+                     precinto_ancho, precinto_alto, riel_recorte, riel_desfase, espesor_cresta = espesor_cresta_montura);
 }
 
-// Pieza individual centrada en (0, 0) y apoyada en Z = 0 (STL <pieza>_vX.Y.stl)
-module pieza_individual(nombre) {
-    if (nombre == "carcasa") carcasa_completa();
-    else if (nombre == "tapa") tapa_superior_local();
-    else if (nombre == "bandeja") bandeja_switches_local();
+// Pieza sola, apoyada en Z = 0 en su orientación de impresión
+module pieza_sola(nombre) {
+    if (nombre == "carcasa") carcasa();
+    else if (nombre == "tapa") tapa();
+    else if (nombre == "bandeja") bandeja();
     else if (nombre == "keycap") keycap_boton();
-    else if (nombre == "montura") montura_manillar_local();
+    else if (nombre == "montura") montura();
 }
 
-module escena_completa() {
-    if (modo_vista == "impresion" && pieza_export != "placa") {
-        pieza_individual(pieza_export);
-    } else if (modo_vista == "impresion") {
-        carcasa_completa();
+// Electrónica fantasma (%): componentes de lib/electronica en su posición
+module electronica_referencia() {
+    %translate([0, y_centro_pcb, z_base_pcb])
+        dummy_esp32_c3(pcb_largo, pcb_ancho);
+    %en_plano_superior(g)
+        for (i = [-1, 0, 1])
+            translate([0, -btn_y_centro + i * btn_paso_y, -(keycap_ala_h + keycap_luz_switch) - btn_cuerpo_h])
+                dummy_switch_6x6(btn_lado, btn_cuerpo_h, btn_vastago_d);
+}
 
-        color("SteelBlue")
-            translate([ext_ancho + 8.0, 0, 0])
-                tapa_superior_local();
-
-        color("DimGray")
-            translate([-ext_ancho - 10.0, -28.0, 0])
-                montura_manillar_local();
-
-        color("OliveDrab")
-            translate([-ext_ancho - 10.0, 14.0, 0])
-                bandeja_switches_local();
-
+module ensamble() {
+    color("Gold") carcasa();
+    color("OliveDrab")
+        en_plano_superior(g)
+            translate([0, -btn_y_centro, -descuento_bandeja])
+                bandeja();
+    if (ver_tapa) {
+        color("SteelBlue") tapa_en_carcasa(g, espesor_tapa) tapa();
+        // La tapa rota 180° en X: la botonera queda en -btn_y_centro
         color("OrangeRed")
-            for (i = [-1, 0, 1]) {
-                translate([ext_ancho + 8.0, ext_largo / 2 + 12.0, 0])
-                    translate([i * (keycap_ala_d + 3.0), 0, 0])
+            en_plano_superior(g)
+                for (i = [-1, 0, 1])
+                    translate([0, -btn_y_centro + i * btn_paso_y, -keycap_ala_h])
                         keycap_boton();
-            }
-
-        if (incluir_mockups_impresion) {
-            color("ForestGreen")
-                translate([0, ext_largo / 2 + pcb_largo / 2 + 8.0, 0]) {
-                    cuboid([pcb_ancho, pcb_largo, 1.6], anchor=BOTTOM);
-                    translate([0, pcb_largo / 2 - 3.75, 1.6])
-                        cuboid([9.0, 7.5, 3.2], rounding=1.0, edges="Y", anchor=BOTTOM);
-                }
-
-            color("Crimson")
-                for (i = [-1, 0, 1]) {
-                    translate([ext_ancho + 8.0 + i * (btn_lado + 4.0), -ext_largo / 2 - 12.0, 0]) {
-                        cuboid([btn_lado, btn_lado, btn_cuerpo_h], anchor=BOTTOM);
-                        translate([0, 0, btn_cuerpo_h - $profile_eps])
-                            cyl(h=1.2 + $profile_eps, d=btn_vastago_d, anchor=BOTTOM);
-                    }
-                }
-        }
-    } else {
-        carcasa_completa();
-        bandeja_ensamblada();
-        if (ver_tapa) {
-            tapa_ensamblada();
-            keycaps_ensamblados();
-        }
-        montura_ensamblada();
     }
+    color("DimGray")
+        montura_bajo_carcasa(d_manillar, ext_largo, montura_largo, espesor_cresta_montura)
+            montura();
+    if (ver_electronica) electronica_referencia();
 }
 
-if (mostrar_electronica_ref && modo_vista == "ensamblado") {
-    electronica_referencia();
-}
-
-if (ver_corte_mitad) {
-    z_corte_min = -(d_manillar + 15);
+// 5. Vista --------------------------------------------------------------------
+if (vista == "pieza") {
+    pieza_sola(pieza);
+} else if (ver_corte_mitad) {
     difference() {
-        escena_completa();
-        translate([0, -ext_largo, z_corte_min])
-            cube([ext_ancho * 2, ext_largo * 2, alto_atras - z_corte_min + 20]);
+        ensamble();
+        translate([0, -ext_largo, -(d_manillar + espesor_cresta_montura + $profile_eps)])
+            cube([ext_ancho, 2 * ext_largo, alto_atras + d_manillar + 2 * espesor_cresta_montura]);
     }
 } else {
-    escena_completa();
+    ensamble();
 }
-

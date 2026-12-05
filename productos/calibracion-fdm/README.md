@@ -19,6 +19,13 @@ Medir las tolerancias reales de una combinación impresora + material + boquilla
 
 Para calibrar otro material o impresora: exportar con `python scripts/export.py productos/calibracion-fdm/calibracion_fdm.scad`, abrir una orden de impresión nueva y registrar los resultados como un perfil nuevo en `CALIBRACION.md`.
 
+## Deuda técnica
+
+- Números mágicos en el `.scad` (cotas del peine, bloque y rampas sin nombre).
+- Etiquetas de las rampas de voladizo en `3.5 mm`, por debajo del mínimo de `4.0 mm` (regla 5 de `CLAUDE.md`).
+
+Ambas se corrigen en la próxima versión MINOR (cambia la geometría de las etiquetas), cuando se recalibre otro material. No se tocan ahora para no alterar una versión validada.
+
 ## Estado y trazabilidad
 
 <!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->

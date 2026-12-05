@@ -77,6 +77,36 @@
           "stl": "lib/fijaciones/stl/fijaciones_v1.0.stl"
         }
       ]
+    },
+    {
+      "id": "carcasa-inclinada",
+      "nombre": "Carcasa inclinada con tapa snap-fit, bandeja porta-switches y keycaps",
+      "categoria": "carcasas",
+      "scad": "lib/carcasas/carcasa_inclinada.scad",
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "estado": "publicada",
+          "fecha": "2026-12-05",
+          "motivo": "Extracción desde control-bici y control-bici-slim (geometría compartida, firma explícita, struct de geometría).",
+          "stl": "lib/carcasas/stl/carcasa-inclinada_v1.0.stl"
+        }
+      ]
+    },
+    {
+      "id": "montura-manillar",
+      "nombre": "Montura de manillar con riel cola de milano + canal hembra",
+      "categoria": "fijaciones",
+      "scad": "lib/fijaciones/montura_manillar.scad",
+      "versiones": [
+        {
+          "version": "1.0.0",
+          "estado": "publicada",
+          "fecha": "2026-12-05",
+          "motivo": "Extracción desde control-bici y control-bici-slim; macho y hembra del encastre en un solo archivo.",
+          "stl": "lib/fijaciones/stl/montura-manillar_v1.0.stl"
+        }
+      ]
     }
   ],
   "productos": [
@@ -177,10 +207,17 @@
           "versiones": [
             {
               "version": "1.3.0",
-              "estado": "publicada",
+              "estado": "obsoleta",
               "fecha": "2026-12-04",
-              "motivo": "Versión de pieza heredada del producto al adoptar el versionado por pieza.",
-              "stl": "productos/control-bici/stl/carcasa_v1.3.stl"
+              "motivo": "Versión de pieza heredada del producto al adoptar el versionado por pieza."
+            },
+            {
+              "version": "1.3.1",
+              "estado": "publicada",
+              "fecha": "2026-12-05",
+              "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
+              "stl": "productos/control-bici/stl/carcasa_v1.3.stl",
+              "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
         },
@@ -190,10 +227,17 @@
           "versiones": [
             {
               "version": "1.3.0",
-              "estado": "publicada",
+              "estado": "obsoleta",
               "fecha": "2026-12-04",
-              "motivo": "Versión de pieza heredada del producto al adoptar el versionado por pieza.",
-              "stl": "productos/control-bici/stl/tapa_v1.3.stl"
+              "motivo": "Versión de pieza heredada del producto al adoptar el versionado por pieza."
+            },
+            {
+              "version": "1.3.1",
+              "estado": "publicada",
+              "fecha": "2026-12-05",
+              "motivo": "PATCH: la pestaña snap-fit penetra $profile_eps + chaflán en el labio (regla 2). Rellena la ranura en V de ≤ 0.2 mm entre pestaña y labio que dejaba aristas no-manifold; malla estanca también con CGAL.",
+              "stl": "productos/control-bici/stl/tapa_v1.3.stl",
+              "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 → secciones idénticas salvo 2 cortes en la raíz del bisel de las pestañas (+1.6 mm², la ranura rellenada)."
             }
           ]
         },
@@ -203,10 +247,17 @@
           "versiones": [
             {
               "version": "1.3.0",
-              "estado": "publicada",
+              "estado": "obsoleta",
               "fecha": "2026-12-04",
-              "motivo": "Versión de pieza heredada del producto al adoptar el versionado por pieza.",
-              "stl": "productos/control-bici/stl/bandeja_v1.3.stl"
+              "motivo": "Versión de pieza heredada del producto al adoptar el versionado por pieza."
+            },
+            {
+              "version": "1.3.1",
+              "estado": "publicada",
+              "fecha": "2026-12-05",
+              "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
+              "stl": "productos/control-bici/stl/bandeja_v1.3.stl",
+              "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
         },
@@ -216,10 +267,17 @@
           "versiones": [
             {
               "version": "1.3.0",
-              "estado": "publicada",
+              "estado": "obsoleta",
               "fecha": "2026-12-04",
-              "motivo": "Rebaje ciego Ø 3.5 × 0.8 mm para centrar el vástago del switch.",
-              "stl": "productos/control-bici/stl/keycap_v1.3.stl"
+              "motivo": "Rebaje ciego Ø 3.5 × 0.8 mm para centrar el vástago del switch."
+            },
+            {
+              "version": "1.3.1",
+              "estado": "publicada",
+              "fecha": "2026-12-05",
+              "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
+              "stl": "productos/control-bici/stl/keycap_v1.3.stl",
+              "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
         },
@@ -229,10 +287,17 @@
           "versiones": [
             {
               "version": "1.3.0",
-              "estado": "publicada",
+              "estado": "obsoleta",
               "fecha": "2026-12-04",
-              "motivo": "Versión de pieza heredada del producto al adoptar el versionado por pieza.",
-              "stl": "productos/control-bici/stl/montura_v1.3.stl"
+              "motivo": "Versión de pieza heredada del producto al adoptar el versionado por pieza."
+            },
+            {
+              "version": "1.3.1",
+              "estado": "publicada",
+              "fecha": "2026-12-05",
+              "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
+              "stl": "productos/control-bici/stl/montura_v1.3.stl",
+              "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
         }
@@ -264,7 +329,7 @@
         },
         {
           "version": "1.3.0",
-          "estado": "publicada",
+          "estado": "obsoleta",
           "fecha": "2026-12-04",
           "motivo": "Keycaps con rebaje ciego para centrar el vástago del switch y desplegables en el Customizer.",
           "composicion": {
@@ -273,6 +338,19 @@
             "bandeja": "1.3.0",
             "keycap": "1.3.0",
             "montura": "1.3.0"
+          }
+        },
+        {
+          "version": "1.3.1",
+          "estado": "publicada",
+          "fecha": "2026-12-05",
+          "motivo": "PATCH: .scad solo geometría (sin layout de cama), código compartido en lib/carcasas/carcasa_inclinada y lib/fijaciones/montura_manillar, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit.",
+          "composicion": {
+            "carcasa": "1.3.1",
+            "tapa": "1.3.1",
+            "bandeja": "1.3.1",
+            "keycap": "1.3.1",
+            "montura": "1.3.1"
           }
         },
         {
@@ -297,10 +375,17 @@
           "versiones": [
             {
               "version": "1.0.0",
-              "estado": "publicada",
+              "estado": "obsoleta",
               "fecha": "2026-12-04",
-              "motivo": "Lanzamiento inicial.",
-              "stl": "productos/control-bici-slim/stl/carcasa_v1.0.stl"
+              "motivo": "Lanzamiento inicial."
+            },
+            {
+              "version": "1.0.1",
+              "estado": "publicada",
+              "fecha": "2026-12-05",
+              "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
+              "stl": "productos/control-bici-slim/stl/carcasa_v1.0.stl",
+              "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
         },
@@ -310,10 +395,17 @@
           "versiones": [
             {
               "version": "1.0.0",
-              "estado": "publicada",
+              "estado": "obsoleta",
               "fecha": "2026-12-04",
-              "motivo": "Lanzamiento inicial.",
-              "stl": "productos/control-bici-slim/stl/tapa_v1.0.stl"
+              "motivo": "Lanzamiento inicial."
+            },
+            {
+              "version": "1.0.1",
+              "estado": "publicada",
+              "fecha": "2026-12-05",
+              "motivo": "PATCH: la pestaña snap-fit penetra $profile_eps + chaflán en el labio (regla 2). Rellena la ranura en V de ≤ 0.2 mm entre pestaña y labio que dejaba aristas no-manifold; malla estanca también con CGAL.",
+              "stl": "productos/control-bici-slim/stl/tapa_v1.0.stl",
+              "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 → secciones idénticas salvo 2 cortes en la raíz del bisel de las pestañas (+1.6 mm², la ranura rellenada)."
             }
           ]
         },
@@ -323,10 +415,17 @@
           "versiones": [
             {
               "version": "1.0.0",
-              "estado": "publicada",
+              "estado": "obsoleta",
               "fecha": "2026-12-04",
-              "motivo": "Lanzamiento inicial.",
-              "stl": "productos/control-bici-slim/stl/bandeja_v1.0.stl"
+              "motivo": "Lanzamiento inicial."
+            },
+            {
+              "version": "1.0.1",
+              "estado": "publicada",
+              "fecha": "2026-12-05",
+              "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
+              "stl": "productos/control-bici-slim/stl/bandeja_v1.0.stl",
+              "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
         },
@@ -336,10 +435,17 @@
           "versiones": [
             {
               "version": "1.0.0",
-              "estado": "publicada",
+              "estado": "obsoleta",
               "fecha": "2026-12-04",
-              "motivo": "Lanzamiento inicial.",
-              "stl": "productos/control-bici-slim/stl/keycap_v1.0.stl"
+              "motivo": "Lanzamiento inicial."
+            },
+            {
+              "version": "1.0.1",
+              "estado": "publicada",
+              "fecha": "2026-12-05",
+              "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
+              "stl": "productos/control-bici-slim/stl/keycap_v1.0.stl",
+              "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
         },
@@ -349,10 +455,17 @@
           "versiones": [
             {
               "version": "1.0.0",
-              "estado": "publicada",
+              "estado": "obsoleta",
               "fecha": "2026-12-04",
-              "motivo": "Lanzamiento inicial.",
-              "stl": "productos/control-bici-slim/stl/montura_v1.0.stl"
+              "motivo": "Lanzamiento inicial."
+            },
+            {
+              "version": "1.0.1",
+              "estado": "publicada",
+              "fecha": "2026-12-05",
+              "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
+              "stl": "productos/control-bici-slim/stl/montura_v1.0.stl",
+              "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
         }
@@ -360,7 +473,7 @@
       "versiones": [
         {
           "version": "1.0.0",
-          "estado": "publicada",
+          "estado": "obsoleta",
           "fecha": "2026-12-04",
           "motivo": "Lanzamiento inicial: sin LiPo, altura 10.5–15.0 mm.",
           "composicion": {
@@ -369,6 +482,19 @@
             "bandeja": "1.0.0",
             "keycap": "1.0.0",
             "montura": "1.0.0"
+          }
+        },
+        {
+          "version": "1.0.1",
+          "estado": "publicada",
+          "fecha": "2026-12-05",
+          "motivo": "PATCH: .scad solo geometría (sin layout de cama), código compartido en lib/carcasas/carcasa_inclinada y lib/fijaciones/montura_manillar, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit.",
+          "composicion": {
+            "carcasa": "1.0.1",
+            "tapa": "1.0.1",
+            "bandeja": "1.0.1",
+            "keycap": "1.0.1",
+            "montura": "1.0.1"
           }
         },
         {
