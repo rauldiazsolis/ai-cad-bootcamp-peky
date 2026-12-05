@@ -11,7 +11,7 @@
 // =============================================================================
 
 include <BOSL2/std.scad>
-include <../../lib/perfiles.scad>
+include <../../../../lib/perfiles.scad>
 
 /* [Perfil de Impresión] */
 perfil_material = "PLA_04"; // [PLA_04:PLA 0.4mm (SPARKX i7), PETG_04:PETG 0.4mm, TPU_04:TPU 0.4mm]

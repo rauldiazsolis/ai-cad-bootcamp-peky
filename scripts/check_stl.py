@@ -191,6 +191,9 @@ def secciones(tris, zs: list[float]) -> list[tuple[float, list[float] | None]]:
     """
     salida = []
     for z in zs:
+        # Desplazamiento ínfimo: un corte que pasa exactamente por vértices (p. ej. el borde
+        # de un chaflán) haría depender el resultado de cómo está triangulada la cara.
+        z = z + 1.234e-6
         area = 0.0
         lo = [math.inf, math.inf]
         hi = [-math.inf, -math.inf]

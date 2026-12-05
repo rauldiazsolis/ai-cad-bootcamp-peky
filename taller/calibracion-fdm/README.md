@@ -17,7 +17,7 @@ Medir las tolerancias reales de una combinación impresora + material + boquilla
 
 ## Cómo reimprimir
 
-Para calibrar otro material o impresora: exportar con `python scripts/export.py productos/calibracion-fdm/calibracion_fdm.scad`, abrir una orden de impresión nueva y registrar los resultados como un perfil nuevo en `CALIBRACION.md`.
+Para calibrar otro material o impresora: exportar con `python scripts/export.py taller/calibracion-fdm/calibracion_fdm.scad`, abrir una orden de impresión nueva y registrar los resultados como un perfil nuevo en `CALIBRACION.md`.
 
 ## Deuda técnica
 
@@ -48,6 +48,6 @@ Ambas se corrigen en la próxima versión MINOR (cambia la geometría de las eti
 
 | Orden | Estado | Contenido de este producto |
 | :--- | :--- | :--- |
-| [OI-001](../../ordenes/OI-001-calibracion-fdm/README_IMPRESION.md) | ✅ Validado | 1× placa@1.0.0 |
+| [OI-001](../ordenes/OI-001-calibracion-fdm/README_IMPRESION.md) | ✅ Validado | 1× placa@1.0.0 |
 
 <!-- catalogo:fin -->

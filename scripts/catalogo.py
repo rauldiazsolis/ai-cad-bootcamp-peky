@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Herramientas de catalogo.json (fuente de verdad del estado de fabricación, METODO.md §6).
 
-Modelo: producto → piezas versionadas; orden de impresión → camas → intentos.
+Modelo: proyecto (fases) → productos → piezas versionadas; orden de impresión → camas → intentos.
 
 Uso:
     python scripts/catalogo.py validar [--stl] [--estricto]
@@ -11,7 +11,7 @@ Uso:
 
     python scripts/catalogo.py docs [--check]
         Regenera los bloques derivados (entre <!-- catalogo:inicio --> y
-        <!-- catalogo:fin -->) de cada README de orden y de producto.
+        <!-- catalogo:fin -->) de cada PROYECTO.md y README de producto y de orden.
         --check     no escribe; falla si algún bloque está desactualizado.
 
     python scripts/catalogo.py estado
@@ -81,6 +81,17 @@ def contenido_orden(o: dict) -> list[dict]:
 def version_vigente(versiones: list[dict]) -> dict | None:
     activas = [v for v in versiones if v["estado"] not in ESTADOS_INACTIVOS | {"borrador"}]
     return max(activas, key=lambda v: semver(v["version"])) if activas else None
+
+
+FASES = ["POC", "EVT", "DVT", "PVT", "MP"]
+
+
+def fase_actual(pr: dict) -> str:
+    return pr["fases"][-1]["fase"]
+
+
+def ficha_proyecto(pr: dict) -> str:
+    return str(Path(pr["carpeta"]) / "PROYECTO.md")
 
 
 def ficha_producto(p: dict) -> str:
@@ -184,6 +195,24 @@ def validar(cat: dict, con_stl: bool) -> Validador:
     componentes = {c["id"]: c for c in cat["componentes"]}
     productos = {p["id"]: p for p in cat["productos"]}
 
+    proyectos = {pr["id"]: pr for pr in cat["proyectos"]}
+    v.unicos(cat["proyectos"], "id", "proyectos")
+    for pr in cat["proyectos"]:
+        donde = f"proyecto {pr['id']}"
+        v.archivo(pr["carpeta"], donde)
+        v.archivo(ficha_proyecto(pr), donde)
+        idx = [FASES.index(f["fase"]) for f in pr["fases"]]
+        if idx != sorted(idx) or len(set(idx)) != len(idx):
+            v.error(f"{donde}: las fases deben avanzar sin repetirse ({', '.join(f['fase'] for f in pr['fases'])})")
+        fechas = [f["desde"] for f in pr["fases"]]
+        if fechas != sorted(fechas):
+            v.error(f"{donde}: fechas de fase fuera de orden")
+    for p in cat["productos"]:
+        if p["proyecto"] not in proyectos:
+            v.error(f"producto {p['id']}: proyecto '{p['proyecto']}' inexistente")
+        elif not p["scad"].startswith(proyectos[p["proyecto"]]["carpeta"] + "/"):
+            v.error(f"producto {p['id']}: su .scad no está dentro de la carpeta del proyecto {p['proyecto']}")
+
     v.unicos(cat["impresoras"], "id", "impresoras")
     v.unicos(cat["componentes"], "id", "componentes")
     v.unicos(cat["productos"], "id", "productos")
@@ -275,6 +304,15 @@ def validar(cat: dict, con_stl: bool) -> Validador:
             ruta = RAIZ / x["stl"]
             if ruta.exists() and check_stl.cmd_check([ruta]):
                 v.error(f"{x['stl']}: STL publicado que no pasa check_stl")
+
+    # Enlaces relativos de toda la documentación (mover carpetas los rompe)
+    for md in sorted(RAIZ.rglob("*.md")):
+        if ".git" in md.parts:
+            continue
+        for m in re.finditer(r"\]\(([^)\s]+)\)", md.read_text(encoding="utf-8")):
+            destino = m.group(1).split("#")[0]
+            if destino and not re.match(r"^(https?:|mailto:)", destino) and not (md.parent / destino).exists():
+                v.error(f"{md.relative_to(RAIZ)}: enlace roto '{m.group(1)}'")
 
     orden_estados = ["borrador", "publicada", "en-prueba", "validada"]
     for (pid, pieza, ver), est in esperado.items():
@@ -400,9 +438,37 @@ def bloque_producto(cat: dict, p: dict) -> str:
     return "\n".join(out)
 
 
+def bloque_proyecto(cat: dict, pr: dict) -> str:
+    destino = ficha_proyecto(pr)
+    out = ["| | |", "| :--- | :--- |",
+           f"| **Proyecto** | `{pr['id']}` · {_md(pr['nombre'])} ({pr['tipo']}) |",
+           f"| **Objetivo** | {_md(pr['objetivo'])} |",
+           f"| **Fase actual** | **{fase_actual(pr)}** desde {pr['fases'][-1]['desde']} |",
+           "", "### Fases", "", "| Fase | Desde | Evidencia |", "| :--- | :--- | :--- |"]
+    out += [f"| {f['fase']} | {f['desde']} | {_md(f['evidencia'])} |" for f in pr["fases"]]
+    prods = [p for p in cat["productos"] if p["proyecto"] == pr["id"]]
+    if prods:
+        out += ["", "### Productos", "", "| Producto | Versión vigente | Ficha |", "| :--- | :--- | :--- |"]
+        for p in prods:
+            vig = version_vigente(p["versiones"])
+            out.append(f"| {_md(p['nombre'])} | " + (f"`{vig['version']}` ({vig['estado']})" if vig else "—")
+                       + f" | [{p['id']}]({_rel(destino, ficha_producto(p))}) |")
+    if pr["tipo"] == "biblioteca":
+        out += ["", "### Componentes publicados", "", "| Componente | Versión | Estado | Fuente |", "| :--- | :--- | :--- | :--- |"]
+        for c in cat["componentes"]:
+            u = c["versiones"][-1]
+            out.append(f"| `{c['id']}` | `{u['version']}` | {u['estado']} | [{Path(c['scad']).name}]({_rel(destino, c['scad'])}) |")
+    ords = [o for o in cat["ordenes"] if o.get("readme", "").startswith(pr["carpeta"] + "/")]
+    if ords:
+        out += ["", "### Órdenes de impresión", "", "| Orden | Estado | Objetivo |", "| :--- | :--- | :--- |"]
+        out += [f"| [{o['id']}]({_rel(destino, o['readme'])}) | {ICONO_ESTADO[estado_orden(o)]} | {_md(o['objetivo'])} |" for o in ords]
+    return "\n".join(out)
+
+
 def documentos(cat: dict) -> dict[Path, str]:
     docs = {RAIZ / o["readme"]: bloque_orden(cat, o) for o in cat["ordenes"] if o.get("readme")}
     docs.update({RAIZ / ficha_producto(p): bloque_producto(cat, p) for p in cat["productos"]})
+    docs.update({RAIZ / ficha_proyecto(pr): bloque_proyecto(cat, pr) for pr in cat["proyectos"]})
     return docs
 
 
@@ -417,7 +483,10 @@ def aplicar_bloque(texto: str, bloque: str) -> str | None:
 # --------------------------------------------------------------------------- estado
 
 def resumen(cat: dict) -> None:
-    print("Versiones vigentes")
+    print("Proyectos")
+    for pr in cat["proyectos"]:
+        print(f"  {pr['id']:<20} {fase_actual(pr):<4} ({pr['tipo']}) desde {pr['fases'][-1]['desde']}")
+    print("\nVersiones vigentes")
     for p in cat["productos"]:
         vig = version_vigente(p["versiones"])
         borr = [x["version"] for x in p["versiones"] if x["estado"] == "borrador"]

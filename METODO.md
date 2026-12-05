@@ -201,7 +201,7 @@ borrador ──► publicada ──► en-prueba ──► validada
 | Proyectos, fases, productos, órdenes, camas, intentos, validaciones | `catalogo.json` | Web, bloques derivados de los README (`catalogo.py docs`) |
 | Origen de un componente importado | cabecera del archivo + catálogo del proyecto | `lib diff` (etapa 6) |
 | Tolerancias en uso por un producto | `proceso/perfiles.scad` del proyecto (copia congelada) | — |
-| Tolerancias calibradas del taller | `taller/perfiles.scad` | Evidencia en `CALIBRACION.md` |
+| Tolerancias calibradas del taller | `taller/perfiles.scad` | Evidencia en `taller/CALIBRACION.md` |
 | Perfil del estudiante y hardware | `PERFIL.md` | — |
 | Progreso de aprendizaje | `SYLLABUS.md` | — |
 | Reglas de trabajo | `METODO.md` | `CLAUDE.md` solo agrega reglas de agente y enlaza |
@@ -309,7 +309,7 @@ Cuando las validaciones cumplen el criterio de salida de la fase (§3.2), el pro
 4. ✅ Órdenes con camas (4a), `.scad` solo geometría con `control-bici` 1.3.1 y slim 1.0.1 (4b), generador de camas con STL + 3MF (4c).
 5. ✅ Web sobre `catalogo.json`.
 6. ⏳ **Proyectos, fases y componentes autónomos** (este documento, §3–§4 y §7):
-   - 6a. Catálogo con proyectos y fases; `taller/` (calibración y perfiles); `proyectos/<id>/` con `PROYECTO.md`.
+   - ✅ 6a. Catálogo con proyectos y fases; `taller/` (calibración, perfiles fuente y OI-001); `proyectos/control-bici` y `proyectos/tapa-salero` con `PROYECTO.md`, productos y órdenes; `lib/` como proyecto con copia congelada de perfiles; validación de enlaces relativos.
    - 6b. Vendorizado: `control-bici` importa a `comun/` (carcasa inclinada, keycap, montura, dummies) y congela perfiles; cero `use` a `lib/`. Regresión pieza por pieza (PATCH).
    - 6c. Fichas técnicas de componentes y Customizer solo con decisiones de diseño (PATCH en productos, MINOR en componentes).
    - 6d. `scripts/lib.py` (importar, diff, publicar, deprecar) y verificación de autonomía en CI.

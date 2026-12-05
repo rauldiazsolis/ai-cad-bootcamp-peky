@@ -13,7 +13,7 @@ Repositorio de trabajo para diseñar, versionar, fabricar y validar piezas reale
 | [`METODO.md`](METODO.md) | **Normativo.** Vocabulario (componente, pieza, producto, orden de impresión, cama, intento), SemVer físico, fuentes de verdad (SPOT), ciclo de vida, Git. |
 | [`CLAUDE.md`](CLAUDE.md) | Reglas del agente mentor y reglas de generación OpenSCAD. |
 | [`PERFIL.md`](PERFIL.md) | Experiencia, entorno, impresora y logística del estudiante. |
-| [`CALIBRACION.md`](CALIBRACION.md) | Evidencia de calibración física por material e impresora. |
+| [`taller/CALIBRACION.md`](taller/CALIBRACION.md) | Evidencia de calibración física por material e impresora. |
 | [`SYLLABUS.md`](SYLLABUS.md) | Mapa de temas de aprendizaje y dónde se aplicó cada uno. |
 | [`CHEATSHEET.md`](CHEATSHEET.md) | Referencia rápida: instalación, convenciones `.scad`, reglas FDM y de *slicing*. |
 
@@ -49,7 +49,7 @@ Cada paso tiene su *Definition of Done* en [`METODO.md §8`](METODO.md#8-ciclo-d
 ### En cada sesión
 
 - **Al iniciar:** _"Leamos el estado y continuemos."_ El agente resume versiones en prueba, órdenes pendientes y siguiente paso.
-- **Al recibir piezas impresas:** informar el resultado del intento; el agente lo registra, vuelca medidas a `CALIBRACION.md` y abre una nueva versión si corresponde.
+- **Al recibir piezas impresas:** informar el resultado del intento; el agente lo registra, vuelca medidas a `taller/CALIBRACION.md` y abre una nueva versión si corresponde.
 - **Siempre en ramas:** nada se commitea en `main`; todo entra por Pull Request.
 
 ---

@@ -2,7 +2,7 @@
 
 **Tipo:** producto · **Fuente:** [`control_bici.scad`](control_bici.scad) · **Familia:** comparte arquitectura con [`control-bici-slim`](../control-bici-slim/README.md)
 
-**Código compartido:** [`lib/carcasas/carcasa_inclinada.scad`](../../lib/carcasas/carcasa_inclinada.scad) (carcasa, tapa, pilares, bandeja, keycap) y [`lib/fijaciones/montura_manillar.scad`](../../lib/fijaciones/montura_manillar.scad) (montura + canal cola de milano). El `.scad` del producto solo define parámetros, lo propio (topes de batería, rieles del PCB) y la vista.
+**Código compartido:** [`lib/carcasas/carcasa_inclinada.scad`](../../../../lib/carcasas/carcasa_inclinada.scad) (carcasa, tapa, pilares, bandeja, keycap) y [`lib/fijaciones/montura_manillar.scad`](../../../../lib/fijaciones/montura_manillar.scad) (montura + canal cola de milano). El `.scad` del producto solo define parámetros, lo propio (topes de batería, rieles del PCB) y la vista.
 
 ## Propósito
 
@@ -37,7 +37,7 @@ Botonera inalámbrica de 3 botones para el manillar de la bicicleta (control del
 ## Cómo exportar una pieza
 
 ```bash
-python scripts/export.py productos/control-bici/control_bici.scad -D vista=pieza -D pieza=tapa -o productos/control-bici/stl/tapa_v1.3.stl
+python scripts/export.py proyectos/control-bici/productos/control-bici/control_bici.scad -D vista=pieza -D pieza=tapa -o proyectos/control-bici/productos/control-bici/stl/tapa_v1.3.stl
 ```
 
 Piezas: `carcasa`, `tapa`, `bandeja`, `keycap`, `montura`. La cama de impresión la arma la orden, no el `.scad`.
@@ -48,7 +48,7 @@ Piezas: `carcasa`, `tapa`, `bandeja`, `keycap`, `montura`. La cama de impresión
 
 ## Hoja de ruta v2 (borrador)
 
-Fuente en desarrollo: [`lib/control_bici_core.scad`](../../lib/control_bici_core.scad), compartida con `control-bici-slim`.
+Fuente en desarrollo: [`v2/control_bici_core.scad`](../../v2/control_bici_core.scad), compartida con `control-bici-slim`.
 
 - **Arquitectura compartida:** un solo *core* paramétrico para las variantes con batería y *slim*, con *standoffs* de PCB.
 - **Estética orgánica y fijación:** redondeos orgánicos (BOSL2 `prismoid`, `hull()` / `minkowski()`), insertos *heat-set* M2/M2.5 y banda antideslizante en TPU para el manillar.

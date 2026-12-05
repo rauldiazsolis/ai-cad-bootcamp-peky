@@ -15,7 +15,7 @@
 | **Estado** | 🟦 Impreso · validación pendiente |
 | **Impresora / perfil** | Creality SPARKX i7 · `PLA_04` |
 | **Estimado** | ≈ 5.5–6.5 g PLA (1.8–2.2 m) · ≈ 15–25 min |
-| **Descarga** | [OI-002-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/ordenes/OI-002-tapa-salero/OI-002-A.stl) |
+| **Descarga** | [OI-002-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/proyectos/tapa-salero/ordenes/OI-002-tapa-salero/OI-002-A.stl) |
 
 | Cant. | Elemento | Versión |
 | ---: | :--- | :--- |

@@ -10,7 +10,7 @@ Multiplataforma (Windows / Linux / macOS). Busca OpenSCAD en este orden:
 Usa el backend Manifold si la versión instalada lo soporta.
 
 Ejemplos:
-    python scripts/export.py productos/tapa-salero/tapa_salero.scad -o productos/tapa-salero/stl/tapa_v1.0.stl
+    python scripts/export.py proyectos/tapa-salero/productos/tapa-salero/tapa_salero.scad -o …/stl/tapa_v1.0.stl
     python scripts/export.py pieza.scad -o salida.stl -D perfil_material=PETG_04 --preview preview.png
 """
 

@@ -1,33 +1,26 @@
-# OI-005 · Control remoto BLE v1.3 (con dummies de ensamble) — Orden de impresión: instrucciones y QA
+# OI-004 · Control remoto BLE v1.2 (con dummies de ensamble) — Orden de impresión: instrucciones y QA
 
 <!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->
 
 | | |
 | :--- | :--- |
-| **Orden** | `OI-005` · Control remoto BLE v1.3 (con dummies de ensamble) |
-| **Objetivo** | Prototipo 1.3: validar snap-fit, recorrido de botones con keycaps centrados, calce de dummies y ergonomía en la bici. |
+| **Orden** | `OI-004` · Control remoto BLE v1.2 (con dummies de ensamble) |
+| **Objetivo** | Prototipo del control con la malla corregida (1.2). |
 | **Estado** | ⏳ Pendiente de impresión |
-| **Notas** | Los dummies de esta cama son los definidos dentro del .scad del producto (antes de 4b), no los componentes de lib/electronica: ESP32-C3 sin bloque de chip y switches con vástago de 1.2 mm. Cumplen la misma función de prueba de ensamble. |
+| **Notas** | STL restaurado desde git (commit 701f6ff). El operador puede imprimirlo aunque la 1.3 lo reemplaza; si lo hace, registrar el intento. |
 
-### Cama A · `OI-005-A`
+### Cama A · `OI-004-A`
 
 | | |
 | :--- | :--- |
 | **Estado** | ⏳ Pendiente de impresión |
 | **Impresora / perfil** | Creality SPARKX i7 · `PLA_04` |
 | **Estimado** | ≈ 24–30 g PLA (8–10 m) · ≈ 45–65 min |
-| **Descarga** | [OI-005-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/ordenes/OI-005-control-bici-v1.3/OI-005-A.stl) |
+| **Descarga** | [OI-004-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/proyectos/control-bici/ordenes/OI-004-control-bici-v1.2/OI-004-A.stl) |
 
 | Cant. | Elemento | Versión |
 | ---: | :--- | :--- |
-| 1 | [control-bici](../../productos/control-bici/README.md) / `carcasa` | `1.3.0` |
-| 1 | [control-bici](../../productos/control-bici/README.md) / `tapa` | `1.3.0` |
-| 1 | [control-bici](../../productos/control-bici/README.md) / `bandeja` | `1.3.0` |
-| 3 | [control-bici](../../productos/control-bici/README.md) / `keycap` | `1.3.0` |
-| 1 | [control-bici](../../productos/control-bici/README.md) / `montura` | `1.3.0` |
-| 1 | componente `esp32-c3` | `1.0.0` |
-| 1 | componente `lipo-402030` | `1.0.0` |
-| 3 | componente `switch-6x6` | `1.0.0` |
+| 1 | [control-bici](../../productos/control-bici/README.md) (producto completo) | `1.2.0` |
 
 **Intentos**
 
@@ -35,7 +28,7 @@ _Sin intentos registrados._
 
 <!-- catalogo:fin -->
 
-![Vista previa de la cama A](./OI-005-A.png)
+![Vista previa de la cama A](./OI-004-A.png)
 
 ---
 

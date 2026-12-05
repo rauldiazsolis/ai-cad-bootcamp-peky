@@ -29,7 +29,7 @@
 ## 3. Física FDM y calibración
 
 - [x] Propiedades del PLA, contracción, voladizos y resistencia entre capas. — **Aplicado en:** `calibracion-fdm`
-- [x] Peine de tolerancias y puente de voladizos; medición con calibre y registro en `CALIBRACION.md`. — **Aplicado en:** `calibracion-fdm`
+- [x] Peine de tolerancias y puente de voladizos; medición con calibre y registro en `taller/CALIBRACION.md`. — **Aplicado en:** `calibracion-fdm`
 - [x] Reglas de *slicing* (perímetros vs. relleno, capa adaptativa, *brim*, *ironing*, costura Z, división de placas). — **Referencia:** `CHEATSHEET.md §5`
 - [ ] Calibración de PETG en SPARKX i7.
 - [ ] Calibración de ASA y TPU en impresora cerrada (hoja de ruta K2).

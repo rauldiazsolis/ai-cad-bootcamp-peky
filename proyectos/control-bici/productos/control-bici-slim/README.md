@@ -14,7 +14,7 @@ Variante ultradelgada de la botonera, **sin batería interna**: se alimenta dire
 | Altura (frente → atrás) | `16 → 23 mm` | `10.5 → 15.0 mm` |
 | Piso | Topes de batería | Rieles bajos + tope anti-empuje del USB-C |
 
-Piezas, *snap-fit*, keycaps con rebaje y montura cola de milano usan el mismo código que `control-bici`: [`lib/carcasas/carcasa_inclinada.scad`](../../lib/carcasas/carcasa_inclinada.scad) y [`lib/fijaciones/montura_manillar.scad`](../../lib/fijaciones/montura_manillar.scad).
+Piezas, *snap-fit*, keycaps con rebaje y montura cola de milano usan el mismo código que `control-bici`: [`lib/carcasas/carcasa_inclinada.scad`](../../../../lib/carcasas/carcasa_inclinada.scad) y [`lib/fijaciones/montura_manillar.scad`](../../../../lib/fijaciones/montura_manillar.scad).
 
 ## Deuda técnica
 
@@ -22,7 +22,7 @@ Piezas, *snap-fit*, keycaps con rebaje y montura cola de milano usan el mismo c�
 
 ## Hoja de ruta v2 (borrador)
 
-Comparte el *core* v2 ([`lib/control_bici_core.scad`](../../lib/control_bici_core.scad)) con `control-bici`. Además: canal o pasacables de **alivio de tensión (*strain relief*)** para el cable USB.
+Comparte el *core* v2 ([`v2/control_bici_core.scad`](../../v2/control_bici_core.scad)) con `control-bici`. Además: canal o pasacables de **alivio de tensión (*strain relief*)** para el cable USB.
 
 ## Estado y trazabilidad
 

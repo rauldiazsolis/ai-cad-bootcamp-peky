@@ -1,11 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "catalogo.schema.json",
-  "title": "Catálogo de productos, componentes, órdenes de impresión e intentos",
+  "title": "Catálogo: proyectos, fases, productos, componentes, órdenes de impresión e intentos",
   "description": "Fuente de verdad (SPOT) del estado de fabricación. Ver METODO.md §2–4. La validación semántica completa la hace scripts/catalogo.py.",
   "type": "object",
   "required": [
     "meta",
+    "proyectos",
     "impresoras",
     "componentes",
     "productos",
@@ -140,7 +141,8 @@
           "descripcion",
           "scad",
           "piezas",
-          "versiones"
+          "versiones",
+          "proyecto"
         ],
         "additionalProperties": false,
         "properties": {
@@ -223,6 +225,9 @@
           "preview": {
             "$ref": "#/$defs/ruta",
             "description": "Imagen del producto (vista de ensamble), generada con scripts/export.py --solo-preview."
+          },
+          "proyecto": {
+            "$ref": "#/$defs/id"
           }
         }
       }
@@ -444,6 +449,72 @@
           }
         }
       }
+    },
+    "proyectos": {
+      "type": "array",
+      "description": "Proyectos (METODO.md §3). La fase actual es la última entrada de `fases`.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "tipo",
+          "objetivo",
+          "carpeta",
+          "fases"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "producto",
+              "biblioteca",
+              "taller"
+            ]
+          },
+          "objetivo": {
+            "type": "string",
+            "minLength": 3
+          },
+          "carpeta": {
+            "$ref": "#/$defs/ruta"
+          },
+          "notas": {
+            "type": "string"
+          },
+          "fases": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "fase",
+                "desde",
+                "evidencia"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "fase": {
+                  "$ref": "#/$defs/fase"
+                },
+                "desde": {
+                  "$ref": "#/$defs/fecha"
+                },
+                "evidencia": {
+                  "type": "string",
+                  "minLength": 3
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -523,6 +594,15 @@
           "$ref": "#/$defs/ruta"
         }
       }
+    },
+    "fase": {
+      "enum": [
+        "POC",
+        "EVT",
+        "DVT",
+        "PVT",
+        "MP"
+      ]
     }
   }
 }

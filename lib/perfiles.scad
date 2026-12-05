@@ -1,11 +1,13 @@
 // =============================================================================
-// Biblioteca de Perfiles de Impresión — Creality SPARKX i7
-// Fuente de verdad de los valores de tolerancia (evidencia en CALIBRACION.md).
-// Uso: include <../../lib/perfiles.scad>
+// origen: taller/perfiles.scad@1.0.0 (importado 2026-12-05)
+// Copia congelada para el proyecto lib. Recalibrar el taller no la cambia:
+// adoptar perfiles nuevos es una versión nueva de lib (METODO.md §4.2).
 //
 // Convención de scope: todas las constantes físicas globales usan prefijo
 // `$profile_` para evitar colisiones con parámetros locales del modelo.
 // =============================================================================
+
+version_perfiles = "1.0.0"; // PLA_04 calibrado en OI-001 (2026-12-02)
 
 // Constantes geométricas y FDM transversales
 $profile_eps          = 0.2; // Exceso en cortes pasantes para evitar Z-fighting (mm)

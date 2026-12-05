@@ -16,7 +16,7 @@
 | **Estado** | ⏳ Pendiente de impresión |
 | **Impresora / perfil** | Creality SPARKX i7 · `PLA_04` |
 | **Estimado** | ≈ 17–22 g PLA (5.7–7.3 m) · ≈ 35–50 min |
-| **Descarga** | [OI-006-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/ordenes/OI-006-control-bici-slim-v1.0/OI-006-A.stl) |
+| **Descarga** | [OI-006-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/proyectos/control-bici/ordenes/OI-006-control-bici-slim-v1.0/OI-006-A.stl) |
 
 | Cant. | Elemento | Versión |
 | ---: | :--- | :--- |

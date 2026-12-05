@@ -1,6 +1,7 @@
 // =============================================================================
 // Core Paramétrico Compartido — Familia Control Remoto Bici (v2.0)
-// Uso en ensambles: use <../../lib/control_bici_core.scad>
+// Borrador v2 del proyecto control-bici (no es plantilla de lib/).
+// Pendiente etapa 6b: importar los componentes en lugar de usar lib/ en vivo.
 //
 // Soporta en una sola arquitectura:
 //   - Batch #3  (Inalámbrico): ESP32-C3 + LiPo 402030 + carga USB-C
@@ -9,11 +10,11 @@
 // =============================================================================
 
 include <BOSL2/std.scad>
-include <perfiles.scad>
-use <electronica/esp32_c3.scad>
-use <electronica/lipo_402030.scad>
-use <electronica/switch_6x6.scad>
-use <fijaciones/fijaciones.scad>
+include <../../../lib/perfiles.scad>
+use <../../../lib/electronica/esp32_c3.scad>
+use <../../../lib/electronica/lipo_402030.scad>
+use <../../../lib/electronica/switch_6x6.scad>
+use <../../../lib/fijaciones/fijaciones.scad>
 
 /* [Preview / Customizer] */
 preview_tanda        = "ensamblado"; // [ensamblado, tanda_a_estructura, tanda_b_tpu, piloto_carcasas, piloto_tpu]

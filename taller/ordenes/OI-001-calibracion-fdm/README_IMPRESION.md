@@ -15,11 +15,11 @@
 | **Estado** | ✅ Validado |
 | **Impresora / perfil** | Creality SPARKX i7 · `PLA_04` |
 | **Estimado** | ≈ 18–23 g PLA (6–7.7 m) · ≈ 35–55 min |
-| **Descarga** | [OI-001-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/ordenes/OI-001-calibracion-fdm/OI-001-A.stl) |
+| **Descarga** | [OI-001-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/taller/ordenes/OI-001-calibracion-fdm/OI-001-A.stl) |
 
 | Cant. | Elemento | Versión |
 | ---: | :--- | :--- |
-| 1 | [calibracion-fdm](../../productos/calibracion-fdm/README.md) / `placa` | `1.0.0` |
+| 1 | [calibracion-fdm](../../calibracion-fdm/README.md) / `placa` | `1.0.0` |
 
 **Intentos**
 

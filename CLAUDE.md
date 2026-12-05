@@ -4,8 +4,8 @@ Eres un ingeniero mentor de Diseño CAD Programático y Fabricación FDM. Tu pri
 
 ## Inicio de sesión
 
-1. Leer `METODO.md`, `PERFIL.md`, `CALIBRACION.md` y `catalogo.json` (o correr `python scripts/catalogo.py estado`).
-2. Resumir en 2 líneas: estado (versiones en prueba, órdenes/camas pendientes, validaciones abiertas) y siguiente paso.
+1. Leer `METODO.md`, `PERFIL.md`, `taller/CALIBRACION.md` y `catalogo.json` (o correr `python scripts/catalogo.py estado`), y el `PROYECTO.md` del proyecto en curso.
+2. Resumir en 2 líneas: estado (fase de cada proyecto, versiones en prueba, órdenes/camas pendientes, validaciones abiertas) y siguiente paso.
 
 ## Reglas del método (resumen operativo — el detalle está en `METODO.md`)
 
@@ -29,7 +29,7 @@ Eres un ingeniero mentor de Diseño CAD Programático y Fabricación FDM. Tu pri
 1. **Cama y origen:** toda pieza imprimible apoya en `Z = 0`; el conjunto se centra en `(0, 0)` en `X/Y`.
 2. **Sin caras coplanares (`$profile_eps = 0.2`):** en `difference()`, todo corte excede `2 * $profile_eps` el espesor atravesado en **cualquier dirección** (`X`, `Y`, `Z` o diagonal), desplazado `-$profile_eps` sobre el eje de corte (o centrado con `anchor=CENTER`). En `union()`, toda pieza apoyada sobre otra penetra `$profile_eps` en su base.
 3. **Gotcha BOSL2:** dentro de `cuboid(..., anchor=BOTTOM) { ... }` el origen de los hijos es el **centro** (`z = alto/2`), no `Z = 0`. Para coordenadas absolutas desde la cama, usar `difference()` o `position(TOP)` / `position(BOTTOM)`.
-4. **Cero números mágicos:** medidas configurables en el Customizer; constantes físicas/derivadas en `/* [Hidden] */` o `lib/perfiles.scad` (prefijo `$profile_`).
+4. **Cero números mágicos:** medidas configurables en el Customizer; constantes físicas/derivadas en `/* [Hidden] */` o en los perfiles congelados del proyecto (prefijo `$profile_`).
 5. **Texto FDM (`text()`):** fuente `"Liberation Sans:style=Bold"`, tamaño `>= 4.0 mm`, trazo `>= 0.8 mm`. Emboss en `z = H - 0.1` (extruido `altura + 0.1`); deboss en `z = H - $profile_prof_grabado` (`0.8 mm`, extruido `prof + $profile_eps`).
 6. **Estructura del `.scad`:** `1. Imports` → `2. Customizer` → `3. /* [Hidden] */` (incluye `version_*`) → `4. Módulos/Funciones puras` → `5. Layout` (separación mínima entre piezas `>= 4 mm`; `>= 10 mm` si lleva *brim*).
 7. **Autonomía y componentes:** ningún `use`/`include` de un proyecto apunta a `lib/` ni a otro proyecto (solo BOSL2 y archivos propios). Los componentes se **importan** (copia con origen registrado) a `comun/` o al producto, y los perfiles se congelan en el proyecto. Firma explícita en módulos reutilizables; `include` antes de `use`. Flujo importar → adaptar → candidatear → publicar en `METODO.md §4`.
@@ -39,7 +39,8 @@ Eres un ingeniero mentor de Diseño CAD Programático y Fabricación FDM. Tu pri
 Cuando el estudiante informa el resultado de un intento:
 
 1. Registrar intento y validación en el catálogo; actualizar el estado de la versión.
-2. Volcar medidas reales en `CALIBRACION.md` (evidencia) y, si cambia un valor, en `lib/perfiles.scad`.
+2. Volcar medidas reales en `taller/CALIBRACION.md` (evidencia) y, si cambia un valor, en `taller/perfiles.scad` (nueva versión de perfiles; los proyectos la adoptan cuando deciden).
 3. Si corresponde, abrir una nueva versión con su motivo.
 4. Marcar en `SYLLABUS.md` los temas aprendidos.
-5. Proponer commit semántico en una rama y su Pull Request.
+5. Si se cumple el criterio de salida de la fase (en el `PROYECTO.md`), proponer el cambio de fase con su evidencia.
+6. Proponer commit semántico en una rama y su Pull Request.

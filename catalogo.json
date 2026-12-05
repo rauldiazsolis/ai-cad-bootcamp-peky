@@ -5,6 +5,79 @@
     "repo": "rauldiazsolis/ai-cad-bootcamp-peky",
     "rama_publicada": "main"
   },
+  "proyectos": [
+    {
+      "id": "control-bici",
+      "nombre": "Control remoto para manillar de bicicleta",
+      "tipo": "producto",
+      "objetivo": "Botonera de 3 botones para controlar el celular desde el manillar, en dos variantes (con batería BLE y Slim USB-C), hasta un lote piloto en ASA + TPU.",
+      "carpeta": "proyectos/control-bici",
+      "fases": [
+        {
+          "fase": "POC",
+          "desde": "2026-12-02",
+          "evidencia": "Diseño inicial (pasos 1–4 en git) y primera cama, rechazada por el slicer (OI-003)."
+        },
+        {
+          "fase": "EVT",
+          "desde": "2026-12-03",
+          "evidencia": "Primera versión numerada con la malla corregida (1.2) enviada al operador (OI-004)."
+        }
+      ]
+    },
+    {
+      "id": "tapa-salero",
+      "nombre": "Repuesto: tapa de salero",
+      "tipo": "producto",
+      "objetivo": "Reemplazar la tapa original de un salero con una réplica medida con calibre que calce sobre el cuello real.",
+      "carpeta": "proyectos/tapa-salero",
+      "fases": [
+        {
+          "fase": "POC",
+          "desde": "2026-12-02",
+          "evidencia": "Medición del original y réplica paramétrica."
+        },
+        {
+          "fase": "EVT",
+          "desde": "2026-12-03",
+          "evidencia": "Primera impresión correcta (OI-002); falta probar el encastre en el salero."
+        }
+      ]
+    },
+    {
+      "id": "taller",
+      "nombre": "Taller de fabricación",
+      "tipo": "taller",
+      "objetivo": "Capacidad de fabricación confiable: impresoras, materiales y perfiles calibrados con evidencia medida.",
+      "carpeta": "taller",
+      "fases": [
+        {
+          "fase": "POC",
+          "desde": "2026-12-01",
+          "evidencia": "Entorno OpenSCAD + BOSL2 y primera placa de calibración."
+        },
+        {
+          "fase": "EVT",
+          "desde": "2026-12-02",
+          "evidencia": "PLA calibrado en la SPARKX i7 (OI-001). PETG pendiente."
+        }
+      ]
+    },
+    {
+      "id": "lib",
+      "nombre": "Biblioteca de componentes",
+      "tipo": "biblioteca",
+      "objetivo": "Plantillas reutilizables (dummies de electrónica, fijaciones, carcasas, botoneras) que los proyectos importan y adaptan.",
+      "carpeta": "lib",
+      "fases": [
+        {
+          "fase": "POC",
+          "desde": "2026-12-04",
+          "evidencia": "Primeros componentes extraídos de control-bici; todavía sin probar en un segundo proyecto."
+        }
+      ]
+    }
+  ],
   "impresoras": [
     {
       "id": "sparkx-i7",
@@ -118,11 +191,12 @@
   "productos": [
     {
       "id": "calibracion-fdm",
+      "proyecto": "taller",
       "nombre": "Placa de calibración FDM",
       "tipo": "calibracion",
       "descripcion": "Peine de holguras (+0.10 a +0.40 mm), perno, bloque 20×20×10 mm, voladizos 30°–65° y puente de 20 mm.",
-      "scad": "productos/calibracion-fdm/calibracion_fdm.scad",
-      "preview": "productos/calibracion-fdm/preview.png",
+      "scad": "taller/calibracion-fdm/calibracion_fdm.scad",
+      "preview": "taller/calibracion-fdm/preview.png",
       "piezas": [
         {
           "id": "placa",
@@ -133,7 +207,7 @@
               "estado": "validada",
               "fecha": "2026-12-01",
               "motivo": "Versión impresa y medida.",
-              "stl": "productos/calibracion-fdm/stl/placa_v1.0.stl"
+              "stl": "taller/calibracion-fdm/stl/placa_v1.0.stl"
             }
           ]
         }
@@ -152,11 +226,12 @@
     },
     {
       "id": "tapa-salero",
+      "proyecto": "tapa-salero",
       "nombre": "Tapa de salero \"pokitín\"",
       "tipo": "repuesto",
       "descripcion": "Réplica paramétrica de doble pared (tubo funcional + cúpula Bézier G1 + marca curva en relieve), impresa boca abajo sin soportes.",
-      "scad": "productos/tapa-salero/tapa_salero.scad",
-      "preview": "productos/tapa-salero/preview.png",
+      "scad": "proyectos/tapa-salero/productos/tapa-salero/tapa_salero.scad",
+      "preview": "proyectos/tapa-salero/productos/tapa-salero/preview.png",
       "piezas": [
         {
           "id": "tapa",
@@ -174,7 +249,7 @@
               "estado": "publicada",
               "fecha": "2026-12-05",
               "motivo": "Fix de malla: tubo y carcasa se revolucionan juntos (unión 2D) y la malla queda estanca. Sin cambio funcional.",
-              "stl": "productos/tapa-salero/stl/tapa_v1.0.stl",
+              "stl": "proyectos/tapa-salero/productos/tapa-salero/stl/tapa_v1.0.stl",
               "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 --tol-xy 0.06 OK. Volumen 4806.1 → 4806.0 mm³; diferencias ≤ 0.06 mm solo en el borde superior de las letras en relieve."
             }
           ]
@@ -203,11 +278,12 @@
     },
     {
       "id": "control-bici",
+      "proyecto": "control-bici",
       "nombre": "Control remoto BLE para manillar (con batería)",
       "tipo": "producto",
       "descripcion": "Carcasa ergonómica inclinada (ESP32-C3 + LiPo 402030) con tapa snap-fit, bandeja porta-switches, keycaps y montura cola de milano.",
-      "scad": "productos/control-bici/control_bici.scad",
-      "preview": "productos/control-bici/preview.png",
+      "scad": "proyectos/control-bici/productos/control-bici/control_bici.scad",
+      "preview": "proyectos/control-bici/productos/control-bici/preview.png",
       "notas": "Las versiones 1.0–1.3 usan la numeración previa al SemVer físico: por ejemplo, la 1.2 (fix de malla) hoy sería un PATCH.",
       "piezas": [
         {
@@ -225,7 +301,7 @@
               "estado": "publicada",
               "fecha": "2026-12-05",
               "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
-              "stl": "productos/control-bici/stl/carcasa_v1.3.stl",
+              "stl": "proyectos/control-bici/productos/control-bici/stl/carcasa_v1.3.stl",
               "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
@@ -245,7 +321,7 @@
               "estado": "publicada",
               "fecha": "2026-12-05",
               "motivo": "PATCH: la pestaña snap-fit penetra $profile_eps + chaflán en el labio (regla 2). Rellena la ranura en V de ≤ 0.2 mm entre pestaña y labio que dejaba aristas no-manifold; malla estanca también con CGAL.",
-              "stl": "productos/control-bici/stl/tapa_v1.3.stl",
+              "stl": "proyectos/control-bici/productos/control-bici/stl/tapa_v1.3.stl",
               "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 → secciones idénticas salvo 2 cortes en la raíz del bisel de las pestañas (+1.6 mm², la ranura rellenada)."
             }
           ]
@@ -265,7 +341,7 @@
               "estado": "publicada",
               "fecha": "2026-12-05",
               "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
-              "stl": "productos/control-bici/stl/bandeja_v1.3.stl",
+              "stl": "proyectos/control-bici/productos/control-bici/stl/bandeja_v1.3.stl",
               "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
@@ -285,7 +361,7 @@
               "estado": "publicada",
               "fecha": "2026-12-05",
               "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
-              "stl": "productos/control-bici/stl/keycap_v1.3.stl",
+              "stl": "proyectos/control-bici/productos/control-bici/stl/keycap_v1.3.stl",
               "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
@@ -305,7 +381,7 @@
               "estado": "publicada",
               "fecha": "2026-12-05",
               "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
-              "stl": "productos/control-bici/stl/montura_v1.3.stl",
+              "stl": "proyectos/control-bici/productos/control-bici/stl/montura_v1.3.stl",
               "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
@@ -367,17 +443,18 @@
           "estado": "borrador",
           "fecha": "2026-12-04",
           "motivo": "Rediseño v2: core compartido con control-bici-slim, insertos M2, membrana TPU y lote piloto en ASA.",
-          "scad": "lib/control_bici_core.scad"
+          "scad": "proyectos/control-bici/v2/control_bici_core.scad"
         }
       ]
     },
     {
       "id": "control-bici-slim",
+      "proyecto": "control-bici",
       "nombre": "Control remoto Slim USB-C (sin batería)",
       "tipo": "producto",
       "descripcion": "Variante ultradelgada (10.5–15.0 mm) alimentada por USB-C OTG del celular, con keycaps centrados, bandeja porta-switches y montura cola de milano.",
-      "scad": "productos/control-bici-slim/control_bici_slim.scad",
-      "preview": "productos/control-bici-slim/preview.png",
+      "scad": "proyectos/control-bici/productos/control-bici-slim/control_bici_slim.scad",
+      "preview": "proyectos/control-bici/productos/control-bici-slim/preview.png",
       "piezas": [
         {
           "id": "carcasa",
@@ -394,7 +471,7 @@
               "estado": "publicada",
               "fecha": "2026-12-05",
               "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
-              "stl": "productos/control-bici-slim/stl/carcasa_v1.0.stl",
+              "stl": "proyectos/control-bici/productos/control-bici-slim/stl/carcasa_v1.0.stl",
               "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
@@ -414,7 +491,7 @@
               "estado": "publicada",
               "fecha": "2026-12-05",
               "motivo": "PATCH: la pestaña snap-fit penetra $profile_eps + chaflán en el labio (regla 2). Rellena la ranura en V de ≤ 0.2 mm entre pestaña y labio que dejaba aristas no-manifold; malla estanca también con CGAL.",
-              "stl": "productos/control-bici-slim/stl/tapa_v1.0.stl",
+              "stl": "proyectos/control-bici/productos/control-bici-slim/stl/tapa_v1.0.stl",
               "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 → secciones idénticas salvo 2 cortes en la raíz del bisel de las pestañas (+1.6 mm², la ranura rellenada)."
             }
           ]
@@ -434,7 +511,7 @@
               "estado": "publicada",
               "fecha": "2026-12-05",
               "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
-              "stl": "productos/control-bici-slim/stl/bandeja_v1.0.stl",
+              "stl": "proyectos/control-bici/productos/control-bici-slim/stl/bandeja_v1.0.stl",
               "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
@@ -454,7 +531,7 @@
               "estado": "publicada",
               "fecha": "2026-12-05",
               "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
-              "stl": "productos/control-bici-slim/stl/keycap_v1.0.stl",
+              "stl": "proyectos/control-bici/productos/control-bici-slim/stl/keycap_v1.0.stl",
               "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
@@ -474,7 +551,7 @@
               "estado": "publicada",
               "fecha": "2026-12-05",
               "motivo": "PATCH: refactor a lib/carcasas y lib/fijaciones + Customizer con grupos; sin cambio geométrico.",
-              "stl": "productos/control-bici-slim/stl/montura_v1.0.stl",
+              "stl": "proyectos/control-bici/productos/control-bici-slim/stl/montura_v1.0.stl",
               "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
             }
           ]
@@ -512,7 +589,7 @@
           "estado": "borrador",
           "fecha": "2026-12-04",
           "motivo": "Rediseño v2: core compartido con control-bici, strain relief USB.",
-          "scad": "lib/control_bici_core.scad"
+          "scad": "proyectos/control-bici/v2/control_bici_core.scad"
         }
       ]
     }
@@ -522,14 +599,14 @@
       "id": "OI-001",
       "titulo": "Calibración FDM PLA",
       "objetivo": "Calibrar holguras, precisión dimensional, voladizos y puentes de PLA en la SPARKX i7.",
-      "readme": "ordenes/OI-001-calibracion-fdm/README_IMPRESION.md",
+      "readme": "taller/ordenes/OI-001-calibracion-fdm/README_IMPRESION.md",
       "camas": [
         {
           "id": "A",
           "impresora": "sparkx-i7",
           "perfil": "PLA_04",
-          "stl": "ordenes/OI-001-calibracion-fdm/OI-001-A.stl",
-          "preview": "ordenes/OI-001-calibracion-fdm/OI-001-A.png",
+          "stl": "taller/ordenes/OI-001-calibracion-fdm/OI-001-A.stl",
+          "preview": "taller/ordenes/OI-001-calibracion-fdm/OI-001-A.png",
           "contenido": [
             {
               "producto": "calibracion-fdm",
@@ -576,14 +653,14 @@
       "id": "OI-002",
       "titulo": "Tapa de salero \"pokitín\"",
       "objetivo": "Primera réplica de la tapa: probar el encastre en el salero real.",
-      "readme": "ordenes/OI-002-tapa-salero/README_IMPRESION.md",
+      "readme": "proyectos/tapa-salero/ordenes/OI-002-tapa-salero/README_IMPRESION.md",
       "camas": [
         {
           "id": "A",
           "impresora": "sparkx-i7",
           "perfil": "PLA_04",
-          "stl": "ordenes/OI-002-tapa-salero/OI-002-A.stl",
-          "preview": "ordenes/OI-002-tapa-salero/OI-002-A.png",
+          "stl": "proyectos/tapa-salero/ordenes/OI-002-tapa-salero/OI-002-A.stl",
+          "preview": "proyectos/tapa-salero/ordenes/OI-002-tapa-salero/OI-002-A.png",
           "contenido": [
             {
               "producto": "tapa-salero",
@@ -625,7 +702,7 @@
       "id": "OI-003",
       "titulo": "Control remoto BLE (previo al versionado)",
       "objetivo": "Primer prototipo físico del control: calce de electrónica, snap-fit y ergonomía.",
-      "readme": "ordenes/OI-003-control-bici-v1.1/README_IMPRESION.md",
+      "readme": "proyectos/control-bici/ordenes/OI-003-control-bici-v1.1/README_IMPRESION.md",
       "notas": "STL no conservado (versión descartada); recuperable desde git en el commit 97a36a4.",
       "camas": [
         {
@@ -655,15 +732,15 @@
       "id": "OI-004",
       "titulo": "Control remoto BLE v1.2 (con dummies de ensamble)",
       "objetivo": "Prototipo del control con la malla corregida (1.2).",
-      "readme": "ordenes/OI-004-control-bici-v1.2/README_IMPRESION.md",
+      "readme": "proyectos/control-bici/ordenes/OI-004-control-bici-v1.2/README_IMPRESION.md",
       "notas": "STL restaurado desde git (commit 701f6ff). El operador puede imprimirlo aunque la 1.3 lo reemplaza; si lo hace, registrar el intento.",
       "camas": [
         {
           "id": "A",
           "impresora": "sparkx-i7",
           "perfil": "PLA_04",
-          "stl": "ordenes/OI-004-control-bici-v1.2/OI-004-A.stl",
-          "preview": "ordenes/OI-004-control-bici-v1.2/OI-004-A.png",
+          "stl": "proyectos/control-bici/ordenes/OI-004-control-bici-v1.2/OI-004-A.stl",
+          "preview": "proyectos/control-bici/ordenes/OI-004-control-bici-v1.2/OI-004-A.png",
           "contenido": [
             {
               "producto": "control-bici",
@@ -693,14 +770,14 @@
       "id": "OI-005",
       "titulo": "Control remoto BLE v1.3 (con dummies de ensamble)",
       "objetivo": "Prototipo 1.3: validar snap-fit, recorrido de botones con keycaps centrados, calce de dummies y ergonomía en la bici.",
-      "readme": "ordenes/OI-005-control-bici-v1.3/README_IMPRESION.md",
+      "readme": "proyectos/control-bici/ordenes/OI-005-control-bici-v1.3/README_IMPRESION.md",
       "camas": [
         {
           "id": "A",
           "impresora": "sparkx-i7",
           "perfil": "PLA_04",
-          "stl": "ordenes/OI-005-control-bici-v1.3/OI-005-A.stl",
-          "preview": "ordenes/OI-005-control-bici-v1.3/OI-005-A.png",
+          "stl": "proyectos/control-bici/ordenes/OI-005-control-bici-v1.3/OI-005-A.stl",
+          "preview": "proyectos/control-bici/ordenes/OI-005-control-bici-v1.3/OI-005-A.png",
           "contenido": [
             {
               "producto": "control-bici",
@@ -771,14 +848,14 @@
       "id": "OI-006",
       "titulo": "Control remoto Slim USB-C v1.0 (con dummies de ensamble)",
       "objetivo": "Prototipo Slim 1.0: validar el perfil delgado, el calce del ESP32-C3 y el acceso al USB-C.",
-      "readme": "ordenes/OI-006-control-bici-slim-v1.0/README_IMPRESION.md",
+      "readme": "proyectos/control-bici/ordenes/OI-006-control-bici-slim-v1.0/README_IMPRESION.md",
       "camas": [
         {
           "id": "A",
           "impresora": "sparkx-i7",
           "perfil": "PLA_04",
-          "stl": "ordenes/OI-006-control-bici-slim-v1.0/OI-006-A.stl",
-          "preview": "ordenes/OI-006-control-bici-slim-v1.0/OI-006-A.png",
+          "stl": "proyectos/control-bici/ordenes/OI-006-control-bici-slim-v1.0/OI-006-A.stl",
+          "preview": "proyectos/control-bici/ordenes/OI-006-control-bici-slim-v1.0/OI-006-A.png",
           "contenido": [
             {
               "producto": "control-bici-slim",

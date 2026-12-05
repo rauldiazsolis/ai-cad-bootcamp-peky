@@ -4,17 +4,17 @@
 // la orden (scripts/, METODO.md §6), no este archivo.
 //
 // Export de una pieza:
-//   python scripts/export.py productos/control-bici-slim/control_bici_slim.scad \
-//       -D vista=pieza -D pieza=tapa -o productos/control-bici-slim/stl/tapa_v1.0.stl
+//   python scripts/export.py proyectos/control-bici/productos/control-bici-slim/control_bici_slim.scad \
+//       -D vista=pieza -D pieza=tapa -o proyectos/control-bici/productos/control-bici-slim/stl/tapa_v1.0.stl
 // =============================================================================
 
 // 1. Imports ------------------------------------------------------------------
 include <BOSL2/std.scad>
-include <../../lib/perfiles.scad>
-use <../../lib/carcasas/carcasa_inclinada.scad>
-use <../../lib/fijaciones/montura_manillar.scad>
-use <../../lib/electronica/esp32_c3.scad>
-use <../../lib/electronica/switch_6x6.scad>
+include <../../../../lib/perfiles.scad>
+use <../../../../lib/carcasas/carcasa_inclinada.scad>
+use <../../../../lib/fijaciones/montura_manillar.scad>
+use <../../../../lib/electronica/esp32_c3.scad>
+use <../../../../lib/electronica/switch_6x6.scad>
 
 // 2. Customizer ---------------------------------------------------------------
 /* [Vista] */
