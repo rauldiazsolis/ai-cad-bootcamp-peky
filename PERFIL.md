@@ -14,13 +14,14 @@
 - **IDE / Editor:** Antigravity IDE + Claude Code
 - **Visor CAD:** OpenSCAD (modo visor en tiempo real / *Automatic Reload and Preview*) + Biblioteca **BOSL2**
 - **Instrumentos de medición:** Calibre (pie de rey)
-- **Impresora 3D destino:** Creality SPARKX i7
-- **Materiales disponibles:** PLA (boquilla estándar 0.4 mm)
+- **Impresora 3D actual:** Creality SPARKX i7 (abierta, boquilla estándar `0.4 mm`)
+- **Materiales actuales:** PLA (calibrado) · PETG (próxima fase de prototipado funcional)
+- **Hoja de ruta de hardware (Fase Piloto 20–50 unid.):** Incorporación próxima de impresora cerrada tipo **Creality K2** para producción corta en **ASA** (exterior/UV/>95 °C) y **TPU 95A/85A** (membranas y sellos).
 
 ## 3. Logística de Impresión
 
 - **Modalidad:** Operador de impresión externo (sobrino)
-- **Tiempo de ciclo físico:** 1 día por tanda -> Estrategia de **Batches agrupados** (una sola placa `.STL` por módulo + `README_IMPRESION.md` con orientación, soportes y relleno)
+- **Tiempo de ciclo físico:** 1 día por tanda -> Estrategia de **órdenes de impresión** agrupadas (camas por material + `README_IMPRESION.md` por orden con orientación, soportes y relleno)
 
 ## 4. Objetivos Principales
 

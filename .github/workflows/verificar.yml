@@ -1,0 +1,19 @@
+name: Verificar catálogo y mallas
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Catálogo (referencias, versiones, estados) + check_stl de STL publicados y camas
+        run: python scripts/catalogo.py validar --stl
+      - name: Bloques derivados de los README al día
+        run: python scripts/catalogo.py docs --check

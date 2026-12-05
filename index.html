@@ -1,868 +1,490 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="auto">
+<html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI CAD Bootcamp · Creality SPARKX i7</title>
-  <style>
-    :root {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --surface-alt: #f0f3f6;
-      --border: #d0d7de;
-      --text: #1f2328;
-      --muted: #656d76;
-      --accent: #0969da;
-      --accent-hover: #0550ae;
-      --badge-pendiente-bg: #fff8c5;
-      --badge-pendiente-fg: #9a6700;
-      --badge-impreso-bg: #ddf4ff;
-      --badge-impreso-fg: #0969da;
-      --badge-aprobado-bg: #dafbe1;
-      --badge-aprobado-fg: #1a7f37;
-      --code-bg: #eff1f3;
-      --shadow: 0 1px 3px rgba(31, 35, 40, 0.08);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root[data-theme="auto"] {
-        --bg: #0d1117;
-        --surface: #161b22;
-        --surface-alt: #21262d;
-        --border: #30363d;
-        --text: #e6edf3;
-        --muted: #8b949e;
-        --accent: #58a6ff;
-        --accent-hover: #79c0ff;
-        --badge-pendiente-bg: rgba(187, 128, 9, 0.22);
-        --badge-pendiente-fg: #e3b341;
-        --badge-impreso-bg: rgba(56, 139, 253, 0.22);
-        --badge-impreso-fg: #79c0ff;
-        --badge-aprobado-bg: rgba(46, 160, 67, 0.22);
-        --badge-aprobado-fg: #56d364;
-        --code-bg: #21262d;
-        --shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-      }
-    }
-
-    :root[data-theme="dark"] {
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-alt: #21262d;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #58a6ff;
-      --accent-hover: #79c0ff;
-      --badge-pendiente-bg: rgba(187, 128, 9, 0.22);
-      --badge-pendiente-fg: #e3b341;
-      --badge-impreso-bg: rgba(56, 139, 253, 0.22);
-      --badge-impreso-fg: #79c0ff;
-      --badge-aprobado-bg: rgba(46, 160, 67, 0.22);
-      --badge-aprobado-fg: #56d364;
-      --code-bg: #21262d;
-      --shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0.75rem 1.25rem;
-    }
-
-    .topbar-inner {
-      max-width: 1080px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .brand {
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .brand small {
-      font-weight: 400;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .nav-btn, .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.38rem 0.75rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      text-decoration: none;
-    }
-
-    .nav-btn:hover, .btn:hover {
-      background: var(--surface-alt);
-      text-decoration: none;
-    }
-
-    .nav-btn.active {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-      color: #ffffff;
-    }
-
-    .theme-switch {
-      display: inline-flex;
-      align-items: center;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--surface-alt);
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .theme-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 26px;
-      border: none;
-      border-radius: 4px;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .theme-btn:hover { color: var(--text); }
-
-    .theme-btn.active {
-      background: var(--surface);
-      color: var(--accent);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-    }
-
-    .module-link-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-      margin-left: 0.6rem;
-      padding: 0.15rem 0.55rem;
-      font-size: 0.78rem;
-      font-weight: 500;
-      border-radius: 999px;
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      vertical-align: middle;
-      text-decoration: none;
-    }
-
-    .module-link-pill:hover {
-      background: var(--accent);
-      color: #ffffff;
-      text-decoration: none;
-    }
-
-    main {
-      max-width: 1080px;
-      margin: 1.5rem auto;
-      padding: 0 1.25rem 3rem;
-    }
-
-    .progress-bar-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.9rem 1.1rem;
-      margin-bottom: 1.5rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      box-shadow: var(--shadow);
-    }
-
-    .progress-track {
-      flex: 1;
-      min-width: 180px;
-      max-width: 320px;
-      height: 8px;
-      background: var(--surface-alt);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--accent);
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 1.25rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow);
-    }
-
-    .card-thumb {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      background: var(--surface-alt);
-      border-bottom: 1px solid var(--border);
-      display: block;
-    }
-
-    .card-body {
-      padding: 1rem 1.1rem;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      gap: 0.55rem;
-    }
-
-    .card-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      padding: 0.15rem 0.55rem;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-    }
-
-    .badge-pendiente { background: var(--badge-pendiente-bg); color: var(--badge-pendiente-fg); }
-    .badge-impreso { background: var(--badge-impreso-bg); color: var(--badge-impreso-fg); }
-    .badge-aprobado { background: var(--badge-aprobado-bg); color: var(--badge-aprobado-fg); }
-
-    .card h2 {
-      margin: 0;
-      font-size: 1.05rem;
-      line-height: 1.35;
-    }
-
-    .card p {
-      margin: 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-      flex: 1;
-    }
-
-    .card-est {
-      font-size: 0.82rem;
-      color: var(--text);
-      background: var(--surface-alt);
-      padding: 0.35rem 0.6rem;
-      border-radius: 6px;
-    }
-
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.35rem;
-    }
-
-    .doc-banner {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.85rem 1.1rem;
-      margin-bottom: 1rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      box-shadow: var(--shadow);
-    }
-
-    .doc-banner-info {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-      font-size: 0.9rem;
-    }
-
-    .doc-banner-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .markdown-body {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.5rem 1.75rem;
-      box-shadow: var(--shadow);
-      overflow-x: auto;
-    }
-
-    .markdown-body h1, .markdown-body h2, .markdown-body h3 {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.3rem;
-      margin-top: 1.4rem;
-    }
-
-    .markdown-body h1:first-child { margin-top: 0; }
-
-    .markdown-body img {
-      max-width: 100%;
-      height: auto;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .markdown-body img.clickable-3d {
-      cursor: zoom-in;
-      transition: opacity 0.15s ease;
-    }
-
-    .markdown-body img.clickable-3d:hover { opacity: 0.92; }
-
-    .stl-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    .stl-modal.open { display: flex; }
-
-    .stl-modal-box {
-      width: min(1100px, 96vw);
-      height: min(760px, 90vh);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-    }
-
-    .stl-modal-header {
-      padding: 0.65rem 1rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .stl-modal-hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .stl-viewport {
-      flex: 1;
-      position: relative;
-      background: var(--surface-alt);
-      min-height: 0;
-    }
-
-    .stl-status {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: 0.95rem;
-      pointer-events: none;
-    }
-
-    .markdown-body blockquote {
-      margin: 1rem 0;
-      padding: 0.5rem 1rem;
-      border-left: 4px solid var(--accent);
-      background: var(--surface-alt);
-      border-radius: 0 6px 6px 0;
-    }
-
-    .markdown-body code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.88em;
-      background: var(--code-bg);
-      padding: 0.15rem 0.35rem;
-      border-radius: 4px;
-    }
-
-    .markdown-body pre {
-      background: var(--code-bg);
-      padding: 0.9rem 1rem;
-      border-radius: 6px;
-      overflow-x: auto;
-    }
-
-    .markdown-body pre code { background: none; padding: 0; }
-
-    .markdown-body table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 1rem 0;
-      font-size: 0.92rem;
-    }
-
-    .markdown-body th, .markdown-body td {
-      border: 1px solid var(--border);
-      padding: 0.5rem 0.7rem;
-      text-align: left;
-    }
-
-    .markdown-body th { background: var(--surface-alt); }
-
-    .empty-msg {
-      padding: 2rem;
-      text-align: center;
-      color: var(--muted);
-    }
-
-    @media print {
-      :root, :root[data-theme="dark"], :root[data-theme="auto"] {
-        --bg: #ffffff;
-        --surface: #ffffff;
-        --surface-alt: #f5f5f5;
-        --border: #cccccc;
-        --text: #000000;
-        --muted: #444444;
-        --code-bg: #f5f5f5;
-      }
-
-      .topbar, .doc-banner-actions, .no-print, .stl-modal {
-        display: none !important;
-      }
-
-      body { background: #ffffff; color: #000000; font-size: 11pt; }
-      main { margin: 0; padding: 0; max-width: 100%; }
-      .doc-banner, .markdown-body {
-        border: none;
-        box-shadow: none;
-        padding: 0;
-      }
-      .markdown-body table { page-break-inside: avoid; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo de fabricación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: catálogo técnico de un taller de fabricación, denso y ordenado
+   IDEA hoja de datos de ingeniería: franja de título, paneles exactos, cotas y estados como sellos
+   PICTURE línea de tiempo por producto: versiones e intentos de impresión a escala de fechas
+   COLOUR blanco, tinta negra, cobalto #1240e0 en la franja y lo activo, zonas #eef2ff; estados con color propio
+   TYPE Space Grotesk 600 títulos y cifras + Inter texto
+   LAYOUT franja de navegación; portada: cifras + línea de tiempo arriba, grilla de productos abajo; fichas en dos columnas que se apilan bajo 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#111318,#e8ebf5);--muted:light-dark(#5a6070,#98a0b8);--line:light-dark(#d5dae6,#262c42);--zone:light-dark(#eef2ff,#121831);--cobalt:light-dark(#1240e0,#5b80ff);--strip:#1240e0;--ok:light-dark(#127a3c,#4cc27a);--warn:light-dark(#9a5b00,#f0a935);--bad:light-dark(#c4241a,#ff6b5e);--info:light-dark(#0f7fa8,#5fc3e8);--off:light-dark(#8a90a0,#6b7390)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--cobalt);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px);text-wrap:balance}
+h2{font-size:24px;margin-bottom:12px}
+h3{font-size:18px}
+img{max-width:100%;display:block}
+code{font-size:.9em;background:var(--zone);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.top{background:var(--strip);color:#fff;position:sticky;top:0;z-index:5}
+.top .in{max-width:1240px;margin:0 auto;padding:10px max(16px,4vw);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.brand{font:600 17px "Space Grotesk",sans-serif;color:#fff;margin-right:auto}
+.brand small{font:400 13px Inter,sans-serif;opacity:.8;margin-left:8px}
+.nav{display:flex;flex-wrap:wrap;gap:4px}
+.nav a{color:#fff;padding:9px 12px;border-radius:4px;font-size:14px;font-weight:500;min-height:40px;display:inline-flex;align-items:center}
+.nav a:hover{background:rgba(255,255,255,.14);text-decoration:none}
+.nav a.on{background:#fff;color:var(--strip)}
+main{max-width:1240px;margin:0 auto;padding:clamp(22px,3.5vw,44px) max(16px,4vw) 64px}
+.lede{color:var(--muted);max-width:68ch;margin:10px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:3px solid var(--ink);margin:22px 0 28px}
+.fig{padding:12px 16px 12px 0;border-bottom:1px solid var(--line)}
+.fig b{display:block;font:600 clamp(28px,3.4vw,40px)/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.fig span{color:var(--muted);font-size:14px}
+.panel{border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.zone{background:var(--zone);border-radius:6px;padding:16px 18px}
+.tl{padding:16px 18px 10px}
+.tl-head{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px}
+.lane{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr);gap:12px;align-items:center;min-height:46px;border-top:1px solid var(--line)}
+.lane-name{font-weight:600;font-size:14px}
+.track{position:relative;height:46px}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line)}
+.mk{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border:2px solid var(--bg);cursor:pointer;padding:0}
+.mk.v{border-radius:50%}
+.mk.i{border-radius:2px;transform:translate(-50%,-50%) rotate(45deg);width:13px;height:13px}
+.mk:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+.mk-lbl{position:absolute;top:calc(50% + 11px);transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:minmax(110px,180px) minmax(0,1fr);gap:12px;border-top:1px solid var(--line)}
+.axis .ticks{position:relative;height:24px}
+.axis .ticks span{position:absolute;top:4px;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+.tip{min-height:24px;font-size:14px;color:var(--muted);padding-top:6px}
+.fb{display:grid;grid-template-columns:minmax(120px,1.3fr) repeat(5,minmax(0,1fr));border-top:3px solid var(--ink)}
+.fb>div{padding:10px 8px;border-bottom:1px solid var(--line);min-height:52px;display:flex;align-items:center}
+.fb .hd{font:600 15px "Space Grotesk",sans-serif;min-height:0;padding:8px;flex-direction:column;align-items:flex-start;justify-content:flex-end}
+.fb .hd small{display:block;font:400 12px Inter,sans-serif;color:var(--muted)}
+.fb .pj{font-weight:600;font-size:14px;flex-direction:column;align-items:flex-start;justify-content:center}
+.fb .pj small{font-weight:400;color:var(--muted);font-size:12px}
+.fb .c{position:relative}
+.fb .c.hecho::after{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);background:color-mix(in srgb,var(--cobalt) 30%,transparent)}
+.fb .c.ahora::after{content:"";position:absolute;left:0;width:50%;top:50%;height:6px;transform:translateY(-50%);background:color-mix(in srgb,var(--cobalt) 30%,transparent)}
+.fb .c.ahora span{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--cobalt);color:#fff;font:600 12px Inter,sans-serif;padding:4px 8px;border-radius:3px;white-space:nowrap}
+.fbm{display:none;border-top:3px solid var(--ink)}
+.fbm-i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.fbm-i a{font-weight:600}
+.fbm-i small{color:var(--muted);font-size:13px}
+.seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.seg i{height:8px;border-radius:2px;background:var(--line)}
+.seg i.on{background:color-mix(in srgb,var(--cobalt) 35%,transparent)}
+.seg i.now{background:var(--cobalt)}
+.sigue{display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.sigue li{display:flex;gap:10px;align-items:baseline;padding:10px 14px;background:var(--zone);border-radius:6px;font-size:15px}
+.sigue b{font:600 13px Inter,sans-serif;color:var(--cobalt);white-space:nowrap;min-width:5.5em}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.toc button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;padding:6px 10px;font:500 13px Inter,sans-serif;cursor:pointer;min-height:36px}
+.toc button:hover{border-color:var(--cobalt);color:var(--cobalt)}
+.siglas{font-size:13px;color:var(--muted);margin-top:10px;max-width:none}
+.siglas b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden;color:var(--ink)}
+.card:hover{border-color:var(--cobalt);text-decoration:none}
+.card .ph{background:#fbf7da;aspect-ratio:5/3;overflow:hidden;display:grid;place-items:center}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.card p{margin:0;font-size:14px;color:var(--muted)}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:3px;border:1px solid currentColor;white-space:nowrap;line-height:1.5}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-bad{color:var(--bad)}.c-info{color:var(--info)}.c-off{color:var(--off)}.c-cob{color:var(--cobalt)}
+.b-ok{background:var(--ok)}.b-warn{background:var(--warn)}.b-bad{background:var(--bad)}.b-info{background:var(--info)}.b-off{background:var(--off)}.b-cob{background:var(--cobalt)}
+.ver{font:600 13px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.sec{margin-top:34px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:24px;align-items:start}
+.hero-ph{background:#fbf7da;border-radius:6px;overflow:hidden}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;font-size:15px;margin:14px 0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;border-bottom:2px solid var(--ink);padding:8px 10px 6px 0}
+td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.btn{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--cobalt);color:var(--cobalt);text-decoration:none}
+.btn:focus-visible{outline:2px solid var(--cobalt);outline-offset:1px}
+.btn.pri{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.hist{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.hist li{position:relative;padding:0 0 16px 20px}
+.hist li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--dot,var(--off));border:2px solid var(--bg)}
+.hist .h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.hist p{margin:4px 0 0;font-size:14px;color:var(--muted);max-width:75ch}
+.cama{border-top:3px solid var(--ink);padding-top:14px;margin-top:18px}
+.cama-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.md{max-width:80ch}
+.md h1{font-size:30px;margin:0 0 14px}
+.md h2{font-size:22px;margin:28px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.md h3{margin:20px 0 8px}
+.md table{display:block;overflow-x:auto}
+.md pre{background:var(--zone);padding:12px 14px;border-radius:4px;overflow-x:auto;font-size:13px}
+.md pre code{background:none;padding:0}
+.md blockquote{margin:12px 0;padding:6px 14px;border-left:3px solid var(--cobalt);background:var(--zone)}
+.md img{border-radius:6px;background:#fbf7da}
+.empty{color:var(--muted);padding:40px 0}
+.crumb{font-size:14px;margin-bottom:10px;color:var(--muted)}
+.dlg{position:fixed;inset:0;background:rgba(5,8,20,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dlg.open{display:flex}
+.dlg-box{background:var(--bg);border-radius:8px;width:min(1000px,100%);height:min(720px,92vh);display:flex;flex-direction:column;overflow:hidden}
+.dlg-h{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.dlg-h small{display:block;color:var(--muted);font-size:13px}
+.vp{position:relative;flex:1;background:var(--zone)}
+.vp canvas{position:absolute;inset:0;width:100%;height:100%}
+.vp-st{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:16px}
+@media(max-width:700px){.top{position:static}.brand small{display:none}.top .in{flex-wrap:wrap;padding-block:8px}.nav{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;margin-inline:-6px}.nav::-webkit-scrollbar{display:none}.nav a{flex:none}.kv{grid-template-columns:minmax(0,1fr);gap:0}.kv dt{margin-top:10px;font-size:13px}.fb-wrap{display:none}.fbm{display:block}h1{font-size:28px}}
+@media(max-width:760px){.two,.cama-g{grid-template-columns:minmax(0,1fr)}.lane,.axis{grid-template-columns:90px minmax(0,1fr)}.lane-name{font-size:13px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);text-align:left}.mk-lbl{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="./">
-        <span>AI CAD Bootcamp</span>
-        <small>Creality SPARKX i7</small>
-      </a>
-      <nav class="nav-links" id="navLinks">
-        <a class="nav-btn" href="./" data-route="home">Batches</a>
-        <a class="nav-btn" href="?doc=SYLLABUS.md" data-doc="SYLLABUS.md">Syllabus</a>
-        <a class="nav-btn" href="?doc=CALIBRACION.md" data-doc="CALIBRACION.md">Calibración</a>
-        <a class="nav-btn" href="?doc=CHEATSHEET.md" data-doc="CHEATSHEET.md">Cheat Sheet</a>
-        <div class="theme-switch" id="themeSwitch" role="group" aria-label="Tema visual">
-          <button class="theme-btn" type="button" data-theme-val="auto" title="Tema del sistema" aria-label="Tema del sistema">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          </button>
-          <button class="theme-btn" type="button" data-theme-val="light" title="Tema claro" aria-label="Tema claro">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          </button>
-          <button class="theme-btn" type="button" data-theme-val="dark" title="Tema oscuro" aria-label="Tema oscuro">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          </button>
-        </div>
-      </nav>
-    </div>
-  </header>
+<header class="top"><div class="in">
+  <a class="brand" href="#proyectos">AI CAD Bootcamp<small id="imp">Catálogo de fabricación</small></a>
+  <nav class="nav" id="nav">
+    <a href="#proyectos" data-r="proyectos">Proyectos</a>
+    <a href="#ordenes" data-r="ordenes">Órdenes</a>
+    <a href="#componentes" data-r="componentes">Biblioteca</a>
+    <a href="#doc-metodo" data-r="doc-metodo">Método</a>
+    <a href="#doc-calibracion" data-r="doc-calibracion">Taller</a>
+    <a href="#doc-syllabus" data-r="doc-syllabus">Aprendizaje</a>
+    <a href="#doc-cheatsheet" data-r="doc-cheatsheet">Cheat sheet</a>
+  </nav>
+</div></header>
+<main id="app"><p class="empty">Cargando catálogo…</p></main>
 
-  <main id="app">
-    <div class="empty-msg">Cargando...</div>
-  </main>
-
-  <div class="stl-modal" id="stlModal" role="dialog" aria-modal="true" aria-label="Visor 3D STL">
-    <div class="stl-modal-box">
-      <div class="stl-modal-header">
-        <div>
-          <strong id="stlModalTitle">Visor 3D</strong>
-          <div class="stl-modal-hint">Arrastrar: rotar · Rueda: zoom · Click der.: mover · Esc: cerrar</div>
-        </div>
-        <div class="doc-banner-actions">
-          <button class="btn" type="button" id="stlResetBtn">Centrar vista</button>
-          <button class="btn" type="button" id="stlCloseBtn">✕ Cerrar</button>
-        </div>
-      </div>
-      <div class="stl-viewport" id="stlViewport">
-        <div class="stl-status" id="stlStatus">Cargando visor 3D...</div>
-      </div>
-    </div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="dlg-box">
+    <div class="dlg-h"><div><strong id="dlgT">Visor 3D</strong><small>Arrastrar: rotar · rueda: zoom · botón derecho: mover · Esc: cerrar</small></div>
+      <div class="acts"><button class="btn" type="button" id="dlgReset">Centrar</button><button class="btn" type="button" id="dlgClose">Cerrar</button></div></div>
+    <div class="vp" id="vp"><div class="vp-st" id="vpSt">Cargando visor…</div></div>
   </div>
+</div>
 
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script>
-    const RAW_BASE = "https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/";
-    const GH_BLOB_BASE = "https://github.com/rauldiazsolis/ai-cad-bootcamp-peky/blob/main/";
-    const themeBtns = document.querySelectorAll(".theme-btn");
-    const savedTheme = localStorage.getItem("cad_theme") || "auto";
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/lib/marked.umd.js"></script>
+<script>
+{
+const REPO_BLOB = "https://github.com/rauldiazsolis/ai-cad-bootcamp-peky/blob/main/";
+const DOCS = { "doc-metodo": "METODO.md", "doc-calibracion": "taller/CALIBRACION.md", "doc-syllabus": "SYLLABUS.md", "doc-cheatsheet": "CHEATSHEET.md" };
+const app = document.getElementById("app");
+let CAT = null;
 
-    function applyTheme(val) {
-      document.documentElement.setAttribute("data-theme", val);
-      localStorage.setItem("cad_theme", val);
-      themeBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.themeVal === val));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const semver = (v) => v.split(".").map(Number);
+const cmpV = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+const fecha = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" }) : "sin fecha";
+
+/* Derivaciones: espejo de scripts/catalogo.py (estado_cama, estado_orden, contenido_orden, version_vigente) */
+const INACTIVOS = ["descartada", "obsoleta", "borrador"];
+const vigente = (vs) => vs.filter((v) => !INACTIVOS.includes(v.estado)).sort((a, b) => cmpV(b.version, a.version))[0];
+const estadoCama = (c) => { if (!c.intentos.length) return "pendiente"; const u = c.intentos[c.intentos.length - 1]; if (u.resultado !== "impreso") return "fallido"; const v = (u.validacion || {}).estado || "pendiente"; return v === "ok" ? "validado" : v === "ajustar" ? "ajustar" : "impreso"; };
+const estadoOrden = (o) => { const s = [...new Set(o.camas.map(estadoCama))]; return s.length === 1 ? s[0] : "en-curso"; };
+const contenidoOrden = (o) => { const m = new Map(); o.camas.forEach((c) => c.contenido.forEach((it) => { const k = [it.producto, it.pieza, it.componente, it.version].join("|"); m.has(k) ? (m.get(k).cantidad += it.cantidad) : m.set(k, { ...it }); })); return [...m.values()]; };
+const stlDe = (vs, version) => { const mm = semver(version).slice(0, 2).join("."); const v = [...vs].sort((a, b) => cmpV(b.version, a.version)).find((x) => semver(x.version).slice(0, 2).join(".") === mm && x.stl); return v ? v.stl : null; };
+
+const EST = {
+  pendiente: ["Pendiente", "warn"], fallido: ["Fallido", "bad"], impreso: ["Impreso · a validar", "info"], ajustar: ["Requiere ajuste", "warn"], validado: ["Validado", "ok"], "en-curso": ["En curso", "info"],
+  borrador: ["Borrador", "off"], publicada: ["Publicada", "cob"], "en-prueba": ["En prueba", "info"], validada: ["Validada", "ok"], descartada: ["Descartada", "bad"], obsoleta: ["Obsoleta", "off"]
+};
+const RES = { "rechazo-slicer": ["Rechazo del slicer", "bad"], "fallo-arranque": ["No arrancó", "bad"], "fallo-parcial": ["Quedó a medias", "warn"], impreso: ["Impreso", "ok"] };
+const VAL = { pendiente: ["Validación pendiente", "warn"], ok: ["Validación OK", "ok"], ajustar: ["Ajustar", "warn"] };
+const st = (k, map = EST) => { const [t, c] = map[k] || [k, "off"]; return `<span class="st c-${c}">${esc(t)}</span>`; };
+const btn3d = (stl, titulo) => stl ? `<button class="btn" type="button" data-3d="${esc(stl)}" data-t="${esc(titulo)}">Ver 3D</button>` : "";
+const btnStl = (stl, txt = "STL") => stl ? `<a class="btn" href="${esc(stl)}" download>${esc(txt)}</a>` : "";
+const ficha = (p) => p.scad.replace(/[^/]+$/, "README.md");
+
+function eventos() {
+  const ev = [];
+  CAT.productos.forEach((p) => p.versiones.forEach((v) => ev.push({ lane: p.id, fecha: v.fecha, tipo: "v", clase: (EST[v.estado] || ["", "off"])[1], txt: `${p.nombre} ${v.version}: ${v.estado}. ${v.motivo}`, lbl: v.version, href: "#p-" + p.id })));
+  CAT.ordenes.forEach((o) => o.camas.forEach((c) => c.intentos.forEach((it) => {
+    const pid = (c.contenido.find((x) => x.producto) || {}).producto;
+    if (pid && it.fecha) ev.push({ lane: pid, fecha: it.fecha, tipo: "i", clase: (RES[it.resultado] || ["", "off"])[1], txt: `${o.id}-${c.id} intento ${it.n}: ${(RES[it.resultado] || [it.resultado])[0]}. ${it.notas || ""}`, lbl: o.id, href: "#oi-" + o.id.slice(3) });
+  })));
+  return ev;
+}
+
+function lineaDeTiempo() {
+  const ev = eventos();
+  const ts = ev.map((e) => new Date(e.fecha + "T12:00:00").getTime());
+  const t0 = Math.min(...ts) - 864e5 * 0.5, t1 = Math.max(...ts) + 864e5 * 0.5;
+  const pos = (f) => ((new Date(f + "T12:00:00").getTime() - t0) / (t1 - t0)) * 100;
+  const dias = []; for (let t = Math.ceil(t0 / 864e5) * 864e5; t + 432e5 <= t1; t += 864e5) dias.push(new Date(t));
+  const lanes = CAT.productos.map((p) => {
+    const mios = ev.filter((e) => e.lane === p.id).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const usados = {};
+    const marks = mios.map((e) => { const k = e.fecha; const n = usados[k] = (usados[k] || 0) + 1; const off = (n - 1) * 14 - (mios.filter((x) => x.fecha === k).length - 1) * 7;
+      return `<button type="button" class="mk ${e.tipo} b-${e.clase}" style="left:calc(${pos(e.fecha)}% + ${off}px)" data-tip="${esc(e.txt)}" data-href="${e.href}" aria-label="${esc(e.txt)}"></button>`; }).join("");
+    return `<div class="lane"><a class="lane-name" href="#p-${esc(p.id)}">${esc(p.id)}</a><div class="track">${marks}</div></div>`;
+  }).join("");
+  const ticks = dias.map((d) => `<span style="left:${((d.getTime() + 432e5 - t0) / (t1 - t0)) * 100}%">${d.toLocaleDateString("es-AR", { day: "numeric", month: "short" })}</span>`).join("");
+  return `<div class="panel tl"><div class="tl-head"><h2 style="margin:0">Qué pasó, por producto</h2>
+    <div class="legend"><span><i class="b-cob" style="border-radius:50%"></i>Versión publicada</span><span><i class="b-ok" style="border-radius:50%"></i>Validada</span><span><i class="b-info" style="border-radius:50%"></i>En prueba</span><span><i class="b-bad" style="border-radius:50%"></i>Descartada</span><span><i class="b-off" style="border-radius:50%"></i>Obsoleta / borrador</span><span><i class="b-bad" style="transform:rotate(45deg)"></i>Intento fallido</span><span><i class="b-ok" style="transform:rotate(45deg)"></i>Intento impreso</span></div></div>
+    ${lanes}<div class="axis"><span></span><div class="ticks">${ticks}</div></div><div class="tip" id="tip">Tocá o pasá sobre una marca para ver qué pasó.</div></div>`;
+}
+
+const FASES = [["POC", "Proof of Concept", "prueba de concepto"], ["EVT", "Engineering Validation Test", "validación de ingeniería"], ["DVT", "Design Validation Test", "validación de diseño"], ["PVT", "Production Validation Test", "validación de producción"], ["MP", "Mass Production", "producción en serie"]];
+const faseActual = (pr) => pr.fases[pr.fases.length - 1];
+const fichaProyecto = (pr) => pr.carpeta + "/PROYECTO.md";
+const productosDe = (pr) => CAT.productos.filter((p) => p.proyecto === pr.id);
+const ordenesDe = (pr) => CAT.ordenes.filter((o) => (o.readme || "").startsWith(pr.carpeta + "/"));
+const imagenDe = (pr) => (productosDe(pr).find((p) => p.preview) || {}).preview;
+
+function tableroFases(proyectos, conSiglas) {
+  const head = `<div class="hd">Proyecto</div>` + FASES.map(([f, , es]) => `<div class="hd">${f}<small>${es}</small></div>`).join("");
+  const filas = proyectos.map((pr) => { const i = FASES.findIndex(([f]) => f === faseActual(pr).fase);
+    return `<div class="pj"><a href="#pr-${esc(pr.id)}">${esc(pr.id)}</a><small>${esc(pr.tipo)}</small></div>` + FASES.map(([f], k) =>
+      `<div class="c ${k < i ? "hecho" : k === i ? "ahora" : ""}" title="${k === i ? esc(f + " desde " + faseActual(pr).desde + ": " + faseActual(pr).evidencia) : ""}">${k === i ? `<span>${f} · ${esc(new Date(faseActual(pr).desde + "T12:00:00").toLocaleDateString("es-AR", { day: "numeric", month: "short" }))}</span>` : ""}</div>`).join(""); }).join("");
+  const siglas = conSiglas ? `<p class="siglas">${FASES.map(([f, en, es]) => `<b>${f}</b> ${en} (${es})`).join(" · ")}. Siglas de la industria del hardware; no están estandarizadas (algunas fuentes dicen <i>Verification</i>). Referencias: <a href="https://formlabs.com/blog/validation-testing-product-development-poc-evt-dvt-pvt-mp/">Formlabs</a> · <a href="https://www.fictiv.com/?p=1151">Fictiv</a> · criterio de salida de cada fase en <a href="#doc-metodo">Método §3</a>.</p>` : "";
+  const movil = proyectos.map((pr) => { const i = FASES.findIndex(([f]) => f === faseActual(pr).fase); const [f, , es] = FASES[i];
+    return `<div class="fbm-i"><a href="#pr-${esc(pr.id)}">${esc(pr.id)}</a><small>${esc(pr.tipo)}</small><div class="seg">${FASES.map((x, k) => `<i class="${k < i ? "on" : k === i ? "now" : ""}" title="${x[0]}"></i>`).join("")}</div><small style="grid-column:1/-1"><b style="color:var(--ink)">${f}</b> ${esc(es)} · desde ${esc(fecha(faseActual(pr).desde))}</small></div>`; }).join("");
+  return `<div class="scroll fb-wrap"><div class="fb" style="min-width:620px">${head}${filas}</div></div><div class="fbm">${movil}</div>${siglas}`;
+}
+
+// Una línea de contenido sigue vigente si su MAJOR.MINOR coincide con la versión vigente (un PATCH posterior no la vuelve vieja)
+function lineaVigente(it) {
+  let vs;
+  if (it.componente) vs = (CAT.componentes.find((c) => c.id === it.componente) || {}).versiones;
+  else { const p = CAT.productos.find((x) => x.id === it.producto); if (!p) return false; vs = it.pieza ? (p.piezas.find((z) => z.id === it.pieza) || {}).versiones : p.versiones; }
+  const v = vs && vigente(vs); return !!v && semver(v.version).slice(0, 2).join(".") === semver(it.version).slice(0, 2).join(".");
+}
+
+function queSigue() {
+  const items = [];
+  CAT.ordenes.forEach((o) => o.camas.forEach((c) => {
+    const e = estadoCama(c), cid = `${o.id}-${c.id}`, href = "#oi-" + o.id.slice(3);
+    if (!c.contenido.filter((it) => it.producto).every(lineaVigente)) return; // superada por una versión posterior
+    if (e === "pendiente" && c.stl) items.push(`<li><b>Imprimir</b><span><a href="${href}">${esc(cid)}</a> · ${esc(o.titulo)}</span></li>`);
+    if (e === "fallido") items.push(`<li><b>Revisar</b><span><a href="${href}">${esc(cid)}</a> · último intento fallido</span></li>`);
+    const u = c.intentos[c.intentos.length - 1];
+    if (u && (u.validacion || {}).estado === "pendiente") items.push(`<li><b>Validar</b><span><a href="${href}">${esc(cid)}</a> · ${esc(u.validacion.notas || o.objetivo)}</span></li>`);
+  }));
+  return items.length ? `<section class="sec" style="margin-top:22px"><h2>Qué sigue</h2><ul class="sigue">${items.join("")}</ul></section>` : "";
+}
+
+function verProyectos() {
+  const ords = CAT.ordenes.map(estadoOrden);
+  const pend = ords.filter((e) => e === "pendiente").length;
+  const vals = CAT.ordenes.flatMap((o) => o.camas.flatMap((c) => c.intentos)).filter((i) => (i.validacion || {}).estado === "pendiente").length;
+  const enEVT = CAT.proyectos.filter((p) => faseActual(p).fase === "EVT").length;
+  const titulo = `${CAT.proyectos.length} proyectos, ${enEVT} en validación de ingeniería: ${pend} ${pend === 1 ? "orden espera" : "órdenes esperan"} impresión`;
+  const cards = CAT.proyectos.map((pr) => { const img = imagenDe(pr); const n = productosDe(pr).length;
+    return `<a class="card" href="#pr-${esc(pr.id)}"><div class="ph">${img ? `<img src="${esc(img)}" alt="${esc(pr.nombre)}" loading="lazy">` : `<span style="font:600 22px 'Space Grotesk',sans-serif;color:#7a6a00">${CAT.componentes.length} componentes</span>`}</div>
+      <div class="bd"><div class="meta"><span class="st c-cob">${esc(faseActual(pr).fase)}</span><span>${esc(pr.tipo)}</span>${n ? `<span>· ${n} ${n === 1 ? "producto" : "productos"}</span>` : ""}</div>
+      <h3>${esc(pr.nombre)}</h3><p>${esc(pr.objetivo)}</p></div></a>`; }).join("");
+  app.innerHTML = `<h1>${esc(titulo)}</h1>
+    <p class="lede">Cada proyecto avanza por fases, de la prueba de concepto a la producción, y cada fase se cierra con una validación. ${vals ? `${vals} ${vals === 1 ? "pieza impresa espera" : "piezas impresas esperan"} su prueba.` : ""}</p>
+    ${queSigue()}
+    <section class="sec" style="margin-top:28px"><h2>En qué fase está cada proyecto</h2>${tableroFases(CAT.proyectos, true)}</section>
+    <section class="sec">${lineaDeTiempo()}</section>
+    <section class="sec"><h2>Proyectos</h2><div class="grid">${cards}</div></section>`;
+  const tip = document.getElementById("tip");
+  app.querySelectorAll(".mk").forEach((m) => { const show = () => (tip.textContent = m.dataset.tip); m.addEventListener("mouseenter", show); m.addEventListener("focus", show); m.addEventListener("click", () => (location.hash = m.dataset.href.slice(1))); });
+}
+
+async function verProyecto(id) {
+  const pr = CAT.proyectos.find((x) => x.id === id); if (!pr) return noHay();
+  const prods = productosDe(pr).map((p) => { const v = vigente(p.versiones);
+    return `<a class="card" href="#p-${esc(p.id)}"><div class="ph">${p.preview ? `<img src="${esc(p.preview)}" alt="${esc(p.nombre)}" loading="lazy">` : ""}</div><div class="bd"><div class="meta"><span class="ver">${v ? "v" + esc(v.version) : "—"}</span>${v ? st(v.estado) : ""}</div><h3>${esc(p.nombre)}</h3></div></a>`; }).join("");
+  const imps = (pr.importados || []).map((i) => `<tr><td><code>${esc(i.ruta.slice(pr.carpeta.length + 1))}</code></td><td><code>${esc(i.origen)}</code></td><td class="ver">${esc(i.version)}</td><td>${fecha(i.fecha)}</td></tr>`).join("");
+  const cands = (pr.candidatos || []).map((c) => `<li><code>${esc(c.ruta.slice(pr.carpeta.length + 1))}</code>: ${esc(c.motivo)}${c.publicado_como ? ` <b>Publicado como ${esc(c.publicado_como)}</b>` : ""}</li>`).join("");
+  const ords = ordenesDe(pr).map((o) => `<tr><td class="n" style="text-align:left"><a href="#oi-${o.id.slice(3)}">${esc(o.id)}</a></td><td>${esc(o.titulo)}</td><td>${st(estadoOrden(o))}</td></tr>`).join("");
+  const hist = [...pr.fases].reverse().map((f) => `<li style="--dot:var(--cobalt)"><div class="h"><b>${esc(f.fase)}</b><span style="color:var(--muted);font-size:13px">desde ${fecha(f.desde)}</span></div><p>${esc(f.evidencia)}</p></li>`).join("");
+  app.innerHTML = `<div class="crumb"><a href="#proyectos">Proyectos</a> / ${esc(pr.id)}</div>
+    <h1>${esc(pr.nombre)}</h1><p class="lede">${esc(pr.objetivo)}</p>
+    <section class="sec" style="margin-top:18px">${tableroFases([pr], false)}</section>
+    ${prods ? `<section class="sec"><h2>Productos</h2><div class="grid">${prods}</div></section>` : ""}
+    ${pr.tipo === "biblioteca" ? `<section class="sec"><h2>Componentes</h2><p class="lede">${CAT.componentes.length} componentes publicados. <a href="#componentes">Ver la biblioteca</a>.</p></section>` : ""}
+    <div class="two sec"><section><h2>Fases</h2><ul class="hist">${hist}</ul></section>
+      <section><h2>Órdenes de impresión</h2>${ords ? `<div class="scroll"><table class="stack"><thead><tr><th>Orden</th><th>Título</th><th>Estado</th></tr></thead><tbody>${ords}</tbody></table></div>` : `<p class="lede">Sin órdenes.</p>`}</section></div>
+    ${imps ? `<section class="sec"><h2>Componentes importados</h2><p class="lede">Copias propias del proyecto, con su origen. No dependen de lib/ en vivo.</p><div class="scroll"><table class="stack"><thead><tr><th>Copia</th><th>Origen</th><th>Versión</th><th>Importado</th></tr></thead><tbody>${imps}</tbody></table></div></section>` : ""}
+    ${cands ? `<section class="sec"><h2>Candidatos a lib/</h2><ul>${cands}</ul></section>` : ""}
+    <section class="sec"><h2>Requisitos, criterio de salida y decisiones</h2><div class="md" id="prMd"><p class="empty">Cargando…</p></div></section>`;
+  document.getElementById("prMd").innerHTML = (await readmeSinBloque(fichaProyecto(pr))).replace(/<h1[\s\S]*?<\/h1>/, "") || "";
+}
+
+function verCatalogo() {
+  const ords = CAT.ordenes.map(estadoOrden);
+  const pend = ords.filter((e) => e === "pendiente").length;
+  const vals = CAT.ordenes.flatMap((o) => o.camas.flatMap((c) => c.intentos)).filter((i) => (i.validacion || {}).estado === "pendiente").length;
+  const titulo = `${pend} ${pend === 1 ? "orden espera" : "órdenes esperan"} impresión y ${vals} ${vals === 1 ? "pieza espera" : "piezas esperan"} validación`;
+  const cards = CAT.productos.map((p) => { const v = vigente(p.versiones); const b = p.versiones.filter((x) => x.estado === "borrador").map((x) => x.version);
+    return `<a class="card" href="#p-${esc(p.id)}"><div class="ph">${p.preview ? `<img src="${esc(p.preview)}" alt="${esc(p.nombre)}" loading="lazy">` : ""}</div>
+      <div class="bd"><div class="meta"><span class="ver">${v ? "v" + esc(v.version) : "—"}</span>${v ? st(v.estado) : ""}<span>${esc(p.tipo)}</span>${b.length ? `<span>· borrador ${esc(b.join(", "))}</span>` : ""}</div>
+      <h3>${esc(p.nombre)}</h3><p>${esc(p.descripcion)}</p></div></a>`; }).join("");
+  app.innerHTML = `<h1>${esc(titulo)}</h1>
+    <p class="lede">Productos diseñados en OpenSCAD, versionados con SemVer físico y fabricados por órdenes de impresión. Cada dato sale de <code>catalogo.json</code>.</p>
+    <div class="figs"><div class="fig"><b>${CAT.productos.length}</b><span>productos</span></div><div class="fig"><b>${CAT.componentes.length}</b><span>componentes en lib/</span></div>
+      <div class="fig"><b>${CAT.ordenes.length}</b><span>órdenes de impresión</span></div><div class="fig"><b>${CAT.ordenes.flatMap((o) => o.camas.flatMap((c) => c.intentos)).length}</b><span>intentos registrados</span></div></div>
+    ${lineaDeTiempo()}
+    <section class="sec"><h2>Productos</h2><div class="grid">${cards}</div></section>`;
+  const tip = document.getElementById("tip");
+  app.querySelectorAll(".mk").forEach((m) => { const show = () => (tip.textContent = m.dataset.tip); m.addEventListener("mouseenter", show); m.addEventListener("focus", show); m.addEventListener("click", () => (location.hash = m.dataset.href.slice(1))); });
+}
+
+function tablaContenido(items) {
+  return `<div class="scroll"><table class="stack"><thead><tr><th>Cant.</th><th>Elemento</th><th>Versión</th><th></th></tr></thead><tbody>${items.map((it) => {
+    let nombre, stl;
+    if (it.componente) { const c = CAT.componentes.find((x) => x.id === it.componente); nombre = `componente <code>${esc(it.componente)}</code>`; stl = c && stlDe(c.versiones, it.version); }
+    else { const p = CAT.productos.find((x) => x.id === it.producto); nombre = `<a href="#p-${esc(it.producto)}">${esc(it.producto)}</a>${it.pieza ? " / " + esc(it.pieza) : " (producto completo)"}`; const pz = it.pieza && p.piezas.find((x) => x.id === it.pieza); stl = pz && stlDe(pz.versiones, it.version); }
+    return `<tr><td class="n">${it.cantidad}×</td><td>${nombre}</td><td class="ver">${esc(it.version)}</td><td><div class="acts">${btn3d(stl, (it.pieza || it.componente) + " " + it.version)}</div></td></tr>`; }).join("")}</tbody></table></div>`;
+}
+
+async function readmeSinBloque(ruta) {
+  try { const r = await fetch(ruta); if (!r.ok) return ""; let t = await r.text();
+    t = t.replace(/(##[^\n]*\n\s*)?<!-- catalogo:inicio[\s\S]*?<!-- catalogo:fin -->\s*$/, "").replace(/<!-- catalogo:inicio[\s\S]*?<!-- catalogo:fin -->/, ""); return md(t, ruta); } catch { return ""; }
+}
+function md(texto, ruta) {
+  const base = ruta.includes("/") ? ruta.slice(0, ruta.lastIndexOf("/") + 1) : "";
+  const rel = (u) => (/^(https?:|mailto:|#|\/)/.test(u) ? u : base + u);
+  const html = window.marked ? marked.parse(texto, { gfm: true }) : `<pre>${esc(texto)}</pre>`;
+  const d = document.createElement("div"); d.innerHTML = html;
+  d.querySelectorAll("img").forEach((i) => i.setAttribute("src", rel(i.getAttribute("src"))));
+  d.querySelectorAll("a[href]").forEach((a) => { const h = a.getAttribute("href"); if (/\.(md)$/.test(h) && !/^https?:/.test(h)) a.setAttribute("href", rutaAHash(rel(h)) || REPO_BLOB + rel(h)); else if (!/^(https?:|#)/.test(h)) a.setAttribute("href", rel(h)); });
+  d.querySelectorAll("script,iframe,object").forEach((n) => n.remove());
+  return d.innerHTML;
+}
+function rutaAHash(r) {
+  r = r.replace(/(^|\/)\.\//g, "$1"); while (/[^/]+\/\.\.\//.test(r)) r = r.replace(/[^/]+\/\.\.\//, "");
+  const doc = Object.entries(DOCS).find(([, f]) => f === r); if (doc) return "#" + doc[0];
+  const p = CAT.productos.find((x) => ficha(x) === r); if (p) return "#p-" + p.id;
+  const pj = CAT.proyectos.find((x) => fichaProyecto(x) === r); if (pj) return "#pr-" + pj.id;
+  const o = CAT.ordenes.find((x) => x.readme === r); if (o) return "#oi-" + o.id.slice(3);
+  return null;
+}
+
+async function verProducto(id) {
+  const p = CAT.productos.find((x) => x.id === id); if (!p) return noHay();
+  const v = vigente(p.versiones);
+  const piezas = p.piezas.map((pz) => { const u = pz.versiones[pz.versiones.length - 1]; return `<tr><td>${esc(pz.nombre)}<br><code>${esc(pz.id)}</code></td><td class="ver">${esc(u.version)}</td><td>${st(u.estado)}</td><td><div class="acts">${btn3d(u.stl, pz.nombre + " " + u.version)}${btnStl(u.stl)}</div></td></tr>`; }).join("");
+  const hist = [...p.versiones].reverse().map((x) => `<li style="--dot:var(--${{ ok: "ok", bad: "bad", info: "info", warn: "warn", cob: "cobalt" }[(EST[x.estado] || ["", "off"])[1]] || "off"})"><div class="h"><span class="ver">${esc(x.version)}</span>${st(x.estado)}<span style="color:var(--muted);font-size:13px">${fecha(x.fecha)}</span></div><p>${esc(x.motivo)}</p></li>`).join("");
+  const ords = CAT.ordenes.filter((o) => contenidoOrden(o).some((it) => it.producto === id)).map((o) => `<tr><td class="n" style="text-align:left"><a href="#oi-${o.id.slice(3)}">${esc(o.id)}</a></td><td>${esc(o.titulo)}</td><td>${st(estadoOrden(o))}</td></tr>`).join("");
+  app.innerHTML = `<div class="crumb"><a href="#proyectos">Proyectos</a> / <a href="#pr-${esc(p.proyecto)}">${esc(p.proyecto)}</a> / ${esc(p.id)}</div>
+    <div class="two"><div><h1>${esc(p.nombre)}</h1><p class="lede">${esc(p.descripcion)}</p>
+      <dl class="kv"><dt>Versión vigente</dt><dd><span class="ver">${v ? esc(v.version) : "—"}</span> ${v ? st(v.estado) : ""}</dd><dt>Tipo</dt><dd>${esc(p.tipo)}</dd>
+      <dt>Fuente</dt><dd><a href="${REPO_BLOB + esc(p.scad)}">${esc(p.scad)}</a></dd>${p.notas ? `<dt>Notas</dt><dd>${esc(p.notas)}</dd>` : ""}</dl></div>
+      <div class="hero-ph">${p.preview ? `<img src="${esc(p.preview)}" alt="Vista de ensamble de ${esc(p.nombre)}">` : ""}</div></div>
+    <section class="sec"><h2>Piezas</h2><div class="scroll"><table class="stack"><thead><tr><th>Pieza</th><th>Versión</th><th>Estado</th><th>Archivos</th></tr></thead><tbody>${piezas}</tbody></table></div></section>
+    <div class="two sec"><section><h2>Historial de versiones</h2><ul class="hist">${hist}</ul></section>
+      <section><h2>Órdenes de impresión</h2>${ords ? `<div class="scroll"><table class="stack"><thead><tr><th>Orden</th><th>Título</th><th>Estado</th></tr></thead><tbody>${ords}</tbody></table></div>` : `<p class="lede">Sin órdenes todavía.</p>`}</section></div>
+    <section class="sec"><h2>Ficha técnica</h2><div class="md" id="fichaMd"><p class="empty">Cargando ficha…</p></div></section>`;
+  document.getElementById("fichaMd").innerHTML = (await readmeSinBloque(ficha(p))).replace(/<h1[\s\S]*?<\/h1>/, "") || `<p class="lede">Sin ficha.</p>`;
+}
+
+function verOrdenes() {
+  const filas = [...CAT.ordenes].reverse().map((o) => `<tr><td class="n" style="text-align:left"><a href="#oi-${o.id.slice(3)}"><b>${esc(o.id)}</b></a></td><td>${esc(o.titulo)}<br><span style="color:var(--muted);font-size:13px">${esc(o.objetivo)}</span></td><td>${o.camas.map((c) => `${esc(c.id)}: ${esc(c.perfil)}`).join("<br>")}</td><td>${st(estadoOrden(o))}</td></tr>`).join("");
+  app.innerHTML = `<h1>Órdenes de impresión</h1><p class="lede">Una orden dice qué se fabrica y para qué; cada cama es un STL, un material y una impresora. El estado sale de los intentos registrados.</p>
+    <div class="scroll sec"><table class="stack"><thead><tr><th>Orden</th><th>Qué y para qué</th><th>Camas</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+}
+
+async function verOrden(n) {
+  const o = CAT.ordenes.find((x) => x.id === "OI-" + n); if (!o) return noHay();
+  const imp = Object.fromEntries(CAT.impresoras.map((i) => [i.id, i]));
+  const camas = o.camas.map((c) => { const e = c.estimado || {}; const rango = (r, u) => r ? (r[0] === r[1] ? r[0] : r[0] + "–" + r[1]) + " " + u : null;
+    const est = [rango(e.gramos, "g"), rango(e.minutos, "min")].filter(Boolean).join(" · ") || "—";
+    const ints = c.intentos.length ? `<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Fecha</th><th>Resultado</th><th>Validación</th><th>Notas</th></tr></thead><tbody>${c.intentos.map((it) => `<tr><td class="n">${it.n}</td><td>${fecha(it.fecha)}</td><td>${st(it.resultado, RES)}</td><td>${it.validacion ? st(it.validacion.estado, VAL) + (it.validacion.notas ? `<br><span style="font-size:13px;color:var(--muted)">${esc(it.validacion.notas)}</span>` : "") : "—"}</td><td>${esc(it.notas || "")}</td></tr>`).join("")}</tbody></table></div>` : `<p class="lede">Sin intentos registrados.</p>`;
+    return `<div class="cama"><div class="tl-head"><h2 style="margin:0">Cama ${esc(c.id)} · <code>${esc(o.id)}-${esc(c.id)}</code></h2>${st(estadoCama(c))}</div>
+      <div class="cama-g"><div><dl class="kv"><dt>Impresora</dt><dd>${esc((imp[c.impresora] || {}).nombre || c.impresora)}</dd><dt>Perfil</dt><dd><code>${esc(c.perfil)}</code></dd><dt>Estimado</dt><dd>${esc(est)}</dd></dl>
+        <div class="acts">${btn3d(c.stl, o.id + "-" + c.id)}${btnStl(c.stl, "STL de la cama")}${c["3mf"] ? `<a class="btn pri" href="${esc(c["3mf"])}" download>Proyecto 3MF</a>` : ""}</div>
+        <h3 style="margin-top:18px">Contenido</h3>${tablaContenido(c.contenido)}</div>
+        <div>${c.preview ? `<img class="hero-ph" src="${esc(c.preview)}" alt="Vista previa de la cama ${esc(c.id)}">` : ""}<h3 style="margin-top:16px">Intentos</h3>${ints}</div></div></div>`; }).join("");
+  app.innerHTML = `<div class="crumb"><a href="#ordenes">Órdenes</a> / ${esc(o.id)}</div><h1>${esc(o.id)} · ${esc(o.titulo)}</h1>
+    <p class="lede"><b>Objetivo:</b> ${esc(o.objetivo)}</p>${o.notas ? `<div class="zone sec" style="margin-top:14px">${esc(o.notas)}</div>` : ""}${camas}
+    <section class="sec"><h2>Instrucciones para el operador</h2><div class="md" id="ordMd"><p class="empty">Cargando…</p></div></section>`;
+  document.getElementById("ordMd").innerHTML = o.readme ? (await readmeSinBloque(o.readme)).replace(/<h1[\s\S]*?<\/h1>/, "").replace(/<p><img[^>]*><\/p>/, "") : "";
+}
+
+function verComponentes() {
+  const cats = [...new Set(CAT.componentes.map((c) => c.categoria))];
+  const lib = CAT.proyectos.find((x) => x.tipo === "biblioteca");
+  const cands = CAT.proyectos.flatMap((pr) => (pr.candidatos || []).map((c) => `<li><code>${esc(c.ruta)}</code> (${esc(pr.id)}): ${esc(c.motivo)}</li>`)).join("");
+  app.innerHTML = `<h1>Biblioteca de componentes</h1><p class="lede">Plantillas versionadas que los proyectos <b>importan</b> (copian con su origen) y adaptan; ningún proyecto usa <code>lib/</code> en vivo.${lib ? ` Proyecto <a href="#pr-${esc(lib.id)}">${esc(lib.id)}</a> en fase <b>${esc(faseActual(lib).fase)}</b>.` : ""}</p>` +
+    (cands ? `<section class="sec"><h2>Candidatos propuestos por proyectos</h2><ul>${cands}</ul></section>` : "") +
+    cats.map((k) => `<section class="sec"><h2>${esc(k)}</h2><div class="scroll"><table class="stack"><thead><tr><th>Componente</th><th>Versión</th><th>Estado</th><th>Fuente</th><th>Archivos</th></tr></thead><tbody>${CAT.componentes.filter((c) => c.categoria === k).map((c) => { const u = c.versiones[c.versiones.length - 1];
+      return `<tr><td>${esc(c.nombre)}<br><code>${esc(c.id)}</code></td><td class="ver">${esc(u.version)}</td><td>${st(u.estado)}</td><td><a href="${REPO_BLOB + esc(c.scad)}">${esc(c.scad.split("/").pop())}</a></td><td><div class="acts">${btn3d(u.stl, c.id + " " + u.version)}${btnStl(u.stl)}</div></td></tr>`; }).join("")}</tbody></table></div></section>`).join("");
+}
+
+async function verDoc(key) {
+  const ruta = DOCS[key];
+  app.innerHTML = `<div class="md"><p class="empty">Cargando ${esc(ruta)}…</p></div>`;
+  try { const r = await fetch(ruta); if (!r.ok) throw new Error(r.status);
+    app.innerHTML = `<nav class="toc" id="toc" aria-label="Secciones"></nav><article class="md">${md(await r.text(), ruta)}</article>`;
+    const hs = [...app.querySelectorAll(".md h2")];
+    const toc = document.getElementById("toc");
+    if (hs.length > 3) { toc.innerHTML = hs.map((h, i) => `<button type="button" data-i="${i}">${esc(h.textContent.replace(/\s*\(objetivo\)/, ""))}</button>`).join("");
+      toc.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) hs[+b.dataset.i].scrollIntoView({ behavior: "smooth", block: "start" }); }); }
+    else toc.remove(); }
+  catch (e) { app.innerHTML = `<p class="empty">No se pudo cargar ${esc(ruta)}.</p>`; }
+}
+
+function noHay() { app.innerHTML = `<p class="empty">No existe esa página. <a href="#proyectos">Volver a proyectos</a></p>`; }
+
+function router() {
+  const h = decodeURIComponent(location.hash.slice(1)) || "proyectos";
+  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("on", h === a.dataset.r || ((h.startsWith("p-") || h.startsWith("pr-") || h === "catalogo") && a.dataset.r === "proyectos") || (h.startsWith("oi-") && a.dataset.r === "ordenes")));
+  window.scrollTo(0, 0);
+  if (h === "proyectos") verProyectos();
+  else if (h === "catalogo") verCatalogo();
+  else if (h.startsWith("pr-")) verProyecto(h.slice(3));
+  else if (h === "ordenes") verOrdenes();
+  else if (h === "componentes") verComponentes();
+  else if (h.startsWith("p-")) verProducto(h.slice(2));
+  else if (h.startsWith("oi-")) verOrden(h.slice(3));
+  else if (DOCS[h]) verDoc(h);
+  else noHay();
+}
+
+/* Visor 3D (three.js desde jsDelivr, se carga al primer uso) */
+const dlg = document.getElementById("dlg"), vp = document.getElementById("vp"), vpSt = document.getElementById("vpSt");
+let visor = null;
+const cerrar = () => dlg.classList.remove("open");
+document.getElementById("dlgClose").addEventListener("click", cerrar);
+dlg.addEventListener("click", (e) => { if (e.target === dlg) cerrar(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
+async function abrir3d(url, titulo) {
+  document.getElementById("dlgT").textContent = titulo; dlg.classList.add("open"); vpSt.style.display = "grid"; vpSt.textContent = "Cargando modelo…";
+  try {
+    if (!visor) {
+      const THREE = await import("three"); const { OrbitControls } = await import("three/addons/controls/OrbitControls.js"); const { STLLoader } = await import("three/addons/loaders/STLLoader.js");
+      const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, 0.1, 5000), rnd = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      rnd.setPixelRatio(Math.min(devicePixelRatio, 2)); vp.appendChild(rnd.domElement);
+      const ctl = new OrbitControls(cam, rnd.domElement); ctl.enableDamping = true;
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x8899bb, 1.1)); const d = new THREE.DirectionalLight(0xffffff, 1.4); d.position.set(1, 2, 1.5); scene.add(d);
+      let mesh = null, grid = null, dist = 150;
+      const ajustar = () => { const w = vp.clientWidth, h = vp.clientHeight; rnd.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+      const centrar = () => { cam.position.set(dist * 0.7, dist * 0.6, dist * 0.8); ctl.target.set(0, 0, 0); ctl.update(); };
+      const ro = new ResizeObserver(ajustar); ro.observe(vp);
+      document.getElementById("dlgReset").addEventListener("click", centrar);
+      (function loop() { requestAnimationFrame(loop); if (dlg.classList.contains("open")) { ctl.update(); rnd.render(scene, cam); } })();
+      visor = { cargar: (u) => new Promise((ok, mal) => new STLLoader().load(u, (g) => {
+        if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); } if (grid) scene.remove(grid);
+        g.rotateX(-Math.PI / 2); g.computeBoundingBox(); const c = new THREE.Vector3(); g.boundingBox.getCenter(c); g.translate(-c.x, -g.boundingBox.min.y, -c.z); g.computeVertexNormals();
+        const s = new THREE.Vector3(); g.boundingBox.getSize(s); dist = Math.max(s.x, s.y, s.z) * 1.6;
+        mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.5, metalness: 0.05 })); scene.add(mesh);
+        grid = new THREE.GridHelper(Math.ceil(Math.max(s.x, s.z) / 10 + 2) * 10, Math.ceil(Math.max(s.x, s.z) / 10 + 2), 0x1240e0, 0x9aa6c8); grid.material.opacity = 0.35; grid.material.transparent = true; scene.add(grid);
+        ajustar(); centrar(); ok(); }, undefined, mal)) };
     }
+    await visor.cargar(url); vpSt.style.display = "none";
+  } catch (e) { vpSt.textContent = "No se pudo abrir el visor 3D (" + (e.message || e) + "). El STL se puede descargar igual."; }
+}
+app.addEventListener("click", (e) => { const b = e.target.closest("[data-3d]"); if (b) abrir3d(b.dataset["3d"], b.dataset.t); });
 
-    applyTheme(savedTheme);
-    themeBtns.forEach((btn) => btn.addEventListener("click", () => applyTheme(btn.dataset.themeVal)));
-
-    const params = new URLSearchParams(window.location.search);
-    const docPath = params.get("doc");
-
-    function setActiveNav() {
-      document.querySelectorAll(".nav-btn").forEach((el) => {
-        const isDoc = docPath && el.dataset.doc === docPath;
-        const isHome = !docPath && el.dataset.route === "home";
-        el.classList.toggle("active", Boolean(isDoc || isHome));
-      });
-    }
-
-    function estadoBadge(estado) {
-      const labels = {
-        pendiente: "Pendiente de impresión",
-        impreso: "Impreso · En QA",
-        aprobado: "Aprobado"
-      };
-      return `<span class="badge badge-${estado}">${labels[estado] || estado}</span>`;
-    }
-
-    function resolveRelPath(baseFile, relUrl) {
-      if (/^(https?:|mailto:|#)/i.test(relUrl)) return relUrl;
-      const dir = baseFile.includes("/") ? baseFile.slice(0, baseFile.lastIndexOf("/") + 1) : "";
-      const clean = relUrl.replace(/^\.\//, "");
-      return dir + clean;
-    }
-
-    async function renderHome() {
-      const app = document.getElementById("app");
-      const [batchesRes, syllabusRes] = await Promise.all([
-        fetch("batches.json?t=" + Date.now()),
-        fetch("SYLLABUS.md?t=" + Date.now()).catch(() => null)
-      ]);
-      const data = await batchesRes.json();
-
-      let progressText = "Progreso del curso";
-      let pct = 0;
-      if (syllabusRes && syllabusRes.ok) {
-        const md = await syllabusRes.text();
-        const done = (md.match(/^- \[x\]/gm) || []).length;
-        const todo = (md.match(/^- \[ \]/gm) || []).length;
-        const total = done + todo;
-        pct = total ? Math.round((done / total) * 100) : 0;
-        progressText = `Avance del Syllabus: ${done}/${total} hitos (${pct}%)`;
-      }
-
-      const cards = data.batches.map((b) => `
-        <article class="card">
-          <a href="?doc=${encodeURIComponent(b.readme)}">
-            <img class="card-thumb" src="${b.thumbnail}" alt="${b.titulo}" loading="lazy">
-          </a>
-          <div class="card-body">
-            <div class="card-meta">
-              <span>${b.modulo}</span>
-              ${estadoBadge(b.estado)}
-            </div>
-            <h2><a href="?doc=${encodeURIComponent(b.readme)}">${b.titulo}</a></h2>
-            <p>${b.descripcion}</p>
-            <div class="card-est">${b.estimado}</div>
-            <div class="card-actions">
-              <a class="btn btn-primary" href="?doc=${encodeURIComponent(b.readme)}">Ver Instrucciones / QA</a>
-              ${b.stl ? `<a class="btn" href="${RAW_BASE + b.stl}" download>Descargar STL</a>` : ""}
-              ${b.scad ? `<a class="btn" href="${GH_BLOB_BASE + b.scad}" target="_blank" rel="noopener">Ver código (.scad)</a>` : ""}
-            </div>
-          </div>
-        </article>
-      `).join("");
-
-      app.innerHTML = `
-        <section class="progress-bar-box">
-          <div>
-            <strong>${progressText}</strong>
-            <div style="font-size:0.85rem;color:var(--muted)">${data.impresora}</div>
-          </div>
-          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-        </section>
-        <section class="grid">${cards}</section>
-      `;
-    }
-
-    async function renderDoc(path) {
-      const app = document.getElementById("app");
-      const [mdRes, batchesRes] = await Promise.all([
-        fetch(path + "?t=" + Date.now()),
-        fetch("batches.json?t=" + Date.now()).catch(() => null)
-      ]);
-
-      if (!mdRes.ok) {
-        app.innerHTML = `<div class="empty-msg">No se pudo cargar <code>${path}</code>. <a href="./">Volver al índice</a></div>`;
-        return;
-      }
-
-      const mdText = await mdRes.text();
-      let batchMeta = null;
-      let allBatches = [];
-      if (batchesRes && batchesRes.ok) {
-        const bData = await batchesRes.json();
-        allBatches = bData.batches || [];
-        batchMeta = allBatches.find((b) => b.readme === path) || null;
-      }
-
-      const renderer = new marked.Renderer();
-      const origImage = renderer.image.bind(renderer);
-      renderer.image = (href, title, text) => {
-        if (typeof href === "object" && href !== null) {
-          href.href = resolveRelPath(path, href.href);
-          return origImage(href);
-        }
-        return origImage(resolveRelPath(path, href), title, text);
-      };
-
-      marked.setOptions({ gfm: true, breaks: false, renderer });
-      const html = marked.parse(mdText);
-
-      const bannerHtml = `
-        <div class="doc-banner">
-          <div class="doc-banner-info">
-            <strong>${batchMeta ? batchMeta.titulo : path}</strong>
-            ${batchMeta ? `<span style="color:var(--muted)">${batchMeta.estimado}</span>` : ""}
-          </div>
-          <div class="doc-banner-actions">
-            <a class="btn" href="./">← Índice</a>
-            ${batchMeta && batchMeta.stl ? `<button class="btn" type="button" id="open3dBtn">Vista 3D</button>` : ""}
-            ${batchMeta && batchMeta.stl ? `<a class="btn btn-primary" href="${RAW_BASE + batchMeta.stl}" download>Descargar STL</a>` : ""}
-            ${batchMeta && batchMeta.scad ? `<a class="btn" href="${GH_BLOB_BASE + batchMeta.scad}" target="_blank" rel="noopener">Ver código (.scad)</a>` : ""}
-            <button class="btn" type="button" onclick="window.print()">Imprimir / PDF</button>
-          </div>
-        </div>
-      `;
-
-      app.innerHTML = `${bannerHtml}<article class="markdown-body">${html}</article>`;
-
-      if (batchMeta && batchMeta.stl) {
-        const openBtn = document.getElementById("open3dBtn");
-        if (openBtn) openBtn.addEventListener("click", () => openStlModal(batchMeta.stl, batchMeta.titulo));
-        app.querySelectorAll(".markdown-body img").forEach((img) => {
-          img.classList.add("clickable-3d");
-          img.title = "Clic para abrir visor 3D interactivo";
-          img.addEventListener("click", () => openStlModal(batchMeta.stl, batchMeta.titulo));
-        });
-      }
-
-      if (path === "SYLLABUS.md" && allBatches.length) {
-        app.querySelectorAll(".markdown-body h2").forEach((h2) => {
-          const codeEl = h2.querySelector("code");
-          if (!codeEl) return;
-          const folder = codeEl.textContent.trim();
-          const match = allBatches.find((b) => b.readme.startsWith(folder));
-          if (match) {
-            const link = document.createElement("a");
-            link.className = "module-link-pill";
-            link.href = `?doc=${encodeURIComponent(match.readme)}`;
-            link.textContent = "Abrir página del módulo →";
-            h2.appendChild(link);
-          }
-        });
-      }
-    }
-
-    const stlModal = document.getElementById("stlModal");
-    const stlViewport = document.getElementById("stlViewport");
-    const stlStatus = document.getElementById("stlStatus");
-    const stlModalTitle = document.getElementById("stlModalTitle");
-    let threeCtx = null;
-
-    function closeStlModal() {
-      stlModal.classList.remove("open");
-    }
-
-    document.getElementById("stlCloseBtn").addEventListener("click", closeStlModal);
-    stlModal.addEventListener("click", (e) => { if (e.target === stlModal) closeStlModal(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && stlModal.classList.contains("open")) closeStlModal(); });
-
-    async function openStlModal(stlPath, title) {
-      stlModalTitle.textContent = title || stlPath;
-      stlModal.classList.add("open");
-      stlStatus.style.display = "flex";
-      stlStatus.textContent = "Cargando modelo 3D...";
-
-      try {
-        if (!threeCtx) {
-          const [THREE, { OrbitControls }, { STLLoader }] = await Promise.all([
-            import("https://esm.sh/three@0.170.0"),
-            import("https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js"),
-            import("https://esm.sh/three@0.170.0/examples/jsm/loaders/STLLoader.js")
-          ]);
-
-          const scene = new THREE.Scene();
-          const camera = new THREE.PerspectiveCamera(45, stlViewport.clientWidth / stlViewport.clientHeight, 0.1, 2000);
-          const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-          renderer.setSize(stlViewport.clientWidth, stlViewport.clientHeight);
-          stlViewport.appendChild(renderer.domElement);
-
-          const controls = new OrbitControls(camera, renderer.domElement);
-          controls.enableDamping = true;
-
-          scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-          const dir1 = new THREE.DirectionalLight(0xffffff, 0.9);
-          dir1.position.set(1, 1.5, 1.2);
-          scene.add(dir1);
-          const dir2 = new THREE.DirectionalLight(0xffffff, 0.45);
-          dir2.position.set(-1, -1, -0.5);
-          scene.add(dir2);
-
-          const grid = new THREE.GridHelper(220, 22, 0x888888, 0xcccccc);
-          grid.material.opacity = 0.25;
-          grid.material.transparent = true;
-          scene.add(grid);
-
-          const loader = new STLLoader();
-          let mesh = null;
-          let defaultDist = 140;
-
-          const resetCamera = () => {
-            camera.position.set(defaultDist * 0.75, defaultDist * 0.65, defaultDist * 0.85);
-            controls.target.set(0, 0, 0);
-            controls.update();
-          };
-
-          document.getElementById("stlResetBtn").addEventListener("click", resetCamera);
-          window.addEventListener("resize", () => {
-            if (!stlModal.classList.contains("open")) return;
-            camera.aspect = stlViewport.clientWidth / stlViewport.clientHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(stlViewport.clientWidth, stlViewport.clientHeight);
-          });
-
-          (function animate() {
-            requestAnimationFrame(animate);
-            if (stlModal.classList.contains("open")) {
-              controls.update();
-              renderer.render(scene, camera);
-            }
-          })();
-
-          threeCtx = {
-            load(url) {
-              return new Promise((resolve, reject) => {
-                loader.load(url, (geom) => {
-                  if (mesh) {
-                    scene.remove(mesh);
-                    mesh.geometry.dispose();
-                  }
-                  geom.computeBoundingBox();
-                  const center = new THREE.Vector3();
-                  geom.boundingBox.getCenter(center);
-                  // OpenSCAD usa Z-up; rotar -90° en X para alinear con Y-up de Three.js
-                  geom.rotateX(-Math.PI / 2);
-                  geom.computeBoundingBox();
-                  geom.boundingBox.getCenter(center);
-                  geom.translate(-center.x, -geom.boundingBox.min.y, -center.z);
-
-                  const size = new THREE.Vector3();
-                  geom.boundingBox.getSize(size);
-                  defaultDist = Math.max(size.x, size.y, size.z) * 1.45;
-
-                  const mat = new THREE.MeshStandardMaterial({ color: 0xf4c430, roughness: 0.45, metalness: 0.08 });
-                  mesh = new THREE.Mesh(geom, mat);
-                  scene.add(mesh);
-                  resetCamera();
-                  resolve();
-                }, undefined, reject);
-              });
-            }
-          };
-        }
-
-        await threeCtx.load(stlPath + "?t=" + Date.now());
-        stlStatus.style.display = "none";
-      } catch (err) {
-        stlStatus.textContent = "Error al cargar el STL: " + (err.message || err);
-      }
-    }
-
-    setActiveNav();
-    if (docPath) {
-      renderDoc(docPath);
-    } else {
-      renderHome();
-    }
-  </script>
+fetch("catalogo.json").then((r) => r.json()).then((c) => {
+  CAT = c;
+  const imp = c.impresoras[0]; if (imp) document.getElementById("imp").textContent = imp.nombre + " · " + imp.cama_mm.slice(0, 2).join(" × ") + " mm";
+  window.addEventListener("hashchange", router); router();
+}).catch(() => { app.innerHTML = `<p class="empty">No se pudo cargar catalogo.json.</p>`; });
+}
+</script>
 </body>
 </html>
-
