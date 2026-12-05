@@ -20,7 +20,7 @@
 
 | # | Fecha | Resultado | Real | Validación | Notas |
 | ---: | :--- | :--- | :--- | :--- | :--- |
-| 1 | — | ✅ impreso | — | ⏳ pendiente — Pieza aún no recibida: falta probar el encastre en el salero. | Impresión correcta según el operador. Fecha no registrada. |
+| 1 | 2026-12-03 | ✅ impreso | — | ⏳ pendiente — Pieza aún no recibida: falta probar el encastre en el salero. | Impresión correcta según el operador. |
 
 <!-- catalogo:fin -->
 

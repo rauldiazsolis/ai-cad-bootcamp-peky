@@ -463,9 +463,9 @@
       "intentos": [
         {
           "n": 1,
-          "fecha": null,
+          "fecha": "2026-12-03",
           "resultado": "impreso",
-          "notas": "Impresión correcta según el operador. Fecha no registrada.",
+          "notas": "Impresión correcta según el operador.",
           "validacion": {
             "estado": "pendiente",
             "notas": "Pieza aún no recibida: falta probar el encastre en el salero."
