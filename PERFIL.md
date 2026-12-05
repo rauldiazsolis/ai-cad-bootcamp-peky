@@ -21,7 +21,7 @@
 ## 3. Logística de Impresión
 
 - **Modalidad:** Operador de impresión externo (sobrino)
-- **Tiempo de ciclo físico:** 1 día por tanda -> Estrategia de **Batches agrupados** (una sola placa `.STL` por módulo + `README_IMPRESION.md` con orientación, soportes y relleno)
+- **Tiempo de ciclo físico:** 1 día por tanda -> Estrategia de **órdenes de impresión** agrupadas (camas por material + `README_IMPRESION.md` por orden con orientación, soportes y relleno)
 
 ## 4. Objetivos Principales
 

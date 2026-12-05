@@ -1,21 +1,32 @@
-# B-004 · Control remoto BLE v1.2 (con dummies de ensamble) — Instrucciones de impresión y QA
+# OI-005 · Control remoto BLE v1.3 (con dummies de ensamble) — Orden de impresión: instrucciones y QA
 
 <!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->
 
 | | |
 | :--- | :--- |
-| **Batch** | `B-004` · Control remoto BLE v1.2 (con dummies de ensamble) |
+| **Orden** | `OI-005` · Control remoto BLE v1.3 (con dummies de ensamble) |
+| **Objetivo** | Prototipo 1.3: validar snap-fit, recorrido de botones con keycaps centrados, calce de dummies y ergonomía en la bici. |
+| **Estado** | ⏳ Pendiente de impresión |
+
+### Cama A · `OI-005-A`
+
+| | |
+| :--- | :--- |
 | **Estado** | ⏳ Pendiente de impresión |
 | **Impresora / perfil** | Creality SPARKX i7 · `PLA_04` |
 | **Estimado** | ≈ 24–30 g PLA (8–10 m) · ≈ 45–65 min |
-| **Descarga** | [B-004-control-bici-v1.2.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/batches/B-004-control-bici-v1.2/B-004-control-bici-v1.2.stl) |
-| **Notas** | STL restaurado desde git (commit 701f6ff). El operador puede imprimirlo aunque la 1.3 lo reemplaza; si lo hace, registrar el intento. |
-
-**Contenido de la cama**
+| **Descarga** | [OI-005-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/ordenes/OI-005-control-bici-v1.3/OI-005-A.stl) |
 
 | Cant. | Elemento | Versión |
 | ---: | :--- | :--- |
-| 1 | [control-bici](../../productos/control-bici/README.md) (producto completo) | `1.2.0` |
+| 1 | [control-bici](../../productos/control-bici/README.md) / `carcasa` | `1.3.0` |
+| 1 | [control-bici](../../productos/control-bici/README.md) / `tapa` | `1.3.0` |
+| 1 | [control-bici](../../productos/control-bici/README.md) / `bandeja` | `1.3.0` |
+| 3 | [control-bici](../../productos/control-bici/README.md) / `keycap` | `1.3.0` |
+| 1 | [control-bici](../../productos/control-bici/README.md) / `montura` | `1.3.0` |
+| 1 | componente `esp32-c3` | `1.0.0` |
+| 1 | componente `lipo-402030` | `1.0.0` |
+| 3 | componente `switch-6x6` | `1.0.0` |
 
 **Intentos**
 
@@ -23,7 +34,7 @@ _Sin intentos registrados._
 
 <!-- catalogo:fin -->
 
-![Vista previa de la cama](./preview.png)
+![Vista previa de la cama A](./OI-005-A.png)
 
 ---
 
@@ -51,7 +62,7 @@ _Sin intentos registrados._
 
 ## 3. Registro del Operador (completar al laminar / terminar)
 
-> Al terminar (o si falla), enviar estos datos para registrar el intento en `catalogo.json`.
+> Al terminar (o si falla), enviar estos datos para registrar el intento de la cama en `catalogo.json`.
 
 | Dato | Estimado | Real (Slicer / Máquina) |
 | :--- | :--- | :--- |
@@ -65,7 +76,7 @@ _Sin intentos registrados._
 ## 4. Planilla de Control de Calidad (QA) — Al recibir las piezas
 
 - **Fecha de recepción:** `____-__-__`
-- **Veredicto del Batch:** `[ ] APROBADO (carcasa validada)` / `[ ] REQUIERE AJUSTE`
+- **Veredicto de la cama:** `[ ] APROBADO (carcasa validada)` / `[ ] REQUIERE AJUSTE`
 
 ### A. Inspección Funcional y Ergonómica
 

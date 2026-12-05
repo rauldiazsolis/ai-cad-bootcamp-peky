@@ -1,7 +1,7 @@
 # Ruta de Aprendizaje — CAD Programático (OpenSCAD) + Fabricación FDM
 
 > Mapa de temas, **no** una secuencia obligatoria. El trabajo real (productos en `catalogo.json`) define qué se aprende y cuándo (`METODO.md §10`).
-> Este archivo **no** registra el estado de versiones, batches ni intentos: eso vive en el catálogo (SPOT).
+> Este archivo **no** registra el estado de versiones, órdenes ni intentos: eso vive en el catálogo (SPOT).
 >
 > Leyenda: `[x]` dominado · `[~]` aplicado, falta validar en físico · `[ ]` pendiente · **Aplicado en:** producto o ejercicio donde se usó.
 
@@ -12,7 +12,7 @@
 - [x] OpenSCAD con *Automatic Reload and Preview* como visor acoplado al IDE. — **Aplicado en:** `test_entorno`
 - [x] Biblioteca **BOSL2** instalada en la ruta de bibliotecas. — **Aplicado en:** `test_entorno`
 - [x] Convención **Customizer** (`/* [Grupo] */`, sliders, desplegables) y separación de constantes vs. módulos puros. — **Aplicado en:** `test_entorno`, `tapa-salero`
-- [x] Export Binary STL por CLI con backend Manifold (`scripts/export_batch.ps1`). — **Aplicado en:** todos los batches
+- [x] Export Binary STL por CLI con backend Manifold (`scripts/export.py`). — **Aplicado en:** todas las órdenes de impresión
 - [ ] Verificación automática de mallas (`check_stl`) e integración continua.
 
 ## 2. Fundamentos de modelado

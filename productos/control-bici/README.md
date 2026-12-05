@@ -30,7 +30,7 @@ Botonera inalámbrica de 3 botones para el manillar de la bicicleta (control del
 - **Inclinación ergonómica** hacia el ciclista para alcanzar los 3 botones con el pulgar.
 - **Cola de milano:** la carcasa se desliza sobre la montura y se puede sacar sin herramientas.
 - **Dummies de electrónica en la cama** (versión de prototipo) para probar el ensamble sin arriesgar componentes reales.
-- **Holgura de la tapa** desde `lib/perfiles.scad` (`0.20 mm` a presión, calibrada en B-001).
+- **Holgura de la tapa** desde `lib/perfiles.scad` (`0.20 mm` a presión, calibrada en OI-001).
 
 ## Hoja de ruta v2 (borrador)
 
@@ -39,7 +39,7 @@ Fuente en desarrollo: [`lib/control_bici_core.scad`](../../lib/control_bici_core
 - **Arquitectura compartida:** un solo *core* paramétrico para las variantes con batería y *slim*, con *standoffs* de PCB.
 - **Estética orgánica y fijación:** redondeos orgánicos (BOSL2 `prismoid`, `hull()` / `minkowski()`), insertos *heat-set* M2/M2.5 y banda antideslizante en TPU para el manillar.
 - **Membrana única en TPU:** reemplazar tapa + keycaps sueltos por una sola pieza superior (`0.8–1.2 mm` sobre los switches, relieves táctiles y labio estanco).
-- **Materiales y lote piloto:** pruebas funcionales en PETG (SPARKX i7) y después lote piloto de 20–50 unidades sin dummies en ASA + TPU 95A/85A (impresora cerrada tipo K2), con batches separados de estructura e interfaz.
+- **Materiales y lote piloto:** pruebas funcionales en PETG (SPARKX i7) y después lote piloto de 20–50 unidades sin dummies en ASA + TPU 95A/85A (impresora cerrada tipo K2), con camas separadas de estructura e interfaz.
 
 **Antes de consolidar la v2:** imprimir y validar la 1.3 (snap-fit, recorrido de botones, ergonomía en la bici) y volcar lo aprendido acá.
 
@@ -66,16 +66,16 @@ Fuente en desarrollo: [`lib/control_bici_core.scad`](../../lib/control_bici_core
 | `2.0.0` | borrador | 2026-12-04 | Rediseño v2: core compartido con control-bici-slim, insertos M2, membrana TPU y lote piloto en ASA. |
 | `1.3.0` | publicada | 2026-12-04 | Keycaps con rebaje ciego para centrar el vástago del switch y desplegables en el Customizer. |
 | `1.2.0` | obsoleta | 2026-12-03 | Fix de malla: penetración $profile_eps en pilares y uniones internas. Primera versión numerada. Reemplazada por la 1.3, pero el operador puede imprimirla. |
-| `1.1.0` | descartada | 2026-12-02 | Etiqueta retroactiva. Holgura a presión 0.20 mm. El slicer la rechazó por shells sueltos (intento B-003#1). |
-| `1.0.0` | descartada | 2026-12-02 | Etiqueta retroactiva. Reemplazada antes de imprimir por la recalibración de la holgura a presión (Batch #1). |
+| `1.1.0` | descartada | 2026-12-02 | Etiqueta retroactiva. Holgura a presión 0.20 mm. El slicer la rechazó por shells sueltos (intento OI-003-A#1). |
+| `1.0.0` | descartada | 2026-12-02 | Etiqueta retroactiva. Reemplazada antes de imprimir por la recalibración de la holgura a presión (OI-001). |
 | `0.1.0` | descartada | 2026-12-02 | Iteraciones de diseño previas a la publicación (pasos 1–4 en git). |
 
-### Batches
+### Órdenes de impresión
 
-| Batch | Estado | Contenido |
+| Orden | Estado | Contenido de este producto |
 | :--- | :--- | :--- |
-| [B-003](../../batches/B-003-control-bici-v1.1/README_IMPRESION.md) | ❌ Último intento fallido | 1× producto@1.1.0 |
-| [B-004](../../batches/B-004-control-bici-v1.2/README_IMPRESION.md) | ⏳ Pendiente de impresión | 1× producto@1.2.0 |
-| [B-005](../../batches/B-005-control-bici-v1.3/README_IMPRESION.md) | ⏳ Pendiente de impresión | 1× carcasa@1.3.0, 1× tapa@1.3.0, 1× bandeja@1.3.0, 3× keycap@1.3.0, 1× montura@1.3.0 |
+| [OI-003](../../ordenes/OI-003-control-bici-v1.1/README_IMPRESION.md) | ❌ Último intento fallido | 1× producto@1.1.0 |
+| [OI-004](../../ordenes/OI-004-control-bici-v1.2/README_IMPRESION.md) | ⏳ Pendiente de impresión | 1× producto@1.2.0 |
+| [OI-005](../../ordenes/OI-005-control-bici-v1.3/README_IMPRESION.md) | ⏳ Pendiente de impresión | 1× carcasa@1.3.0, 1× tapa@1.3.0, 1× bandeja@1.3.0, 3× keycap@1.3.0, 1× montura@1.3.0 |
 
 <!-- catalogo:fin -->

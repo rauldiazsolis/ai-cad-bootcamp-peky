@@ -41,13 +41,13 @@ winget install Python.Python.3.12   # una sola vez
 | Comando | Para qué |
 | :--- | :--- |
 | `python scripts/export.py <archivo.scad> [-o salida.stl] [-D var=valor] [--preview p.png]` | Exporta Binary STL (Manifold si está disponible), genera preview y corre `check_stl`. Busca OpenSCAD en `OPENSCAD`, rutas habituales o `PATH`. |
-| `.\scripts\export_batch.ps1 -ScadPath … [-Perfiles @(…)] [-PreviewPath …]` | Atajo PowerShell de `export.py`. |
+| `.\scripts\export.ps1 -ScadPath … [-Perfiles @(…)] [-PreviewPath …]` | Atajo PowerShell de `export.py`. |
 | `python scripts/check_stl.py check <stl…>` | Malla estanca, binaria y toda componente en `Zmin = 0`. |
 | `python scripts/check_stl.py compare <antes.stl> <después.stl> [--paso 0.1] [--tol-xy …]` | Regresión geométrica (componentes, volumen, bounding box y secciones en Z). |
 | `python scripts/catalogo.py validar [--stl]` | Referencias, versiones y estados de `catalogo.json`. |
-| `python scripts/catalogo.py estado` | Versiones vigentes, batches pendientes y validaciones abiertas. |
+| `python scripts/catalogo.py estado` | Versiones vigentes, órdenes y camas pendientes, validaciones abiertas. |
 | `python scripts/catalogo.py web` | Regenera `batches.json` (derivado) para la web. |
-| `python scripts/catalogo.py docs` | Regenera los bloques derivados de los README de batches y productos. |
+| `python scripts/catalogo.py docs` | Regenera los bloques derivados de los README de órdenes y productos. |
 | `python scripts/export.py <producto.scad> -D modo_vista=impresion -D pieza_export=tapa -o …/stl/tapa_v1.3.stl` | Exportar una pieza individual de un producto multi-pieza. |
 
 ### Exportación Binary STL directa (sin scripts)
@@ -117,17 +117,17 @@ mitad_ancho = ancho / 2;
 
 ## 5. Reglas de Slicing y Lotes Cortos
 
-### Separación de batches por función y acabado
+### Separación de camas por función y acabado
 
-Un batch es una sola cama con un solo material y parámetros de slicer (`METODO.md §2`); por eso estructura e interfaz van en batches separados.
+Una cama lleva un solo material y parámetros de slicer (`METODO.md §2`); por eso estructura e interfaz van en camas separadas (pueden ser de la misma orden).
 
-| Tipo de batch | Uso | Altura de capa | Paredes / Relleno | Acabado y Adherencia |
+| Tipo de cama | Uso | Altura de capa | Paredes / Relleno | Acabado y Adherencia |
 | :--- | :--- | :--- | :--- | :--- |
 | **Estructura** | Carcasas base, monturas, soportes | `0.20 mm` | `3–4` perímetros (priorizar paredes) · `25–30 %` relleno | Orientar esfuerzos en plano `X/Y`; sin *ironing* |
 | **Interfaz / Estética** | Tapas, *keycaps*, membranas, frentes | `0.12 mm` (o capa adaptativa) | `3` perímetros · `20–25 %` relleno | *Ironing* en caras planas superiores · Costura Z alineada/trasera · **Brim `4–5 mm`** en piezas `< 15 mm` con `10 mm` de separación |
 
 ### Producción en serie corta (20–50 unid., sin *dummies*)
-- **Placas homogéneas por color/material:** Agrupar `8–10` carcasas por cama o grillas de `~50` piezas pequeñas en un solo color/material por batch para eliminar purgas, estabilizar retracciones y mejorar el enfriamiento entre capas.
+- **Placas homogéneas por color/material:** Agrupar `8–10` carcasas por cama o grillas de `~50` piezas pequeñas en un solo color/material por cama para eliminar purgas, estabilizar retracciones y mejorar el enfriamiento entre capas.
 - **Separación mínima en cama:** `≥ 4 mm` en prototipos generales; `≥ 10 mm` cuando se activa **Brim `4–5 mm`** en piezas pequeñas.
 
 ---

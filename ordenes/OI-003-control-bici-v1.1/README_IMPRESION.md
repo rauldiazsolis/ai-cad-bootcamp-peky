@@ -1,18 +1,24 @@
-# B-003 · Control remoto BLE (previo al versionado) — Instrucciones de impresión y QA
+# OI-003 · Control remoto BLE (previo al versionado) — Orden de impresión: instrucciones y QA
 
-> Batch histórico: el slicer rechazó la placa antes de que existiera el versionado. Se conserva como registro del intento; el STL no se conserva (versión descartada).
+> Orden histórica: el slicer rechazó la cama antes de que existiera el versionado. Se conserva como registro del intento; el STL no se conserva (versión descartada).
 
 <!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->
 
 | | |
 | :--- | :--- |
-| **Batch** | `B-003` · Control remoto BLE (previo al versionado) |
+| **Orden** | `OI-003` · Control remoto BLE (previo al versionado) |
+| **Objetivo** | Primer prototipo físico del control: calce de electrónica, snap-fit y ergonomía. |
+| **Estado** | ❌ Último intento fallido |
+| **Notas** | STL no conservado (versión descartada); recuperable desde git en el commit 97a36a4. |
+
+### Cama A · `OI-003-A`
+
+| | |
+| :--- | :--- |
 | **Estado** | ❌ Último intento fallido |
 | **Impresora / perfil** | Creality SPARKX i7 · `PLA_04` |
 | **Estimado** | — |
-| **Descarga** | STL no conservado (versión descartada); recuperable desde git en el commit 97a36a4. |
-
-**Contenido de la cama**
+| **Descarga** | — |
 
 | Cant. | Elemento | Versión |
 | ---: | :--- | :--- |

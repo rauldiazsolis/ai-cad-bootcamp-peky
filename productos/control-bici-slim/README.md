@@ -43,10 +43,10 @@ Comparte el *core* v2 ([`lib/control_bici_core.scad`](../../lib/control_bici_cor
 | `2.0.0` | borrador | 2026-12-04 | Rediseño v2: core compartido con control-bici, strain relief USB. |
 | `1.0.0` | publicada | 2026-12-04 | Lanzamiento inicial: sin LiPo, altura 10.5–15.0 mm. |
 
-### Batches
+### Órdenes de impresión
 
-| Batch | Estado | Contenido |
+| Orden | Estado | Contenido de este producto |
 | :--- | :--- | :--- |
-| [B-006](../../batches/B-006-control-bici-slim-v1.0/README_IMPRESION.md) | ⏳ Pendiente de impresión | 1× carcasa@1.0.0, 1× tapa@1.0.0, 1× bandeja@1.0.0, 3× keycap@1.0.0, 1× montura@1.0.0 |
+| [OI-006](../../ordenes/OI-006-control-bici-slim-v1.0/README_IMPRESION.md) | ⏳ Pendiente de impresión | 1× carcasa@1.0.0, 1× tapa@1.0.0, 1× bandeja@1.0.0, 3× keycap@1.0.0, 1× montura@1.0.0 |
 
 <!-- catalogo:fin -->

@@ -13,7 +13,7 @@ Réplica paramétrica del tapón ("sombrerito") de un salero, medida con calibre
 | `d_cuello` | `30.79 mm` | Diámetro exterior liso del cuello del salero |
 | `alto_cuello` | `12.5 mm` | Altura útil de encastre |
 | `saliente_relieve` | `0.14 mm` | Saliente radial de los 5 relieves del cuello |
-| Holgura | `profile_holgura_deslizante(PLA_04)` = `0.25 mm` | Tomada de `lib/perfiles.scad` (calibrada en B-001) |
+| Holgura | `profile_holgura_deslizante(PLA_04)` = `0.25 mm` | Tomada de `lib/perfiles.scad` (calibrada en OI-001) |
 
 ## Decisiones de diseño
 
@@ -47,10 +47,10 @@ Probar el encastre en el salero real: debe entrar y salir con la mano, sin juego
 | `1.0.1` | publicada | 2026-12-05 | PATCH: fix de malla de la pieza tapa. |
 | `1.0.0` | en-prueba | 2026-12-02 | Primera réplica. |
 
-### Batches
+### Órdenes de impresión
 
-| Batch | Estado | Contenido |
+| Orden | Estado | Contenido de este producto |
 | :--- | :--- | :--- |
-| [B-002](../../batches/B-002-tapa-salero/README_IMPRESION.md) | 🟦 Impreso · validación pendiente | 1× tapa@1.0.0 |
+| [OI-002](../../ordenes/OI-002-tapa-salero/README_IMPRESION.md) | 🟦 Impreso · validación pendiente | 1× tapa@1.0.0 |
 
 <!-- catalogo:fin -->

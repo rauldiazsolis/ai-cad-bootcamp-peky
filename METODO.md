@@ -8,8 +8,8 @@
 ## 1. Principios
 
 1. **SPOT — Single Point of Truth.** Cada dato tiene **un único dueño**. Todo otro lugar donde aparezca es **derivado** (generado por script) o **verificado** (un script falla si difiere). Nunca se copia un dato a mano en dos lugares.
-2. **Trazabilidad física.** Toda pieza impresa debe poder rastrearse hasta el código exacto que la generó: `intento → batch → pieza@versión → tag git`.
-3. **Inmutabilidad de lo publicado.** Una versión publicada o un batch enviado a imprimir no se modifican: se reemplazan por una versión o batch nuevo.
+2. **Trazabilidad física.** Toda pieza impresa debe poder rastrearse hasta el código exacto que la generó: `intento → cama → orden → pieza@versión → tag git`.
+3. **Inmutabilidad de lo publicado.** Una versión publicada o una cama enviada a imprimir no se modifican: se reemplazan por una versión u orden nueva.
 4. **Reproducibilidad.** Cualquier versión conservada puede re-imprimirse; cualquier versión etiquetada puede re-exportarse desde git.
 5. **Nada se descarta sin motivo.** Una versión se abandona por una razón escrita (error, revisión, medida real). Un intento fallido se registra aunque no cambie el diseño.
 
@@ -22,13 +22,16 @@
 | **Componente** | Módulo reutilizable de `lib/` (dummy de electrónica, fijación, perfil). Puede tener STL de referencia; no necesariamente se imprime. | SemVer | `esp32-c3`, `poste-inserto-m2` |
 | **Pieza** | Objeto imprimible individual que forma parte de un producto. | SemVer | `carcasa`, `tapa`, `keycap`, `montura` |
 | **Producto** | Conjunto ensamblable de piezas. Declara qué versión de cada pieza (y componente) lo compone, como un `package.json`. | SemVer | `control-bici-slim` = `carcasa@1.0` + `tapa@1.0` + 3× `keycap@1.0` … |
-| **Batch** | **Una cama de impresión**: un STL, un material, una impresora, enviado de una sola vez. Es un manifiesto inmutable `pieza@versión × cantidad`. | ID secuencial (`B-001`) | `B-005`: 9× `keycap@1.1` en PLA |
-| **Intento** | Cada envío de un batch a imprimir, con fecha, resultado y motivo. | ID secuencial dentro del batch (`B-005#2`) | `B-003#1 · ❌ slicer rechazó (shells sueltos)` |
-| **Validación** | Prueba funcional de lo impreso (encastre, ergonomía, medidas con calibre). Se registra sobre el intento. | — | `B-002#1 · ⏳ pendiente prueba en salero` |
+| **Orden de impresión** | Pedido de fabricación: **qué** se quiere imprimir y **por qué** (objetivo: validar, producir). Tiene una o más camas. | ID secuencial (`OI-001`) | `OI-007`: control Slim completo, estructura en PETG + keycaps en TPU |
+| **Cama** | **Una cama de impresión** dentro de una orden: un STL, un material/perfil, una impresora, enviada de una sola vez. Manifiesto inmutable `pieza@versión × cantidad`. | Letra dentro de la orden (`OI-007-A`) | `OI-007-B`: 3× `keycap@1.1` en TPU |
+| **Intento** | Cada envío de una cama a imprimir, con fecha, resultado y motivo. | Número dentro de la cama (`OI-007-A#2`) | `OI-003-A#1 · ❌ slicer rechazó (shells sueltos)` |
+| **Validación** | Prueba funcional de lo impreso (encastre, ergonomía, medidas con calibre). Se registra sobre el intento. | — | `OI-002-A#1 · ⏳ pendiente prueba en salero` |
 
 **Reglas de relación:**
-- Un batch puede mezclar piezas de distintos productos **si comparten material y parámetros de slicer**. Si no, son batches distintos.
-- Un producto **no** es un batch: el producto define *qué* se arma; el batch define *cómo* se manda a la impresora.
+- Una cama puede mezclar piezas de distintos productos **si comparten material y parámetros de slicer**. Si no, van en camas distintas (de la misma orden o de otra).
+- El contenido de una orden es la suma de sus camas (derivado, no se guarda dos veces).
+- Un producto **no** es una orden: el producto define *qué se arma*; la orden define *qué se fabrica, para qué y en qué camas*.
+- **Estados derivados:** el estado de una cama sale de su último intento (`pendiente`, `fallido`, `impreso`, `ajustar`, `validado`); el de la orden, de sus camas (`en-curso` si difieren).
 
 ---
 
@@ -54,12 +57,12 @@
   version_carcasa = "1.3.0";
   ```
 - **Nombre de archivo STL:** `MAJOR.MINOR` → `carcasa_v1.3.stl`. Un PATCH sobrescribe el STL con el mismo nombre (por definición no cambia nada funcional).
-- **El batch guarda el STL exacto que se envió a imprimir** (`batches/B-XXX-<slug>/B-XXX-<slug>.stl`). Es el registro inmutable: aunque un PATCH reemplace el STL de la pieza, el batch conserva lo que realmente se imprimió.
+- **La cama guarda el STL exacto que se envió a imprimir** (`ordenes/OI-XXX-<slug>/OI-XXX-A.stl`). Es el registro inmutable: aunque un PATCH reemplace el STL de la pieza, la cama conserva lo que realmente se imprimió.
 - **Tag git al publicar:** `<id>/v<MAJOR.MINOR.PATCH>` → `control-bici-slim/v1.0.0`, `tapa-salero/v1.0.1`.
 
 ### 3.3 Conservación de STL
 
-- Se conservan en el árbol los STL **referenciados** por un producto o batch del catálogo (incluidas versiones obsoletas que el operador todavía puede imprimir). Todo batch con intentos o enviado al operador conserva su STL.
+- Se conservan en el árbol los STL **referenciados** por un producto o una cama del catálogo (incluidas versiones obsoletas que el operador todavía puede imprimir). Toda cama con intentos o enviada al operador conserva su STL.
 - El resto se elimina del árbol y queda recuperable por su **tag git**.
 
 ### 3.4 Estados de una versión
@@ -95,11 +98,11 @@ borrador ──► publicada ──► en-prueba ──► validada
 | Dato | Dueño | Derivado / verificado en |
 | :--- | :--- | :--- |
 | Geometría y versión de una pieza/componente | `.scad` | STL (export), `catalogo.json` (verificado) |
-| Composición de productos, batches, intentos, validaciones, estados | `catalogo.json` | Web, `README_IMPRESION.md` de cada batch (generado) |
+| Composición de productos, órdenes, camas, intentos, validaciones, estados | `catalogo.json` | Web, bloques derivados de los `README` de órdenes y productos (`catalogo.py docs`) |
 | Valores de tolerancia en uso | `lib/perfiles.scad` | — |
 | Evidencia de calibración (medidas, fecha, decisión) | `CALIBRACION.md` | Cita el valor de `lib/perfiles.scad` |
 | Perfil del estudiante y hardware | `PERFIL.md` | — |
-| Progreso de aprendizaje | `SYLLABUS.md` | — (no repite estado de batches: enlaza al catálogo) |
+| Progreso de aprendizaje | `SYLLABUS.md` | — (no repite estado de órdenes: enlaza al catálogo) |
 | Reglas de trabajo | `METODO.md` | `CLAUDE.md` solo agrega reglas de agente y enlaza |
 
 ---
@@ -111,7 +114,7 @@ borrador ──► publicada ──► en-prueba ──► validada
 ├── METODO.md                 # Este documento (normativo)
 ├── CLAUDE.md                 # Reglas del agente / mentor
 ├── PERFIL.md · SYLLABUS.md · CALIBRACION.md · CHEATSHEET.md
-├── catalogo.json             # SPOT de productos, batches, intentos
+├── catalogo.json             # SPOT de productos, órdenes, camas, intentos
 ├── index.html                # Catálogo web (lee catalogo.json)
 ├── lib/                      # Componentes (SDK)
 │   ├── perfiles.scad
@@ -125,16 +128,16 @@ borrador ──► publicada ──► en-prueba ──► validada
 │       ├── README.md         # Ficha: propósito, decisiones, medidas, historia
 │       ├── <producto>.scad   # Fuente (una o varias piezas)
 │       └── stl/<pieza>_vX.Y.stl
-├── batches/
-│   └── B-XXX-<slug>/
-│       ├── B-XXX-<slug>.stl  # Placa completa
-│       ├── preview.png
-│       └── README_IMPRESION.md   # Instrucciones al operador + registro de intentos
+├── ordenes/
+│   └── OI-XXX-<slug>/
+│       ├── README_IMPRESION.md   # Objetivo, instrucciones al operador por cama + registro de intentos
+│       ├── OI-XXX-A.stl          # Cama A (STL exacto enviado)
+│       └── OI-XXX-A.png          # Preview de la cama A
 ├── ejercicios/               # Prácticas de aprendizaje que no son producto (test_entorno)
 └── scripts/                  # Export, verificación de STL y del catálogo
 ```
 
-**Convenciones de nombres:** IDs en `kebab-case` (`control-bici-slim`); archivos `.scad` en `snake_case` permitido por OpenSCAD; batches `B-XXX` con 3 dígitos.
+**Convenciones de nombres:** IDs en `kebab-case` (`control-bici-slim`); archivos `.scad` en `snake_case` permitido por OpenSCAD; órdenes `OI-XXX` con 3 dígitos y camas con letra (`OI-XXX-A`).
 
 ---
 
@@ -144,8 +147,8 @@ borrador ──► publicada ──► en-prueba ──► validada
 | :--- | :--- | :--- | :--- |
 | **1. Diseño** | Necesidad / medida real | Iterar solo en `.scad` | El estudiante aprueba el modelo en OpenSCAD. Estado `borrador`. |
 | **2. Publicación** | `.scad` aprobado | Subir versión, exportar STL, `check_stl`, actualizar `catalogo.json`, tag | STL binario estanco, sin *shells* sueltos, todas las componentes en `Zmin = 0`. Estado `publicada`. |
-| **3. Batch** | Piezas publicadas | Armar la placa, preview, `README_IMPRESION.md` | Batch `B-XXX` con manifiesto en `catalogo.json`. |
-| **4. Intento** | Batch enviado | Operador imprime y completa el registro | Intento registrado con resultado y motivo. |
+| **3. Orden** | Piezas publicadas + objetivo | Definir objetivo, repartir piezas en camas por material, generar STL y preview de cada cama, `README_IMPRESION.md` | Orden `OI-XXX` con sus camas en `catalogo.json`. |
+| **4. Intento** | Cama enviada | Operador imprime y completa el registro | Intento registrado en la cama con resultado y motivo. |
 | **5. Validación** | Intento `impreso` | Medir, probar encastre/ergonomía | `validada`, o nueva versión con motivo. Medidas a `CALIBRACION.md` si aplica. |
 
 ---
@@ -154,16 +157,16 @@ borrador ──► publicada ──► en-prueba ──► validada
 
 | Herramienta | Verifica |
 | :--- | :--- |
-| `scripts/export.py` | Exporta Binary STL multiplataforma (Manifold si está disponible) y corre `check_stl`. |
+| `scripts/export.py` (atajo `export.ps1`) | Exporta Binary STL multiplataforma (Manifold si está disponible) y corre `check_stl`. |
 | `scripts/check_stl.py check` | STL binario, malla estanca (cada arista en exactamente 2 caras), toda componente conexa en `Zmin = 0.00 ± 0.01 mm`. Caras degeneradas: aviso. |
 | `scripts/check_stl.py compare` | Regresión: igual cantidad de componentes, bounding box `± 0.05 mm`, volumen total y por componente `± 0.5 %`, y secciones horizontales cada `0.5 mm` (área `± 0.5 %`, contorno XY `± 0.05 mm`, tolerancia vertical `± 0.01 mm`). `--tol-xy` acepta explícitamente una diferencia conocida, que se registra en las notas de la versión. |
-| `scripts/catalogo.py validar` | Unicidad de IDs, archivos existentes, SemVer y orden, composiciones y contenidos de batch válidos, numeración de intentos, versión del `.scad` = catálogo, estado de versiones coherente con los intentos. |
+| `scripts/catalogo.py validar` | Unicidad de IDs, archivos existentes, SemVer y orden, composiciones y contenidos de cama válidos, numeración de intentos, versión del `.scad` = catálogo, estado de versiones coherente con los intentos. |
 | `scripts/catalogo.py web` | Genera los archivos derivados de la web (`--check` falla si están desactualizados). |
-| `scripts/catalogo.py docs` | Regenera los bloques derivados de cada README de batch y de producto (entre `<!-- catalogo:inicio -->` y `<!-- catalogo:fin -->`). El resto del README es texto escrito a mano. |
-| `scripts/catalogo.py validar --stl` | Corre `check_stl` sobre todo STL publicado (piezas, componentes) y de batches pendientes: si falla, error. El STL de un batch con intentos es registro histórico inmutable: si falla, solo aviso. |
+| `scripts/catalogo.py docs` | Regenera los bloques derivados de cada README de orden y de producto (entre `<!-- catalogo:inicio -->` y `<!-- catalogo:fin -->`). El resto del README es texto escrito a mano. |
+| `scripts/catalogo.py validar --stl` | Corre `check_stl` sobre todo STL publicado (piezas, componentes) y de camas pendientes: si falla, error. El STL de una cama con intentos es registro histórico inmutable: si falla, solo aviso. |
 | CI (`.github/workflows/verificar.yml`) | Corre `catalogo.py validar --stl`, `web --check` y `docs --check` en cada Pull Request. |
 
-Los **estados de batch** no se guardan: se derivan de sus intentos (`pendiente`, `fallido`, `impreso`, `validado`, `ajustar`).
+Los **estados de cama y de orden** no se guardan: se derivan de los intentos (§2).
 
 ---
 
@@ -201,10 +204,13 @@ Los **estados de batch** no se guardan: se derivan de sus intentos (`pendiente`,
 
 > Esta sección se elimina cuando la migración termine.
 
-Migración desde la estructura de curso (`modulos/`, "Batch #N" por módulo) en la rama `refactor/orden-repo`:
+Migración desde la estructura de curso (`modulos/`, "Batch #N" por módulo, luego `batches/`) en la rama `refactor/orden-repo`:
 
 1. ✅ Método y reglas (este documento).
 2. ✅ SPOT y herramientas: `catalogo.json` (+ esquema), `export.py`, `check_stl`, `catalogo.py`, CI. `batches.json` es derivado.
-3. ✅ Migración a `productos/`, `batches/`, `lib/`, `ejercicios/`; STL por pieza y por componente; fichas de producto; `tapa-salero` 1.0.1. Tags pendientes hasta el merge.
-4. ⏳ Limpieza de código (Customizer, números mágicos, extracción a `lib/`) con regresión geométrica.
+3. ✅ Migración a `productos/`, `ordenes/`, `lib/`, `ejercicios/`; STL por pieza y por componente; fichas de producto; `tapa-salero` 1.0.1. Tags pendientes hasta el merge.
+4. Órdenes de impresión y `.scad` solo geometría:
+   - ✅ 4a. Batch → orden de impresión con camas (`OI-XXX-A`).
+   - ⏳ 4b. `.scad` solo geometría (Customizer, números mágicos, snap-fit, extracción a `lib/`), regresión pieza por pieza.
+   - ⏳ 4c. Generador de camas desde la orden (`scripts/orden.py`): acomodo automático, STL + 3MF + preview.
 5. ⏳ Rediseño de la web sobre `catalogo.json`.

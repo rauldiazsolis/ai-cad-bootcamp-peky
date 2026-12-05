@@ -17,7 +17,7 @@ Medir las tolerancias reales de una combinación impresora + material + boquilla
 
 ## Cómo reimprimir
 
-Para calibrar otro material o impresora: exportar con `python scripts/export.py productos/calibracion-fdm/calibracion_fdm.scad`, armar un batch nuevo y registrar los resultados como un perfil nuevo en `CALIBRACION.md`.
+Para calibrar otro material o impresora: exportar con `python scripts/export.py productos/calibracion-fdm/calibracion_fdm.scad`, abrir una orden de impresión nueva y registrar los resultados como un perfil nuevo en `CALIBRACION.md`.
 
 ## Estado y trazabilidad
 
@@ -37,10 +37,10 @@ Para calibrar otro material o impresora: exportar con `python scripts/export.py 
 | :--- | :--- | :--- | :--- |
 | `1.0.0` | validada | 2026-12-01 | Primera calibración de PLA en SPARKX i7. |
 
-### Batches
+### Órdenes de impresión
 
-| Batch | Estado | Contenido |
+| Orden | Estado | Contenido de este producto |
 | :--- | :--- | :--- |
-| [B-001](../../batches/B-001-calibracion-fdm/README_IMPRESION.md) | ✅ Validado | 1× placa@1.0.0 |
+| [OI-001](../../ordenes/OI-001-calibracion-fdm/README_IMPRESION.md) | ✅ Validado | 1× placa@1.0.0 |
 
 <!-- catalogo:fin -->

@@ -10,7 +10,7 @@ Repositorio de trabajo para diseñar, versionar, fabricar y validar piezas reale
 
 | Documento | Rol |
 | :--- | :--- |
-| [`METODO.md`](METODO.md) | **Normativo.** Vocabulario (componente, pieza, producto, batch, intento), SemVer físico, fuentes de verdad (SPOT), ciclo de vida, Git. |
+| [`METODO.md`](METODO.md) | **Normativo.** Vocabulario (componente, pieza, producto, orden de impresión, cama, intento), SemVer físico, fuentes de verdad (SPOT), ciclo de vida, Git. |
 | [`CLAUDE.md`](CLAUDE.md) | Reglas del agente mentor y reglas de generación OpenSCAD. |
 | [`PERFIL.md`](PERFIL.md) | Experiencia, entorno, impresora y logística del estudiante. |
 | [`CALIBRACION.md`](CALIBRACION.md) | Evidencia de calibración física por material e impresora. |
@@ -24,7 +24,7 @@ Estructura de carpetas y mapa de fuentes de verdad: [`METODO.md §4–5`](METODO
 ## Ciclo de trabajo
 
 ```
-Diseño (.scad) ─► Publicación (STL + versión + tag) ─► Batch (cama) ─► Intento (impresión) ─► Validación
+Diseño (.scad) ─► Publicación (STL + versión + tag) ─► Orden (camas) ─► Intento ─► Validación
        ▲                                                                                        │
        └──────────────────────────── nueva versión con motivo ◄─────────────────────────────────┘
 ```
@@ -48,7 +48,7 @@ Cada etapa tiene su *Definition of Done* en [`METODO.md §6`](METODO.md#6-ciclo-
 
 ### En cada sesión
 
-- **Al iniciar:** _"Leamos el estado y continuemos."_ El agente resume versiones en prueba, batches pendientes y siguiente paso.
+- **Al iniciar:** _"Leamos el estado y continuemos."_ El agente resume versiones en prueba, órdenes pendientes y siguiente paso.
 - **Al recibir piezas impresas:** informar el resultado del intento; el agente lo registra, vuelca medidas a `CALIBRACION.md` y abre una nueva versión si corresponde.
 - **Siempre en ramas:** nada se commitea en `main`; todo entra por Pull Request.
 

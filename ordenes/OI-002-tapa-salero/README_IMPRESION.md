@@ -1,16 +1,21 @@
-# B-002 · Tapa de salero "pokitín" — Instrucciones de impresión y QA
+# OI-002 · Tapa de salero "pokitín" — Orden de impresión: instrucciones y QA
 
 <!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->
 
 | | |
 | :--- | :--- |
-| **Batch** | `B-002` · Tapa de salero "pokitín" |
+| **Orden** | `OI-002` · Tapa de salero "pokitín" |
+| **Objetivo** | Primera réplica de la tapa: probar el encastre en el salero real. |
+| **Estado** | 🟦 Impreso · validación pendiente |
+
+### Cama A · `OI-002-A`
+
+| | |
+| :--- | :--- |
 | **Estado** | 🟦 Impreso · validación pendiente |
 | **Impresora / perfil** | Creality SPARKX i7 · `PLA_04` |
 | **Estimado** | ≈ 5.5–6.5 g PLA (1.8–2.2 m) · ≈ 15–25 min |
-| **Descarga** | [B-002-tapa-salero.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/batches/B-002-tapa-salero/B-002-tapa-salero.stl) |
-
-**Contenido de la cama**
+| **Descarga** | [OI-002-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/ordenes/OI-002-tapa-salero/OI-002-A.stl) |
 
 | Cant. | Elemento | Versión |
 | ---: | :--- | :--- |
@@ -24,7 +29,7 @@
 
 <!-- catalogo:fin -->
 
-![Vista previa de la cama](./preview.png)
+![Vista previa de la cama A](./OI-002-A.png)
 
 ---
 
@@ -42,7 +47,7 @@
 
 ## 2. Registro del Operador (completar al laminar / terminar)
 
-> Al terminar (o si falla), enviar estos datos para registrar el intento en `catalogo.json`.
+> Al terminar (o si falla), enviar estos datos para registrar el intento de la cama en `catalogo.json`.
 
 | Dato | Estimado | Real (Slicer / Máquina) |
 | :--- | :--- | :--- |
@@ -56,7 +61,7 @@
 ## 3. Planilla de Control de Calidad (QA) — Al recibir la pieza
 
 - **Fecha de recepción:** `____-__-__`
-- **Veredicto del Batch:** `[ ] APROBADO (pieza final lista)` / `[ ] REQUIERE AJUSTE`
+- **Veredicto de la cama:** `[ ] APROBADO (pieza final lista)` / `[ ] REQUIERE AJUSTE`
 
 ### A. Inspección Visual y Funcional
 

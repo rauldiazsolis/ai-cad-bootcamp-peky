@@ -1,6 +1,6 @@
 # Ejercicios
 
-Prácticas de aprendizaje que no son productos (no se versionan ni se imprimen como batch).
+Prácticas de aprendizaje que no son productos (no se versionan ni tienen órdenes de impresión).
 
 | Ejercicio | Tema |
 | :--- | :--- |

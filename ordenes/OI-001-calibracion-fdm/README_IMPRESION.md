@@ -1,16 +1,21 @@
-# B-001 · Calibración FDM PLA — Instrucciones de impresión y QA
+# OI-001 · Calibración FDM PLA — Orden de impresión: instrucciones y QA
 
 <!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->
 
 | | |
 | :--- | :--- |
-| **Batch** | `B-001` · Calibración FDM PLA |
+| **Orden** | `OI-001` · Calibración FDM PLA |
+| **Objetivo** | Calibrar holguras, precisión dimensional, voladizos y puentes de PLA en la SPARKX i7. |
+| **Estado** | ✅ Validado |
+
+### Cama A · `OI-001-A`
+
+| | |
+| :--- | :--- |
 | **Estado** | ✅ Validado |
 | **Impresora / perfil** | Creality SPARKX i7 · `PLA_04` |
 | **Estimado** | ≈ 18–23 g PLA (6–7.7 m) · ≈ 35–55 min |
-| **Descarga** | [B-001-calibracion-fdm.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/batches/B-001-calibracion-fdm/B-001-calibracion-fdm.stl) |
-
-**Contenido de la cama**
+| **Descarga** | [OI-001-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/ordenes/OI-001-calibracion-fdm/OI-001-A.stl) |
 
 | Cant. | Elemento | Versión |
 | ---: | :--- | :--- |
@@ -24,7 +29,7 @@
 
 <!-- catalogo:fin -->
 
-![Vista previa de la cama](./preview.png)
+![Vista previa de la cama A](./OI-001-A.png)
 
 ---
 
@@ -43,7 +48,7 @@
 
 ## 2. Registro del Operador (completar al laminar / terminar)
 
-> Al terminar (o si falla), enviar estos datos para registrar el intento en `catalogo.json`.
+> Al terminar (o si falla), enviar estos datos para registrar el intento de la cama en `catalogo.json`.
 
 | Dato | Estimado | Real (Slicer / Máquina) |
 | :--- | :--- | :--- |
@@ -57,7 +62,7 @@
 ## 3. Planilla de Control de Calidad (QA) — Al recibir las piezas
 
 - **Fecha de recepción:** `2026-12-02`
-- **Veredicto del Batch:** `[x] APROBADO (pasa a CALIBRACION.md)` / `[ ] REQUIERE AJUSTE`
+- **Veredicto de la cama:** `[x] APROBADO (pasa a CALIBRACION.md)` / `[ ] REQUIERE AJUSTE`
 
 ### A. Inspección Visual y Funcional
 

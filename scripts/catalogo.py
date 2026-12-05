@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Herramientas de catalogo.json (fuente de verdad del estado de fabricación, METODO.md §4).
 
+Modelo: producto → piezas versionadas; orden de impresión → camas → intentos.
+
 Uso:
     python scripts/catalogo.py validar [--stl] [--estricto]
         Valida referencias, archivos, versiones y consistencia de estados.
-        --stl       además corre check_stl sobre cada STL referenciado.
+        --stl       además corre check_stl sobre los STL publicados y de camas.
         --estricto  los avisos también hacen fallar (para CI).
 
     python scripts/catalogo.py web [--check]
@@ -13,24 +15,25 @@ Uso:
 
     python scripts/catalogo.py docs [--check]
         Regenera los bloques derivados (entre <!-- catalogo:inicio --> y
-        <!-- catalogo:fin -->) de cada README de batch y de producto.
+        <!-- catalogo:fin -->) de cada README de orden y de producto.
         --check     no escribe; falla si algún bloque está desactualizado.
 
     python scripts/catalogo.py estado
-        Resumen: versiones vigentes, batches pendientes y validaciones abiertas.
+        Resumen: versiones vigentes, órdenes y camas pendientes, validaciones abiertas.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os.path
 import re
 import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 CATALOGO = RAIZ / "catalogo.json"
-BATCHES_WEB = RAIZ / "batches.json"
+WEB_LEGADO = RAIZ / "batches.json"  # Se reemplaza en la etapa 5 (web sobre catalogo.json)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -50,20 +53,43 @@ def cargar() -> dict:
 
 # --------------------------------------------------------------------------- derivaciones (sin estado guardado)
 
-def estado_batch(b: dict) -> str:
-    """pendiente · fallido · impreso · validado · ajustar (derivado de los intentos)."""
-    if not b["intentos"]:
+def estado_cama(c: dict) -> str:
+    """pendiente · fallido · impreso · ajustar · validado (derivado de los intentos)."""
+    if not c["intentos"]:
         return "pendiente"
-    ultimo = b["intentos"][-1]
+    ultimo = c["intentos"][-1]
     if ultimo["resultado"] != "impreso":
         return "fallido"
     val = ultimo.get("validacion", {}).get("estado", "pendiente")
     return {"ok": "validado", "ajustar": "ajustar"}.get(val, "impreso")
 
 
+def estado_orden(o: dict) -> str:
+    """Si todas las camas coinciden, ese estado; si no, `en-curso`."""
+    estados = {estado_cama(c) for c in o["camas"]}
+    return estados.pop() if len(estados) == 1 else "en-curso"
+
+
+def contenido_orden(o: dict) -> list[dict]:
+    """Contenido total de la orden = suma de sus camas (derivado, no se guarda)."""
+    total: dict[tuple, dict] = {}
+    for c in o["camas"]:
+        for it in c["contenido"]:
+            clave = (it.get("producto"), it.get("pieza"), it.get("componente"), it["version"])
+            if clave in total:
+                total[clave]["cantidad"] += it["cantidad"]
+            else:
+                total[clave] = dict(it)
+    return list(total.values())
+
+
 def version_vigente(versiones: list[dict]) -> dict | None:
     activas = [v for v in versiones if v["estado"] not in ESTADOS_INACTIVOS | {"borrador"}]
     return max(activas, key=lambda v: semver(v["version"])) if activas else None
+
+
+def ficha_producto(p: dict) -> str:
+    return str(Path(p["scad"]).parent / "README.md")
 
 
 # --------------------------------------------------------------------------- validación
@@ -105,11 +131,10 @@ class Validador:
                 self.archivo(v["stl"], f"{donde}@{v['version']}")
                 if v["estado"] not in ESTADOS_CON_STL:
                     self.aviso(f"{donde}@{v['version']}: estado '{v['estado']}' no debería tener STL")
-                if v.get("stl"):
-                    m = re.search(r"_v(\d+)\.(\d+)\.stl$", v["stl"])
-                    mayor, menor, _ = semver(v["version"])
-                    if m and (int(m[1]), int(m[2])) != (mayor, menor):
-                        self.error(f"{donde}@{v['version']}: el nombre del STL no coincide con la versión")
+                m = re.search(r"_v(\d+)\.(\d+)\.stl$", v["stl"])
+                mayor, menor, _ = semver(v["version"])
+                if m and (int(m[1]), int(m[2])) != (mayor, menor):
+                    self.error(f"{donde}@{v['version']}: el nombre del STL no coincide con la versión")
             elif lleva_stl and v["estado"] in ESTADOS_CON_STL - {"obsoleta"} and not any(
                     "stl" in w and semver(w["version"])[:2] == semver(v["version"])[:2]
                     and semver(w["version"]) > semver(v["version"]) for w in versiones):
@@ -123,12 +148,39 @@ class Validador:
             return
         declaradas = {(m[1] or None): m[2] for m in RE_VERSION_SCAD.finditer(ruta.read_text(encoding="utf-8"))}
         if not declaradas:
-            self.aviso(f"{donde}: '{scad}' no declara versión en /* [Hidden] */ (pendiente, etapa 4)")
+            self.aviso(f"{donde}: '{scad}' no declara versión en /* [Hidden] */")
             return
         for clave, esperada in esperadas.items():
             if clave in declaradas and declaradas[clave] != esperada:
                 nombre = f"version_{clave}" if clave else "version"
                 self.error(f"{donde}: {scad} declara {nombre} = {declaradas[clave]}, el catálogo dice {esperada}")
+
+
+def _validar_item(v: Validador, item: dict, donde: str, productos: dict, componentes: dict) -> tuple | None:
+    """Valida una línea de contenido; devuelve la clave (producto, pieza|None, versión) si es de producto."""
+    if "componente" in item:
+        c = componentes.get(item["componente"])
+        if not c:
+            v.error(f"{donde}: componente '{item['componente']}' inexistente")
+        elif item["version"] not in {x["version"] for x in c["versiones"]}:
+            v.error(f"{donde}: {item['componente']}@{item['version']} no existe")
+        return None
+    p = productos.get(item["producto"])
+    if not p:
+        v.error(f"{donde}: producto '{item['producto']}' inexistente")
+        return None
+    if "pieza" in item:
+        pz = next((x for x in p["piezas"] if x["id"] == item["pieza"]), None)
+        if not pz:
+            v.error(f"{donde}: pieza '{item['producto']}/{item['pieza']}' inexistente")
+            return None
+        vers = {x["version"] for x in pz["versiones"]}
+    else:
+        vers = {x["version"] for x in p["versiones"]}
+    if item["version"] not in vers:
+        v.error(f"{donde}: {item['producto']}/{item.get('pieza', '*')}@{item['version']} no existe")
+        return None
+    return (p["id"], item.get("pieza"), item["version"])
 
 
 def validar(cat: dict, con_stl: bool) -> Validador:
@@ -140,7 +192,7 @@ def validar(cat: dict, con_stl: bool) -> Validador:
     v.unicos(cat["impresoras"], "id", "impresoras")
     v.unicos(cat["componentes"], "id", "componentes")
     v.unicos(cat["productos"], "id", "productos")
-    v.unicos(cat["batches"], "id", "batches")
+    v.unicos(cat["ordenes"], "id", "órdenes")
 
     for c in cat["componentes"]:
         donde = f"componente {c['id']}"
@@ -169,71 +221,55 @@ def validar(cat: dict, con_stl: bool) -> Validador:
         vig = version_vigente(p["versiones"])
         if vig:
             esperadas: dict[str | None, str] = {None: vig["version"]}
-            for pieza, vp in vig.get("composicion", {}).items():
-                esperadas[pieza] = vp
+            esperadas.update(vig.get("composicion", {}))
             v.version_en_scad(p["scad"], esperadas, donde)
 
-    # estado esperado de cada versión según intentos
-    esperado: dict[tuple, str] = {}
-    for b in cat["batches"]:
-        donde = f"batch {b['id']}"
-        imp = impresoras.get(b["impresora"])
-        if not imp:
-            v.error(f"{donde}: impresora '{b['impresora']}' inexistente")
-        elif b["perfil"] not in imp["perfiles"]:
-            v.aviso(f"{donde}: perfil {b['perfil']} no figura en {imp['id']}")
-        if b["stl"] is None and not b.get("notas"):
-            v.error(f"{donde}: sin STL y sin nota que explique dónde está")
-        for clave in ("stl", "preview", "readme"):
-            v.archivo(b.get(clave), donde)
+    esperado: dict[tuple, str] = {}  # estado esperado de cada versión según los intentos
+    for o in cat["ordenes"]:
+        donde_o = f"orden {o['id']}"
+        v.archivo(o.get("readme"), donde_o)
+        if not o["camas"]:
+            v.error(f"{donde_o}: sin camas")
+        v.unicos(o["camas"], "id", f"{donde_o} camas")
+        for c in o["camas"]:
+            donde = f"{o['id']}-{c['id']}"
+            imp = impresoras.get(c["impresora"])
+            if not imp:
+                v.error(f"{donde}: impresora '{c['impresora']}' inexistente")
+            elif c["perfil"] not in imp["perfiles"]:
+                v.aviso(f"{donde}: perfil {c['perfil']} no figura en {imp['id']}")
+            if c["stl"] is None and not o.get("notas"):
+                v.error(f"{donde}: sin STL y sin nota en la orden que explique dónde está")
+            for clave in ("stl", "preview"):
+                v.archivo(c.get(clave), donde)
 
-        for item in b["contenido"]:
-            if "componente" in item:
-                c = componentes.get(item["componente"])
-                if not c:
-                    v.error(f"{donde}: componente '{item['componente']}' inexistente")
-                elif item["version"] not in {x["version"] for x in c["versiones"]}:
-                    v.error(f"{donde}: {item['componente']}@{item['version']} no existe")
-                continue
-            p = productos.get(item["producto"])
-            if not p:
-                v.error(f"{donde}: producto '{item['producto']}' inexistente")
-                continue
-            if "pieza" in item:
-                pz = next((x for x in p["piezas"] if x["id"] == item["pieza"]), None)
-                if not pz:
-                    v.error(f"{donde}: pieza '{item['producto']}/{item['pieza']}' inexistente")
+            ec = estado_cama(c)
+            for item in c["contenido"]:
+                clave_ver = _validar_item(v, item, donde, productos, componentes)
+                if not clave_ver:
                     continue
-                vers = {x["version"] for x in pz["versiones"]}
-                clave_ver = (p["id"], item["pieza"], item["version"])
-            else:
-                vers = {x["version"] for x in p["versiones"]}
-                clave_ver = (p["id"], None, item["version"])
-            if item["version"] not in vers:
-                v.error(f"{donde}: {item['producto']}/{item.get('pieza', '*')}@{item['version']} no existe")
-            eb = estado_batch(b)
-            if eb == "validado":
-                esperado[clave_ver] = "validada"
-            elif eb in ("impreso", "ajustar") and esperado.get(clave_ver) != "validada":
-                esperado[clave_ver] = "en-prueba"
+                if ec == "validado":
+                    esperado[clave_ver] = "validada"
+                elif ec in ("impreso", "ajustar") and esperado.get(clave_ver) != "validada":
+                    esperado[clave_ver] = "en-prueba"
 
-        for i, it in enumerate(b["intentos"], start=1):
-            if it["n"] != i:
-                v.error(f"{donde}: intentos deben numerarse 1..n (encontrado #{it['n']} en posición {i})")
-            if "validacion" in it and it["resultado"] != "impreso":
-                v.error(f"{donde}#{it['n']}: validación sobre un intento no impreso")
-            if it["fecha"] is None:
-                v.aviso(f"{donde}#{it['n']}: fecha no registrada")
+            for i, it in enumerate(c["intentos"], start=1):
+                if it["n"] != i:
+                    v.error(f"{donde}: intentos deben numerarse 1..n (encontrado #{it['n']} en posición {i})")
+                if "validacion" in it and it["resultado"] != "impreso":
+                    v.error(f"{donde}#{it['n']}: validación sobre un intento no impreso")
+                if it["fecha"] is None:
+                    v.aviso(f"{donde}#{it['n']}: fecha no registrada")
 
-        if con_stl and b.get("stl") and (RAIZ / b["stl"]).exists():
-            import check_stl
-            print(f"— check_stl {b['id']}")
-            if check_stl.cmd_check([RAIZ / b["stl"]]):
-                if b["intentos"]:
-                    # Registro histórico inmutable: lo que se imprimió no se corrige.
-                    v.aviso(f"{donde}: el STL (registro histórico) no pasa check_stl")
-                else:
-                    v.error(f"{donde}: el STL no pasa check_stl y el batch está pendiente de imprimir")
+            if con_stl and c.get("stl") and (RAIZ / c["stl"]).exists():
+                import check_stl
+                print(f"— check_stl {donde}")
+                if check_stl.cmd_check([RAIZ / c["stl"]]):
+                    if c["intentos"]:
+                        # Registro histórico inmutable: lo que se imprimió no se corrige.
+                        v.aviso(f"{donde}: el STL (registro histórico) no pasa check_stl")
+                    else:
+                        v.error(f"{donde}: el STL no pasa check_stl y la cama está pendiente de imprimir")
 
     if con_stl:
         import check_stl
@@ -244,22 +280,24 @@ def validar(cat: dict, con_stl: bool) -> Validador:
             if ruta.exists() and check_stl.cmd_check([ruta]):
                 v.error(f"{x['stl']}: STL publicado que no pasa check_stl")
 
+    orden_estados = ["borrador", "publicada", "en-prueba", "validada"]
     for (pid, pieza, ver), est in esperado.items():
         p = productos[pid]
         lista = next(x for x in p["piezas"] if x["id"] == pieza)["versiones"] if pieza else p["versiones"]
         real = next(x["estado"] for x in lista if x["version"] == ver)
-        if real in ESTADOS_INACTIVOS:
-            continue
-        orden = ["borrador", "publicada", "en-prueba", "validada"]
-        if orden.index(real) < orden.index(est):
+        if real not in ESTADOS_INACTIVOS and orden_estados.index(real) < orden_estados.index(est):
             v.aviso(f"{pid}/{pieza or '*'}@{ver}: estado '{real}', según los intentos debería ser '{est}'")
     return v
 
 
-# --------------------------------------------------------------------------- web (formato legado batches.json)
+# --------------------------------------------------------------------------- formato común
 
-ESTADO_WEB = {"pendiente": "pendiente", "fallido": "pendiente", "impreso": "impreso",
-              "ajustar": "impreso", "validado": "aprobado"}
+ICONO_ESTADO = {"pendiente": "⏳ Pendiente de impresión", "fallido": "❌ Último intento fallido",
+                "impreso": "🟦 Impreso · validación pendiente", "ajustar": "🟧 Impreso · requiere ajuste",
+                "validado": "✅ Validado", "en-curso": "🔄 En curso (camas en distintos estados)"}
+ICONO_RESULTADO = {"rechazo-slicer": "❌ rechazo del slicer", "fallo-arranque": "❌ no arrancó",
+                   "fallo-parcial": "⚠️ quedó a medias", "impreso": "✅ impreso"}
+ICONO_VALIDACION = {"pendiente": "⏳ pendiente", "ok": "✅ OK", "ajustar": "🟧 ajustar"}
 
 
 def _rango(r: list[float]) -> str:
@@ -267,71 +305,9 @@ def _rango(r: list[float]) -> str:
     return fmt(r[0]) if r[0] == r[1] else f"{fmt(r[0])}–{fmt(r[1])}"
 
 
-def generar_web(cat: dict) -> dict:
-    productos = {p["id"]: p for p in cat["productos"]}
-    imp = {i["id"]: i for i in cat["impresoras"]}
-    batches = []
-    for b in cat["batches"]:
-        if not (b.get("stl") and b.get("readme")):
-            continue  # la web actual solo muestra batches descargables
-        pid = next(x["producto"] for x in b["contenido"] if "producto" in x)
-        p = productos[pid]
-        e = b.get("estimado", {})
-        material = b["perfil"].split("_")[0]
-        partes = []
-        if "gramos" in e:
-            partes.append(f"≈ {_rango(e['gramos'])} g {material}" + (f" ({_rango(e['metros'])} m)" if "metros" in e else ""))
-        if "minutos" in e:
-            partes.append(f"≈ {_rango(e['minutos'])} min")
-        batches.append({
-            "id": b["id"].lower(),
-            "modulo": f"{b['id']} · {p['nombre']}",
-            "titulo": b["titulo"],
-            "descripcion": p["descripcion"],
-            "estado": ESTADO_WEB[estado_batch(b)],
-            "estimado": " · ".join(partes),
-            "thumbnail": b.get("preview", ""),
-            "readme": b["readme"],
-            "stl": b["stl"],
-            "scad": p["scad"],
-        })
-    impresora = imp[cat["batches"][0]["impresora"]]["nombre"] if cat["batches"] else ""
-    return {
-        "_generado": "Archivo DERIVADO de catalogo.json por scripts/catalogo.py web. No editar a mano.",
-        "curso": cat["meta"]["titulo"],
-        "impresora": impresora,
-        "batches": batches,
-    }
-
-
-# --------------------------------------------------------------------------- docs (bloques derivados en README)
-
-MARCA_INI = "<!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->"
-MARCA_FIN = "<!-- catalogo:fin -->"
-ICONO_BATCH = {"pendiente": "⏳ Pendiente de impresión", "fallido": "❌ Último intento fallido",
-               "impreso": "🟦 Impreso · validación pendiente", "ajustar": "🟧 Impreso · requiere ajuste",
-               "validado": "✅ Validado"}
-ICONO_RESULTADO = {"rechazo-slicer": "❌ rechazo del slicer", "fallo-arranque": "❌ no arrancó",
-                   "fallo-parcial": "⚠️ quedó a medias", "impreso": "✅ impreso"}
-ICONO_VALIDACION = {"pendiente": "⏳ pendiente", "ok": "✅ OK", "ajustar": "🟧 ajustar"}
-
-
-def _raw(cat: dict, ruta: str) -> str:
-    return f"https://raw.githubusercontent.com/{cat['meta']['repo']}/{cat['meta']['rama_publicada']}/{ruta}"
-
-
-def _rel(desde: str, hacia: str) -> str:
-    import os.path
-    return os.path.relpath(hacia, os.path.dirname(desde)).replace("\\", "/")
-
-
-def _md(texto: str | None) -> str:
-    return (texto or "—").replace("|", "\\|").replace("\n", " ")
-
-
-def _estimado_txt(b: dict) -> str:
-    e = b.get("estimado", {})
-    material = b["perfil"].split("_")[0]
+def _estimado_txt(c: dict) -> str:
+    e = c.get("estimado", {})
+    material = c["perfil"].split("_")[0]
     partes = []
     if "gramos" in e:
         partes.append(f"≈ {_rango(e['gramos'])} g {material}" + (f" ({_rango(e['metros'])} m)" if "metros" in e else ""))
@@ -340,37 +316,102 @@ def _estimado_txt(b: dict) -> str:
     return " · ".join(partes) or "—"
 
 
-def bloque_batch(cat: dict, b: dict) -> str:
-    imp = {i["id"]: i for i in cat["impresoras"]}[b["impresora"]]
+def _raw(cat: dict, ruta: str) -> str:
+    return f"https://raw.githubusercontent.com/{cat['meta']['repo']}/{cat['meta']['rama_publicada']}/{ruta}"
+
+
+def _rel(desde: str, hacia: str) -> str:
+    return os.path.relpath(hacia, os.path.dirname(desde)).replace("\\", "/")
+
+
+def _md(texto: str | None) -> str:
+    return (texto or "—").replace("|", "\\|").replace("\n", " ")
+
+
+# --------------------------------------------------------------------------- web (formato legado batches.json)
+
+ESTADO_WEB = {"pendiente": "pendiente", "fallido": "pendiente", "impreso": "impreso",
+              "ajustar": "impreso", "validado": "aprobado", "en-curso": "impreso"}
+
+
+def generar_web(cat: dict) -> dict:
+    """Una tarjeta por orden con cama descargable (la web actual asume 1 STL por tarjeta)."""
     productos = {p["id"]: p for p in cat["productos"]}
-    destino = b["readme"]
-    filas = [
-        f"| **Batch** | `{b['id']}` · {_md(b['titulo'])} |",
-        f"| **Estado** | {ICONO_BATCH[estado_batch(b)]} |",
-        f"| **Impresora / perfil** | {imp['nombre']} · `{b['perfil']}` |",
-        f"| **Estimado** | {_estimado_txt(b)} |",
-        f"| **Descarga** | " + (f"[{Path(b['stl']).name}]({_raw(cat, b['stl'])})" if b.get("stl") else _md(b.get("notas"))) + " |",
-    ]
-    if b.get("stl") and b.get("notas"):
-        filas.append(f"| **Notas** | {_md(b['notas'])} |")
-    out = ["| | |", "| :--- | :--- |", *filas, "", "**Contenido de la cama**", "",
-           "| Cant. | Elemento | Versión |", "| ---: | :--- | :--- |"]
-    for it in b["contenido"]:
+    tarjetas = []
+    for o in cat["ordenes"]:
+        cama = next((c for c in o["camas"] if c.get("stl")), None)
+        if not (cama and o.get("readme")):
+            continue
+        pid = next(x["producto"] for x in contenido_orden(o) if "producto" in x)
+        p = productos[pid]
+        tarjetas.append({
+            "id": o["id"].lower(),
+            "modulo": f"{o['id']} · {p['nombre']}",
+            "titulo": o["titulo"],
+            "descripcion": o["objetivo"],
+            "estado": ESTADO_WEB[estado_orden(o)],
+            "estimado": _estimado_txt(cama),
+            "thumbnail": cama.get("preview", ""),
+            "readme": o["readme"],
+            "stl": cama["stl"],
+            "scad": p["scad"],
+        })
+    imp = cat["impresoras"][0]["nombre"] if cat["impresoras"] else ""
+    return {
+        "_generado": "Archivo DERIVADO de catalogo.json por scripts/catalogo.py web. No editar a mano.",
+        "curso": cat["meta"]["titulo"],
+        "impresora": imp,
+        "batches": tarjetas,
+    }
+
+
+# --------------------------------------------------------------------------- docs (bloques derivados en README)
+
+MARCA_INI = "<!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->"
+MARCA_FIN = "<!-- catalogo:fin -->"
+
+
+def _tabla_contenido(items: list[dict], destino: str, productos: dict) -> list[str]:
+    out = ["| Cant. | Elemento | Versión |", "| ---: | :--- | :--- |"]
+    for it in items:
         if "componente" in it:
             nombre = f"componente `{it['componente']}`"
         else:
             p = productos[it["producto"]]
-            ficha = _rel(destino, str(Path(p["scad"]).parent / "README.md"))
-            nombre = f"[{p['id']}]({ficha})" + (f" / `{it['pieza']}`" if "pieza" in it else " (producto completo)")
+            nombre = f"[{p['id']}]({_rel(destino, ficha_producto(p))})" + (
+                f" / `{it['pieza']}`" if "pieza" in it else " (producto completo)")
         out.append(f"| {it['cantidad']} | {nombre} | `{it['version']}` |")
-    out += ["", "**Intentos**", ""]
-    if not b["intentos"]:
-        out.append("_Sin intentos registrados._")
-    else:
+    return out
+
+
+def bloque_orden(cat: dict, o: dict) -> str:
+    imp = {i["id"]: i for i in cat["impresoras"]}
+    productos = {p["id"]: p for p in cat["productos"]}
+    destino = o["readme"]
+    out = ["| | |", "| :--- | :--- |",
+           f"| **Orden** | `{o['id']}` · {_md(o['titulo'])} |",
+           f"| **Objetivo** | {_md(o['objetivo'])} |",
+           f"| **Estado** | {ICONO_ESTADO[estado_orden(o)]} |"]
+    if o.get("notas"):
+        out.append(f"| **Notas** | {_md(o['notas'])} |")
+    for c in o["camas"]:
+        cid = f"{o['id']}-{c['id']}"
+        descarga = f"[{Path(c['stl']).name}]({_raw(cat, c['stl'])})" if c.get("stl") else "—"
+        out += ["", f"### Cama {c['id']} · `{cid}`", "",
+                "| | |", "| :--- | :--- |",
+                f"| **Estado** | {ICONO_ESTADO[estado_cama(c)]} |",
+                f"| **Impresora / perfil** | {imp[c['impresora']]['nombre']} · `{c['perfil']}` |",
+                f"| **Estimado** | {_estimado_txt(c)} |",
+                f"| **Descarga** | {descarga} |", ""]
+        out += _tabla_contenido(c["contenido"], destino, productos)
+        out += ["", "**Intentos**", ""]
+        if not c["intentos"]:
+            out.append("_Sin intentos registrados._")
+            continue
         out += ["| # | Fecha | Resultado | Real | Validación | Notas |", "| ---: | :--- | :--- | :--- | :--- | :--- |"]
-        for it in b["intentos"]:
+        for it in c["intentos"]:
             real = it.get("real", {})
-            real_txt = " · ".join(f"{v:g} {k[0] if k != 'minutos' else 'min'}" for k, v in real.items()) or "—"
+            real_txt = " · ".join(f"{val:g} {'min' if k == 'minutos' else k[0]}" for k, val in real.items()) or "—"
             val = it.get("validacion")
             val_txt = (ICONO_VALIDACION[val["estado"]] + (f" — {_md(val.get('notas'))}" if val.get("notas") else "")) if val else "—"
             out.append(f"| {it['n']} | {it['fecha'] or '—'} | {ICONO_RESULTADO[it['resultado']]} | {real_txt} | {val_txt} | {_md(it.get('notas'))} |")
@@ -378,7 +419,7 @@ def bloque_batch(cat: dict, b: dict) -> str:
 
 
 def bloque_producto(cat: dict, p: dict) -> str:
-    destino = str(Path(p["scad"]).parent / "README.md")
+    destino = ficha_producto(p)
     vig = version_vigente(p["versiones"])
     out = [f"**Versión vigente:** `{vig['version']}` ({vig['estado']})" if vig else "**Versión vigente:** —", "",
            "### Piezas", "", "| Pieza | Versión | Estado | STL |", "| :--- | :--- | :--- | :--- |"]
@@ -389,24 +430,20 @@ def bloque_producto(cat: dict, p: dict) -> str:
     out += ["", "### Historial de versiones", "", "| Versión | Estado | Fecha | Motivo |", "| :--- | :--- | :--- | :--- |"]
     for v in reversed(p["versiones"]):
         out.append(f"| `{v['version']}` | {v['estado']} | {v['fecha']} | {_md(v['motivo'])} |")
-    out += ["", "### Batches", "", "| Batch | Estado | Contenido |", "| :--- | :--- | :--- |"]
-    for b in cat["batches"]:
-        items = [it for it in b["contenido"] if it.get("producto") == p["id"]]
+    out += ["", "### Órdenes de impresión", "", "| Orden | Estado | Contenido de este producto |", "| :--- | :--- | :--- |"]
+    for o in cat["ordenes"]:
+        items = [it for it in contenido_orden(o) if it.get("producto") == p["id"]]
         if not items:
             continue
         cont = ", ".join(f"{it['cantidad']}× {it.get('pieza', 'producto')}@{it['version']}" for it in items)
-        enlace = f"[{b['id']}]({_rel(destino, b['readme'])})" if b.get("readme") else b["id"]
-        out.append(f"| {enlace} | {ICONO_BATCH[estado_batch(b)]} | {cont} |")
+        enlace = f"[{o['id']}]({_rel(destino, o['readme'])})" if o.get("readme") else o["id"]
+        out.append(f"| {enlace} | {ICONO_ESTADO[estado_orden(o)]} | {cont} |")
     return "\n".join(out)
 
 
 def documentos(cat: dict) -> dict[Path, str]:
-    docs = {}
-    for b in cat["batches"]:
-        if b.get("readme"):
-            docs[RAIZ / b["readme"]] = bloque_batch(cat, b)
-    for p in cat["productos"]:
-        docs[RAIZ / Path(p["scad"]).parent / "README.md"] = bloque_producto(cat, p)
+    docs = {RAIZ / o["readme"]: bloque_orden(cat, o) for o in cat["ordenes"] if o.get("readme")}
+    docs.update({RAIZ / ficha_producto(p): bloque_producto(cat, p) for p in cat["productos"]})
     return docs
 
 
@@ -427,15 +464,44 @@ def resumen(cat: dict) -> None:
         borr = [x["version"] for x in p["versiones"] if x["estado"] == "borrador"]
         txt = f"{vig['version']} ({vig['estado']})" if vig else "—"
         print(f"  {p['id']:<20} {txt}" + (f" · borrador {', '.join(borr)}" if borr else ""))
-    print("\nBatches")
-    for b in cat["batches"]:
-        print(f"  {b['id']}  {estado_batch(b):<10} {b['titulo']}")
-    abiertas = [(b["id"], it) for b in cat["batches"] for it in b["intentos"]
+    print("\nÓrdenes de impresión")
+    for o in cat["ordenes"]:
+        camas = " ".join(f"{c['id']}:{estado_cama(c)}" for c in o["camas"])
+        print(f"  {o['id']}  {estado_orden(o):<10} [{camas}]  {o['titulo']}")
+    abiertas = [(f"{o['id']}-{c['id']}", it) for o in cat["ordenes"] for c in o["camas"] for it in c["intentos"]
                 if it.get("validacion", {}).get("estado") == "pendiente"]
     if abiertas:
         print("\nValidaciones pendientes")
-        for bid, it in abiertas:
-            print(f"  {bid}#{it['n']}: {it['validacion'].get('notas', '')}")
+        for cid, it in abiertas:
+            print(f"  {cid}#{it['n']}: {it['validacion'].get('notas', '')}")
+
+
+# --------------------------------------------------------------------------- CLI
+
+def _cmd_docs(cat: dict, check: bool) -> int:
+    desactualizados = 0
+    for ruta, bloque in documentos(cat).items():
+        nombre = ruta.relative_to(RAIZ)
+        if not ruta.exists():
+            print(f"  ✗ falta {nombre}")
+            desactualizados += 1
+            continue
+        actual = ruta.read_text(encoding="utf-8")
+        nuevo = aplicar_bloque(actual, bloque)
+        if nuevo is None:
+            print(f"  ✗ {nombre}: sin marcas <!-- catalogo:inicio --> / <!-- catalogo:fin -->")
+            desactualizados += 1
+        elif nuevo != actual:
+            desactualizados += 1
+            if check:
+                print(f"  ✗ {nombre} desactualizado")
+            else:
+                ruta.write_text(nuevo, encoding="utf-8")
+                print(f"  ✎ {nombre}")
+    if check:
+        print("docs al día" if not desactualizados else "correr `python scripts/catalogo.py docs`")
+        return 1 if desactualizados else 0
+    return 0
 
 
 def main() -> int:
@@ -462,42 +528,21 @@ def main() -> int:
         return 1 if v.errores or (args.estricto and v.avisos) else 0
 
     if args.cmd == "web":
-        nuevo = json.dumps(generar_web(cat), ensure_ascii=False, indent=2) + "\n"
+        datos = generar_web(cat)
+        nuevo = json.dumps(datos, ensure_ascii=False, indent=2) + "\n"
         if args.check:
-            actual = BATCHES_WEB.read_text(encoding="utf-8") if BATCHES_WEB.exists() else ""
+            actual = WEB_LEGADO.read_text(encoding="utf-8") if WEB_LEGADO.exists() else ""
             if actual != nuevo:
                 print("batches.json está desactualizado: correr `python scripts/catalogo.py web`")
                 return 1
             print("batches.json al día")
             return 0
-        BATCHES_WEB.write_text(nuevo, encoding="utf-8")
-        print(f"Escrito {BATCHES_WEB.relative_to(RAIZ)} ({len(generar_web(cat)['batches'])} batches)")
+        WEB_LEGADO.write_text(nuevo, encoding="utf-8")
+        print(f"Escrito {WEB_LEGADO.relative_to(RAIZ)} ({len(datos['batches'])} tarjetas)")
         return 0
 
     if args.cmd == "docs":
-        desactualizados = 0
-        for ruta, bloque in documentos(cat).items():
-            nombre = ruta.relative_to(RAIZ)
-            if not ruta.exists():
-                print(f"  ✗ falta {nombre}")
-                desactualizados += 1
-                continue
-            actual = ruta.read_text(encoding="utf-8")
-            nuevo = aplicar_bloque(actual, bloque)
-            if nuevo is None:
-                print(f"  ✗ {nombre}: sin marcas <!-- catalogo:inicio --> / <!-- catalogo:fin -->")
-                desactualizados += 1
-            elif nuevo != actual:
-                desactualizados += 1
-                if args.check:
-                    print(f"  ✗ {nombre} desactualizado")
-                else:
-                    ruta.write_text(nuevo, encoding="utf-8")
-                    print(f"  ✎ {nombre}")
-        if args.check:
-            print("docs al día" if not desactualizados else "correr `python scripts/catalogo.py docs`")
-            return 1 if desactualizados else 0
-        return 0
+        return _cmd_docs(cat, args.check)
 
     resumen(cat)
     return 0

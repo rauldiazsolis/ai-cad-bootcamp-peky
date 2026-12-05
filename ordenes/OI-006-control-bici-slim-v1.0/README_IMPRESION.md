@@ -1,16 +1,21 @@
-# B-006 · Control remoto Slim USB-C v1.0 (con dummies de ensamble) — Instrucciones de impresión y QA
+# OI-006 · Control remoto Slim USB-C v1.0 (con dummies de ensamble) — Orden de impresión: instrucciones y QA
 
 <!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->
 
 | | |
 | :--- | :--- |
-| **Batch** | `B-006` · Control remoto Slim USB-C v1.0 (con dummies de ensamble) |
+| **Orden** | `OI-006` · Control remoto Slim USB-C v1.0 (con dummies de ensamble) |
+| **Objetivo** | Prototipo Slim 1.0: validar el perfil delgado, el calce del ESP32-C3 y el acceso al USB-C. |
+| **Estado** | ⏳ Pendiente de impresión |
+
+### Cama A · `OI-006-A`
+
+| | |
+| :--- | :--- |
 | **Estado** | ⏳ Pendiente de impresión |
 | **Impresora / perfil** | Creality SPARKX i7 · `PLA_04` |
 | **Estimado** | ≈ 17–22 g PLA (5.7–7.3 m) · ≈ 35–50 min |
-| **Descarga** | [B-006-control-bici-slim-v1.0.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/batches/B-006-control-bici-slim-v1.0/B-006-control-bici-slim-v1.0.stl) |
-
-**Contenido de la cama**
+| **Descarga** | [OI-006-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/ordenes/OI-006-control-bici-slim-v1.0/OI-006-A.stl) |
 
 | Cant. | Elemento | Versión |
 | ---: | :--- | :--- |
@@ -28,7 +33,7 @@ _Sin intentos registrados._
 
 <!-- catalogo:fin -->
 
-![Vista previa de la cama](./preview.png)
+![Vista previa de la cama A](./OI-006-A.png)
 
 ---
 
@@ -55,7 +60,7 @@ _Sin intentos registrados._
 
 ## 3. Registro del Operador (completar al laminar / terminar)
 
-> Al terminar (o si falla), enviar estos datos para registrar el intento en `catalogo.json`.
+> Al terminar (o si falla), enviar estos datos para registrar el intento de la cama en `catalogo.json`.
 
 | Dato | Estimado | Real (Slicer / Máquina) |
 | :--- | :--- | :--- |
@@ -69,7 +74,7 @@ _Sin intentos registrados._
 ## 4. Planilla de Control de Calidad (QA) — Al recibir las piezas
 
 - **Fecha de recepción:** `____-__-__`
-- **Veredicto del Batch:** `[ ] APROBADO (carcasa slim validada)` / `[ ] REQUIERE AJUSTE`
+- **Veredicto de la cama:** `[ ] APROBADO (carcasa slim validada)` / `[ ] REQUIERE AJUSTE`
 
 ### A. Inspección Funcional y Ergonómica
 
