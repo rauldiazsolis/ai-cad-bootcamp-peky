@@ -17,7 +17,7 @@ Repositorio de trabajo para diseñar, versionar, fabricar y validar piezas reale
 | [`SYLLABUS.md`](SYLLABUS.md) | Mapa de temas de aprendizaje y dónde se aplicó cada uno. |
 | [`CHEATSHEET.md`](CHEATSHEET.md) | Referencia rápida: instalación, convenciones `.scad`, reglas FDM y de *slicing*. |
 
-Proyectos y fases: [`METODO.md §3`](METODO.md#3-proyectos-y-fases-objetivo). Componentes (importar, adaptar, candidatear, publicar): [`§4`](METODO.md#4-componentes-importar-adaptar-candidatear-publicar-objetivo). Fuentes de verdad y estructura: [`§6–7`](METODO.md#6-fuentes-de-verdad-mapa-spot).
+Proyectos y fases: [`METODO.md §3`](METODO.md#3-proyectos-y-fases). Componentes (importar, adaptar, candidatear, publicar): [`§4`](METODO.md#4-componentes-importar-adaptar-candidatear-publicar). Fuentes de verdad y estructura: [`§6–7`](METODO.md#6-fuentes-de-verdad-mapa-spot).
 
 ---
 
