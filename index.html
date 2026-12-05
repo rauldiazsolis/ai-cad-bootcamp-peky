@@ -61,6 +61,18 @@ main{max-width:1240px;margin:0 auto;padding:clamp(22px,3.5vw,44px) max(16px,4vw)
 .axis .ticks{position:relative;height:24px}
 .axis .ticks span{position:absolute;top:4px;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
 .tip{min-height:24px;font-size:14px;color:var(--muted);padding-top:6px}
+.fb{display:grid;grid-template-columns:minmax(120px,1.3fr) repeat(5,minmax(0,1fr));border-top:3px solid var(--ink)}
+.fb>div{padding:10px 8px;border-bottom:1px solid var(--line);min-height:52px;display:flex;align-items:center}
+.fb .hd{font:600 15px "Space Grotesk",sans-serif;min-height:0;padding:8px;flex-direction:column;align-items:flex-start;justify-content:flex-end}
+.fb .hd small{display:block;font:400 12px Inter,sans-serif;color:var(--muted)}
+.fb .pj{font-weight:600;font-size:14px;flex-direction:column;align-items:flex-start;justify-content:center}
+.fb .pj small{font-weight:400;color:var(--muted);font-size:12px}
+.fb .c{position:relative}
+.fb .c.hecho::after{content:"";position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);background:color-mix(in srgb,var(--cobalt) 30%,transparent)}
+.fb .c.ahora::after{content:"";position:absolute;left:0;width:50%;top:50%;height:6px;transform:translateY(-50%);background:color-mix(in srgb,var(--cobalt) 30%,transparent)}
+.fb .c.ahora span{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--cobalt);color:#fff;font:600 12px Inter,sans-serif;padding:4px 8px;border-radius:3px;white-space:nowrap}
+.siglas{font-size:13px;color:var(--muted);margin-top:10px;max-width:none}
+.siglas b{color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
 .card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden;color:var(--ink)}
 .card:hover{border-color:var(--cobalt);text-decoration:none}
@@ -124,13 +136,13 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </head>
 <body>
 <header class="top"><div class="in">
-  <a class="brand" href="#catalogo">AI CAD Bootcamp<small id="imp">Catálogo de fabricación</small></a>
+  <a class="brand" href="#proyectos">AI CAD Bootcamp<small id="imp">Catálogo de fabricación</small></a>
   <nav class="nav" id="nav">
-    <a href="#catalogo" data-r="catalogo">Productos</a>
+    <a href="#proyectos" data-r="proyectos">Proyectos</a>
     <a href="#ordenes" data-r="ordenes">Órdenes</a>
-    <a href="#componentes" data-r="componentes">Componentes</a>
+    <a href="#componentes" data-r="componentes">Biblioteca</a>
     <a href="#doc-metodo" data-r="doc-metodo">Método</a>
-    <a href="#doc-calibracion" data-r="doc-calibracion">Calibración</a>
+    <a href="#doc-calibracion" data-r="doc-calibracion">Taller</a>
     <a href="#doc-syllabus" data-r="doc-syllabus">Aprendizaje</a>
     <a href="#doc-cheatsheet" data-r="doc-cheatsheet">Cheat sheet</a>
   </nav>
@@ -206,6 +218,62 @@ function lineaDeTiempo() {
     ${lanes}<div class="axis"><span></span><div class="ticks">${ticks}</div></div><div class="tip" id="tip">Tocá o pasá sobre una marca para ver qué pasó.</div></div>`;
 }
 
+const FASES = [["POC", "Proof of Concept", "prueba de concepto"], ["EVT", "Engineering Validation Test", "validación de ingeniería"], ["DVT", "Design Validation Test", "validación de diseño"], ["PVT", "Production Validation Test", "validación de producción"], ["MP", "Mass Production", "producción en serie"]];
+const faseActual = (pr) => pr.fases[pr.fases.length - 1];
+const fichaProyecto = (pr) => pr.carpeta + "/PROYECTO.md";
+const productosDe = (pr) => CAT.productos.filter((p) => p.proyecto === pr.id);
+const ordenesDe = (pr) => CAT.ordenes.filter((o) => (o.readme || "").startsWith(pr.carpeta + "/"));
+const imagenDe = (pr) => (productosDe(pr).find((p) => p.preview) || {}).preview;
+
+function tableroFases(proyectos, conSiglas) {
+  const head = `<div class="hd">Proyecto</div>` + FASES.map(([f, , es]) => `<div class="hd">${f}<small>${es}</small></div>`).join("");
+  const filas = proyectos.map((pr) => { const i = FASES.findIndex(([f]) => f === faseActual(pr).fase);
+    return `<div class="pj"><a href="#pr-${esc(pr.id)}">${esc(pr.id)}</a><small>${esc(pr.tipo)}</small></div>` + FASES.map(([f], k) =>
+      `<div class="c ${k < i ? "hecho" : k === i ? "ahora" : ""}" title="${k === i ? esc(f + " desde " + faseActual(pr).desde + ": " + faseActual(pr).evidencia) : ""}">${k === i ? `<span>${f} · ${esc(new Date(faseActual(pr).desde + "T12:00:00").toLocaleDateString("es-AR", { day: "numeric", month: "short" }))}</span>` : ""}</div>`).join(""); }).join("");
+  const siglas = conSiglas ? `<p class="siglas">${FASES.map(([f, en, es]) => `<b>${f}</b> ${en} (${es})`).join(" · ")}. Siglas de la industria del hardware; no están estandarizadas (algunas fuentes dicen <i>Verification</i>). Referencias: <a href="https://formlabs.com/blog/validation-testing-product-development-poc-evt-dvt-pvt-mp/">Formlabs</a> · <a href="https://www.fictiv.com/?p=1151">Fictiv</a> · criterio de salida de cada fase en <a href="#doc-metodo">Método §3</a>.</p>` : "";
+  return `<div class="scroll"><div class="fb" style="min-width:620px">${head}${filas}</div></div>${siglas}`;
+}
+
+function verProyectos() {
+  const ords = CAT.ordenes.map(estadoOrden);
+  const pend = ords.filter((e) => e === "pendiente").length;
+  const vals = CAT.ordenes.flatMap((o) => o.camas.flatMap((c) => c.intentos)).filter((i) => (i.validacion || {}).estado === "pendiente").length;
+  const enEVT = CAT.proyectos.filter((p) => faseActual(p).fase === "EVT").length;
+  const titulo = `${CAT.proyectos.length} proyectos, ${enEVT} en validación de ingeniería: ${pend} ${pend === 1 ? "orden espera" : "órdenes esperan"} impresión`;
+  const cards = CAT.proyectos.map((pr) => { const img = imagenDe(pr); const n = productosDe(pr).length;
+    return `<a class="card" href="#pr-${esc(pr.id)}"><div class="ph">${img ? `<img src="${esc(img)}" alt="${esc(pr.nombre)}" loading="lazy">` : `<span style="font:600 22px 'Space Grotesk',sans-serif;color:#7a6a00">${CAT.componentes.length} componentes</span>`}</div>
+      <div class="bd"><div class="meta"><span class="st c-cob">${esc(faseActual(pr).fase)}</span><span>${esc(pr.tipo)}</span>${n ? `<span>· ${n} ${n === 1 ? "producto" : "productos"}</span>` : ""}</div>
+      <h3>${esc(pr.nombre)}</h3><p>${esc(pr.objetivo)}</p></div></a>`; }).join("");
+  app.innerHTML = `<h1>${esc(titulo)}</h1>
+    <p class="lede">Cada proyecto avanza por fases, de la prueba de concepto a la producción, y cada fase se cierra con una validación. ${vals ? `${vals} ${vals === 1 ? "pieza impresa espera" : "piezas impresas esperan"} su prueba.` : ""}</p>
+    <section class="sec" style="margin-top:22px"><h2>En qué fase está cada proyecto</h2>${tableroFases(CAT.proyectos, true)}</section>
+    <section class="sec">${lineaDeTiempo()}</section>
+    <section class="sec"><h2>Proyectos</h2><div class="grid">${cards}</div></section>`;
+  const tip = document.getElementById("tip");
+  app.querySelectorAll(".mk").forEach((m) => { const show = () => (tip.textContent = m.dataset.tip); m.addEventListener("mouseenter", show); m.addEventListener("focus", show); m.addEventListener("click", () => (location.hash = m.dataset.href.slice(1))); });
+}
+
+async function verProyecto(id) {
+  const pr = CAT.proyectos.find((x) => x.id === id); if (!pr) return noHay();
+  const prods = productosDe(pr).map((p) => { const v = vigente(p.versiones);
+    return `<a class="card" href="#p-${esc(p.id)}"><div class="ph">${p.preview ? `<img src="${esc(p.preview)}" alt="${esc(p.nombre)}" loading="lazy">` : ""}</div><div class="bd"><div class="meta"><span class="ver">${v ? "v" + esc(v.version) : "—"}</span>${v ? st(v.estado) : ""}</div><h3>${esc(p.nombre)}</h3></div></a>`; }).join("");
+  const imps = (pr.importados || []).map((i) => `<tr><td><code>${esc(i.ruta.slice(pr.carpeta.length + 1))}</code></td><td><code>${esc(i.origen)}</code></td><td class="ver">${esc(i.version)}</td><td>${fecha(i.fecha)}</td></tr>`).join("");
+  const cands = (pr.candidatos || []).map((c) => `<li><code>${esc(c.ruta.slice(pr.carpeta.length + 1))}</code>: ${esc(c.motivo)}${c.publicado_como ? ` <b>Publicado como ${esc(c.publicado_como)}</b>` : ""}</li>`).join("");
+  const ords = ordenesDe(pr).map((o) => `<tr><td class="n" style="text-align:left"><a href="#oi-${o.id.slice(3)}">${esc(o.id)}</a></td><td>${esc(o.titulo)}</td><td>${st(estadoOrden(o))}</td></tr>`).join("");
+  const hist = [...pr.fases].reverse().map((f) => `<li style="--dot:var(--cobalt)"><div class="h"><b>${esc(f.fase)}</b><span style="color:var(--muted);font-size:13px">desde ${fecha(f.desde)}</span></div><p>${esc(f.evidencia)}</p></li>`).join("");
+  app.innerHTML = `<div class="crumb"><a href="#proyectos">Proyectos</a> / ${esc(pr.id)}</div>
+    <h1>${esc(pr.nombre)}</h1><p class="lede">${esc(pr.objetivo)}</p>
+    <section class="sec" style="margin-top:18px">${tableroFases([pr], false)}</section>
+    ${prods ? `<section class="sec"><h2>Productos</h2><div class="grid">${prods}</div></section>` : ""}
+    ${pr.tipo === "biblioteca" ? `<section class="sec"><h2>Componentes</h2><p class="lede">${CAT.componentes.length} componentes publicados. <a href="#componentes">Ver la biblioteca</a>.</p></section>` : ""}
+    <div class="two sec"><section><h2>Fases</h2><ul class="hist">${hist}</ul></section>
+      <section><h2>Órdenes de impresión</h2>${ords ? `<div class="scroll"><table class="stack"><thead><tr><th>Orden</th><th>Título</th><th>Estado</th></tr></thead><tbody>${ords}</tbody></table></div>` : `<p class="lede">Sin órdenes.</p>`}</section></div>
+    ${imps ? `<section class="sec"><h2>Componentes importados</h2><p class="lede">Copias propias del proyecto, con su origen. No dependen de lib/ en vivo.</p><div class="scroll"><table class="stack"><thead><tr><th>Copia</th><th>Origen</th><th>Versión</th><th>Importado</th></tr></thead><tbody>${imps}</tbody></table></div></section>` : ""}
+    ${cands ? `<section class="sec"><h2>Candidatos a lib/</h2><ul>${cands}</ul></section>` : ""}
+    <section class="sec"><h2>Requisitos, criterio de salida y decisiones</h2><div class="md" id="prMd"><p class="empty">Cargando…</p></div></section>`;
+  document.getElementById("prMd").innerHTML = (await readmeSinBloque(fichaProyecto(pr))).replace(/<h1[\s\S]*?<\/h1>/, "") || "";
+}
+
 function verCatalogo() {
   const ords = CAT.ordenes.map(estadoOrden);
   const pend = ords.filter((e) => e === "pendiente").length;
@@ -251,6 +319,7 @@ function rutaAHash(r) {
   r = r.replace(/(^|\/)\.\//g, "$1"); while (/[^/]+\/\.\.\//.test(r)) r = r.replace(/[^/]+\/\.\.\//, "");
   const doc = Object.entries(DOCS).find(([, f]) => f === r); if (doc) return "#" + doc[0];
   const p = CAT.productos.find((x) => ficha(x) === r); if (p) return "#p-" + p.id;
+  const pj = CAT.proyectos.find((x) => fichaProyecto(x) === r); if (pj) return "#pr-" + pj.id;
   const o = CAT.ordenes.find((x) => x.readme === r); if (o) return "#oi-" + o.id.slice(3);
   return null;
 }
@@ -261,7 +330,7 @@ async function verProducto(id) {
   const piezas = p.piezas.map((pz) => { const u = pz.versiones[pz.versiones.length - 1]; return `<tr><td>${esc(pz.nombre)}<br><code>${esc(pz.id)}</code></td><td class="ver">${esc(u.version)}</td><td>${st(u.estado)}</td><td><div class="acts">${btn3d(u.stl, pz.nombre + " " + u.version)}${btnStl(u.stl)}</div></td></tr>`; }).join("");
   const hist = [...p.versiones].reverse().map((x) => `<li style="--dot:var(--${{ ok: "ok", bad: "bad", info: "info", warn: "warn", cob: "cobalt" }[(EST[x.estado] || ["", "off"])[1]] || "off"})"><div class="h"><span class="ver">${esc(x.version)}</span>${st(x.estado)}<span style="color:var(--muted);font-size:13px">${fecha(x.fecha)}</span></div><p>${esc(x.motivo)}</p></li>`).join("");
   const ords = CAT.ordenes.filter((o) => contenidoOrden(o).some((it) => it.producto === id)).map((o) => `<tr><td class="n" style="text-align:left"><a href="#oi-${o.id.slice(3)}">${esc(o.id)}</a></td><td>${esc(o.titulo)}</td><td>${st(estadoOrden(o))}</td></tr>`).join("");
-  app.innerHTML = `<div class="crumb"><a href="#catalogo">Productos</a> / ${esc(p.id)}</div>
+  app.innerHTML = `<div class="crumb"><a href="#proyectos">Proyectos</a> / <a href="#pr-${esc(p.proyecto)}">${esc(p.proyecto)}</a> / ${esc(p.id)}</div>
     <div class="two"><div><h1>${esc(p.nombre)}</h1><p class="lede">${esc(p.descripcion)}</p>
       <dl class="kv"><dt>Versión vigente</dt><dd><span class="ver">${v ? esc(v.version) : "—"}</span> ${v ? st(v.estado) : ""}</dd><dt>Tipo</dt><dd>${esc(p.tipo)}</dd>
       <dt>Fuente</dt><dd><a href="${REPO_BLOB + esc(p.scad)}">${esc(p.scad)}</a></dd>${p.notas ? `<dt>Notas</dt><dd>${esc(p.notas)}</dd>` : ""}</dl></div>
@@ -298,7 +367,10 @@ async function verOrden(n) {
 
 function verComponentes() {
   const cats = [...new Set(CAT.componentes.map((c) => c.categoria))];
-  app.innerHTML = `<h1>Componentes de lib/</h1><p class="lede">Módulos reutilizables, versionados como las piezas. Un componente pasa a <code>lib/</code> cuando lo usan dos productos o más.</p>` +
+  const lib = CAT.proyectos.find((x) => x.tipo === "biblioteca");
+  const cands = CAT.proyectos.flatMap((pr) => (pr.candidatos || []).map((c) => `<li><code>${esc(c.ruta)}</code> (${esc(pr.id)}): ${esc(c.motivo)}</li>`)).join("");
+  app.innerHTML = `<h1>Biblioteca de componentes</h1><p class="lede">Plantillas versionadas que los proyectos <b>importan</b> (copian con su origen) y adaptan; ningún proyecto usa <code>lib/</code> en vivo.${lib ? ` Proyecto <a href="#pr-${esc(lib.id)}">${esc(lib.id)}</a> en fase <b>${esc(faseActual(lib).fase)}</b>.` : ""}</p>` +
+    (cands ? `<section class="sec"><h2>Candidatos propuestos por proyectos</h2><ul>${cands}</ul></section>` : "") +
     cats.map((k) => `<section class="sec"><h2>${esc(k)}</h2><div class="scroll"><table class="stack"><thead><tr><th>Componente</th><th>Versión</th><th>Estado</th><th>Fuente</th><th>Archivos</th></tr></thead><tbody>${CAT.componentes.filter((c) => c.categoria === k).map((c) => { const u = c.versiones[c.versiones.length - 1];
       return `<tr><td>${esc(c.nombre)}<br><code>${esc(c.id)}</code></td><td class="ver">${esc(u.version)}</td><td>${st(u.estado)}</td><td><a href="${REPO_BLOB + esc(c.scad)}">${esc(c.scad.split("/").pop())}</a></td><td><div class="acts">${btn3d(u.stl, c.id + " " + u.version)}${btnStl(u.stl)}</div></td></tr>`; }).join("")}</tbody></table></div></section>`).join("");
 }
@@ -310,13 +382,15 @@ async function verDoc(key) {
   catch (e) { app.innerHTML = `<p class="empty">No se pudo cargar ${esc(ruta)}.</p>`; }
 }
 
-function noHay() { app.innerHTML = `<p class="empty">No existe esa página. <a href="#catalogo">Volver al catálogo</a></p>`; }
+function noHay() { app.innerHTML = `<p class="empty">No existe esa página. <a href="#proyectos">Volver a proyectos</a></p>`; }
 
 function router() {
-  const h = decodeURIComponent(location.hash.slice(1)) || "catalogo";
-  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("on", h === a.dataset.r || (h.startsWith("p-") && a.dataset.r === "catalogo") || (h.startsWith("oi-") && a.dataset.r === "ordenes")));
+  const h = decodeURIComponent(location.hash.slice(1)) || "proyectos";
+  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("on", h === a.dataset.r || ((h.startsWith("p-") || h.startsWith("pr-") || h === "catalogo") && a.dataset.r === "proyectos") || (h.startsWith("oi-") && a.dataset.r === "ordenes")));
   window.scrollTo(0, 0);
-  if (h === "catalogo") verCatalogo();
+  if (h === "proyectos") verProyectos();
+  else if (h === "catalogo") verCatalogo();
+  else if (h.startsWith("pr-")) verProyecto(h.slice(3));
   else if (h === "ordenes") verOrdenes();
   else if (h === "componentes") verComponentes();
   else if (h.startsWith("p-")) verProducto(h.slice(2));

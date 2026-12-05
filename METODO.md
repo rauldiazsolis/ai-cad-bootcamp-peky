@@ -318,6 +318,7 @@ Cuando las validaciones cumplen el criterio de salida de la fase (§3.2), el pro
    - ✅ 6b. Vendorizado: `control-bici` importa a `comun/` carcasa inclinada (con keycap), montura, fijaciones y dummies; `control-bici` y `tapa-salero` congelan perfiles en `proceso/`; cero `include`/`use` fuera del proyecto (chequeo de autonomía en `validar`). Regresión pieza por pieza y de ensamble: idéntica. Entra en las versiones 1.3.1 / 1.0.1 aún no publicadas fuera de la rama.
    - ✅ 6c. Fichas técnicas como dato en `lib/electronica` 1.1.0 (MINOR) reimportadas a `comun/`; Customizer de los controles con desplegables de componentes y holguras del USB-C; keycap separado como primer candidato a `lib/`. Regresión idéntica.
    - ✅ 6d. `scripts/lib.py` completo (`importar`, `diff`, `publicar`, `deprecar`) y verificación de autonomía en `validar`. `publicar`/`deprecar` probados sobre una copia; el keycap sigue como candidato hasta generalizarlo y validarlo.
-   - 6e. Web: proyectos y fases como entrada principal. Ajuste fino de UX/UI y móvil, al final.
+   - ✅ 6e. Web: entrada por proyectos con tablero de fases (siglas y referencias al pie), vista de proyecto (fases, productos, órdenes, componentes importados, candidatos y `PROYECTO.md`), biblioteca con candidatos; producto con ruta proyecto → producto.
+   - ⏳ 6f. Ajuste fino de UX/UI y móvil.
 
 Al mergear la rama se crean los tags de versión y se elimina esta sección.
