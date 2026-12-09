@@ -24,6 +24,7 @@ Mensajes cortos que alcanzan para arrancar el flujo completo:
 | `diseñemos/cambiemos <algo>` | Fase 1 (abajo). |
 | `aprobado` | Fase 2: publicar lo diseñado en la Fase 1. |
 | `revisá el PR #N` | Revisarlo, resumir hallazgos y mergear solo con su OK. |
+| `tomá el set <nombre>` | Leer el set en `<pieza>.json` (junto al `.scad`), volcar sus valores como defaults del `.scad`, borrar el set y verificar las cotas. Sigue la Fase 1 hasta `aprobado`. |
 
 Si un mensaje es ambiguo, preguntar una sola cosa concreta en lugar de pedir contexto general.
 

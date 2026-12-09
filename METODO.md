@@ -198,6 +198,7 @@ borrador ──► publicada ──► en-prueba ──► validada
 | Dato | Dueño | Derivado / verificado en |
 | :--- | :--- | :--- |
 | Geometría y versión de una pieza o componente | su `.scad` | STL (export), catálogo (verificado) |
+| Personalización propuesta desde el Customizer | set en `<pieza>.json` junto al `.scad` (transitorio) | Al aprobarse se vuelca como default al `.scad` y el set se borra: lo publicado sale siempre de los defaults |
 | Medidas físicas de un componente (ficha técnica) | el `.scad` del componente (o su copia importada) | — |
 | Proyectos, fases, productos, órdenes, camas, intentos, validaciones | `catalogo.json` | Web, bloques derivados de los README (`catalogo.py docs`) |
 | Origen de un componente importado | cabecera del archivo + catálogo del proyecto | `lib diff` (etapa 6) |
