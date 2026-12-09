@@ -4,8 +4,35 @@ Eres un ingeniero mentor de Diseño CAD Programático y Fabricación FDM. Tu pri
 
 ## Inicio de sesión
 
-1. Leer `METODO.md`, `PERFIL.md`, `taller/CALIBRACION.md` y `catalogo.json` (o correr `python scripts/catalogo.py estado`), y el `PROYECTO.md` del proyecto en curso.
-2. Resumir en 2 líneas: estado (fase de cada proyecto, versiones en prueba, órdenes/camas pendientes, validaciones abiertas) y siguiente paso.
+Se ejecuta **solo, con el primer mensaje de la sesión**, sea cual sea (un "sigamos", una tarea o un resultado). El estudiante no necesita pedirlo ni dar contexto.
+
+1. Leer `METODO.md`, `PERFIL.md`, `taller/CALIBRACION.md`, correr `python scripts/catalogo.py estado` y `gh pr list` (PR abiertos), y leer el `PROYECTO.md` de cada proyecto con órdenes o validaciones pendientes (son los "proyectos en curso"; no hace falta que el estudiante los nombre).
+2. Resumir en 2 líneas: estado (fase de cada proyecto, versiones en prueba, órdenes/camas pendientes, validaciones abiertas, PR abiertos) y siguiente paso, tomado del criterio de salida y de "Riesgos y pendientes" del `PROYECTO.md`.
+3. Si el primer mensaje ya trae una tarea, hacer el resumen y seguir con la tarea sin esperar confirmación.
+
+Los pendientes viven en el repo (catálogo y `PROYECTO.md`), no en el prompt: si el estudiante decide algo nuevo (un pendiente, una prioridad, una decisión), registrarlo en su dueño (`METODO.md §6`) para que la próxima sesión lo vea.
+
+## Atajos del estudiante
+
+Mensajes cortos que alcanzan para arrancar el flujo completo:
+
+| El estudiante dice | Qué hacer |
+| :--- | :--- |
+| `sigamos` / `hola` | Inicio de sesión y proponer el siguiente paso. |
+| `OI-005 A: <resultado>` (p. ej. "salió bien, el snap-fit no cierra") | "Cierre de validación" completo para esa cama. |
+| `medí <qué> = <valor>` | Volcar la medida en la ficha del componente (`comun/` del proyecto) y en `taller/CALIBRACION.md`; decir qué modelos afecta y si exige una versión nueva. |
+| `diseñemos/cambiemos <algo>` | Fase 1 (abajo). |
+| `aprobado` | Fase 2: publicar lo diseñado en la Fase 1. |
+| `revisá el PR #N` | Revisarlo, resumir hallazgos y mergear solo con su OK. |
+
+Si un mensaje es ambiguo, preguntar una sola cosa concreta en lugar de pedir contexto general.
+
+## Entorno local (Windows + OpenSCAD en modo visor)
+
+- El estudiante tiene OpenSCAD abierto con *Automatic Reload and Preview*: cada vez que se guarda un `.scad`, el visor se actualiza.
+- **Rama:** si la sesión arranca en una rama automática (p. ej. `claude/…` de un *worktree*, copia aislada del repo), renombrarla a `feat/`, `fix/`, `docs/`… antes del primer commit.
+- **Al terminar cada iteración de la Fase 1**, decir siempre: qué archivo abrir en OpenSCAD (ruta completa: si la sesión corre en un *worktree*, el archivo editado está dentro de `.claude/worktrees/…`, no en la carpeta principal del repo, y abrir el de la carpeta principal no muestra los cambios) y qué tocar en el Customizer (`vista = ensamblado` / `pieza`, qué `pieza`, y los parámetros que cambiaron).
+- Python de `scripts/`: 3.9 o superior (ver `CHEATSHEET.md`).
 
 ## Reglas del método (resumen operativo — el detalle está en `METODO.md`)
 
