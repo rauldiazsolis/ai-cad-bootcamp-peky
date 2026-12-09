@@ -6,51 +6,62 @@
 
 Réplica paramétrica del tapón ("sombrerito") de un salero, medida con calibre a partir de la pieza original.
 
-## Medidas críticas (medidas en la pieza real)
+## Medidas críticas
 
-| Parámetro | Valor | Rol |
+| Medida | Valor | Rol |
 | :--- | :--- | :--- |
-| `d_cuello` | `30.79 mm` | Diámetro exterior liso del cuello del salero |
-| `alto_cuello` | `12.5 mm` | Altura útil de encastre |
-| `saliente_relieve` | `0.14 mm` | Saliente radial de los 5 relieves del cuello |
-| Holgura | `profile_holgura_deslizante(PLA_04)` = `0.25 mm` | Tomada de `lib/perfiles.scad` (calibrada en OI-001) |
+| Cuello del salero (medido) | `Ø 30.8–31.0 × 12.65 mm` | Hecho físico: `[Hidden]`, solo verifica el encastre |
+| `d_int_tubo` | `31.18 mm` (objetivo 31.15–31.20) | Diámetro interior del tubo; margen total de 0.18–0.38 mm sobre el cuello |
+| `alto_int_tubo` | `12.73 mm` (objetivo 12.70–12.76) | Altura interior del tubo desde la boca (z = 0) |
+| `altura_total` | `20.00 mm` | Base del ala → cima |
+| `vuelo_ala` | `5.30 mm` (objetivo 5.1–5.5) | Desde la unión visible cono/ala (cara superior del ala) hasta el borde del cordón |
+
+**Cómo medir en OpenSCAD:** el tubo arranca en z = 0.2 porque la boca tiene un abocinado de 0.2 mm contra la pata de elefante; la altura interior se toma desde z = 0. El vuelo del ala es horizontal (ΔX), no perpendicular al cono.
 
 ## Decisiones de diseño
 
-- **Funcional y estético separados:** tubo de encastre exacto + carcasa de doble pared (pared + aire + pared en la base) que se funde con el tubo en `z = alto_cuello`.
-- **Cúpula Bézier con continuidad G1** desde la pendiente del cono: se imprime boca abajo **sin soportes**.
-- **Chaflán exterior y abocinado en la boca** contra la pata de elefante y para facilitar la entrada.
+- **El tubo se define por su medida interior**, no como cuello + holgura de perfil: la 1.0.x (cuello + 0.28 de relieves + 0.25 de holgura) no entró en el salero.
+- **Perfil continuo de un solo polígono revolucionado:** tubo + cono (pared + aire + pared en la base) que se funden en una sola pared a `z = alto_int_tubo` → cúpula Bézier tangente al cono (G1) que llega horizontal al eje (`planitud_cima`). Malla estanca.
+- **Pared de la cúpula de espesor uniforme:** la cara interior es un offset normal de la exterior.
+- **Abocinado en la boca** contra la pata de elefante y para facilitar la entrada.
 - **Marca curva "pokitín" en relieve** (`0.6 mm`) que copia la curvatura de la cúpula.
-- **1.0.1:** tubo y carcasa se revolucionan como un solo perfil 2D para que la malla quede estanca (antes se tocaban en un anillo).
+- **Customizer mínimo:** solo 7 decisiones de diseño; hechos medidos y ajustes finos en `[Hidden]`. Una personalización se guarda como set del Customizer y se vuelca a los defaults al aprobarse.
+- **Versión grabada bajo el ala (1.1.1):** `v<version_tapa>` en arco, deboss de 0.8 mm en la cara de la cama, espejado para leerse dando vuelta la tapa. El texto sale del `version_tapa` del `.scad` (no se copia a mano).
+- **Impresión:** boca abajo con soporte en árbol solo bajo el techo interior de la cúpula (el techo plano hace hilos sin soporte); el tubo de encastre queda sin soporte.
 
 ## Validación pendiente
 
-Probar el encastre en el salero real: debe entrar y salir con la mano, sin juego lateral, y cubrir los 5 relieves. Si queda flojo o duro, ajustar `saliente_relieve` o la holgura y abrir una versión MINOR con el motivo.
+OI-007: probar el encastre de la 1.1.1 en el salero real. Debe entrar y salir con la mano, sin juego lateral, con el ala apoyada. Si queda duro o flojo, ajustar `d_int_tubo` y abrir una versión PATCH/MINOR con el motivo.
 
 ## Estado y trazabilidad
 
 <!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->
 
-**Versión vigente:** `1.0.1` (publicada)
+**Versión vigente:** `1.1.1` (publicada)
 
 ### Piezas
 
 | Pieza | Versión | Estado | STL |
 | :--- | :--- | :--- | :--- |
-| `tapa` | `1.0.1` | publicada | [tapa_v1.0.stl](stl/tapa_v1.0.stl) |
-| `tapa` | `1.0.0` | en-prueba | — |
+| `tapa` | `1.1.1` | publicada | [tapa_v1.1.stl](stl/tapa_v1.1.stl) |
+| `tapa` | `1.1.0` | descartada | — |
+| `tapa` | `1.0.1` | descartada | — |
+| `tapa` | `1.0.0` | descartada | — |
 
 ### Historial de versiones
 
 | Versión | Estado | Fecha | Motivo |
 | :--- | :--- | :--- | :--- |
-| `1.0.1` | publicada | 2026-12-05 | PATCH: fix de malla de la pieza tapa; perfiles congelados en proceso/ (sin dependencias de lib/). |
-| `1.0.0` | en-prueba | 2026-12-02 | Primera réplica. |
+| `1.1.1` | publicada | 2026-12-09 | PATCH: tapa 1.1.1 con la versión grabada bajo el ala. |
+| `1.1.0` | descartada | 2026-12-09 | MINOR: tapa 1.1.0 reconstruida desde las medidas del cuello del salero (la 1.0.x no entraba). |
+| `1.0.1` | descartada | 2026-12-05 | PATCH: fix de malla de la pieza tapa; perfiles congelados en proceso/ (sin dependencias de lib/). |
+| `1.0.0` | descartada | 2026-12-02 | Primera réplica. |
 
 ### Órdenes de impresión
 
 | Orden | Estado | Contenido de este producto |
 | :--- | :--- | :--- |
-| [OI-002](../../ordenes/OI-002-tapa-salero/README_IMPRESION.md) | 🟦 Impreso · validación pendiente | 1× tapa@1.0.0 |
+| [OI-002](../../ordenes/OI-002-tapa-salero/README_IMPRESION.md) | 🟧 Impreso · requiere ajuste | 1× tapa@1.0.0 |
+| [OI-007](../../ordenes/OI-007-tapa-salero-v1.1/README_IMPRESION.md) | ⏳ Pendiente de impresión | 1× tapa@1.1.1 |
 
 <!-- catalogo:fin -->

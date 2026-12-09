@@ -89,6 +89,14 @@ mitad_ancho = ancho / 2;
 - `/* [Nombre Grupo] */`: crea una pestaña/sección colapsable en el Customizer.
 - `// [min:paso:max]`: genera un slider numérico.
 - `/* [Hidden] */`: oculta constantes derivadas del panel visual.
+- **Qué va en el Customizer:** solo decisiones de diseño (las que vas a retocar). Hechos medidos, espesores de proceso y ajustes finos van en `[Hidden]`.
+
+### Guardar una personalización (sets del Customizer)
+1. Retocá los parámetros en el Customizer.
+2. Botón **`+`** → poné un nombre (p. ej. `ala-5.1`). OpenSCAD guarda el set en `<archivo>.json` al lado del `.scad`.
+3. Decile a Claude `tomá el set ala-5.1`: vuelca esos valores como defaults del `.scad`, borra el set y verifica cotas. Con `aprobado` se publica y se arma la orden.
+- El `.json` es un borrador: lo que se exporta sale siempre de los defaults del `.scad` (un solo dueño).
+- Exportar un set sin volcarlo (solo para probar): `openscad -p archivo.json -P <set> -o prueba.stl archivo.scad`.
 
 ---
 

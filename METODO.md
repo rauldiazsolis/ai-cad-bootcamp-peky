@@ -155,6 +155,7 @@ candidato ──► publicada ──► deprecada (motivo + reemplazo)
 
 - **Dueño:** el `.scad`, en `/* [Hidden] */` (`version_carcasa = "1.3.0";`).
 - **STL:** `MAJOR.MINOR` en el nombre (`carcasa_v1.3.stl`). Un PATCH sobrescribe el STL con el mismo nombre.
+- **Marca física (recomendada):** la pieza lleva grabada su versión (`v1.1.1`) en una cara poco visible, generada desde la versión del `.scad`. Identifica lo impreso sin depender del registro del operador.
 - **La cama guarda el STL exacto que se envió a imprimir.** Es el registro inmutable aunque un PATCH reemplace el STL de la pieza.
 - **Tags git al publicar:** `<id>/vX.Y.Z` para productos (`control-bici-slim/v1.0.1`) y `lib/<componente>/vX.Y.Z` para componentes.
 
@@ -198,6 +199,7 @@ borrador ──► publicada ──► en-prueba ──► validada
 | Dato | Dueño | Derivado / verificado en |
 | :--- | :--- | :--- |
 | Geometría y versión de una pieza o componente | su `.scad` | STL (export), catálogo (verificado) |
+| Personalización propuesta desde el Customizer | set en `<pieza>.json` junto al `.scad` (transitorio) | Al aprobarse se vuelca como default al `.scad` y el set se borra: lo publicado sale siempre de los defaults |
 | Medidas físicas de un componente (ficha técnica) | el `.scad` del componente (o su copia importada) | — |
 | Proyectos, fases, productos, órdenes, camas, intentos, validaciones | `catalogo.json` | Web, bloques derivados de los README (`catalogo.py docs`) |
 | Origen de un componente importado | cabecera del archivo + catálogo del proyecto | `lib diff` (etapa 6) |

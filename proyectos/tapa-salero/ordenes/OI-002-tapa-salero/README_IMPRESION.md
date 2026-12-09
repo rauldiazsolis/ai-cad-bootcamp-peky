@@ -6,13 +6,13 @@
 | :--- | :--- |
 | **Orden** | `OI-002` · Tapa de salero "pokitín" |
 | **Objetivo** | Primera réplica de la tapa: probar el encastre en el salero real. |
-| **Estado** | 🟦 Impreso · validación pendiente |
+| **Estado** | 🟧 Impreso · requiere ajuste |
 
 ### Cama A · `OI-002-A`
 
 | | |
 | :--- | :--- |
-| **Estado** | 🟦 Impreso · validación pendiente |
+| **Estado** | 🟧 Impreso · requiere ajuste |
 | **Impresora / perfil** | Creality SPARKX i7 · `PLA_04` |
 | **Estimado** | ≈ 5.5–6.5 g PLA (1.8–2.2 m) · ≈ 15–25 min |
 | **Descarga** | [OI-002-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/proyectos/tapa-salero/ordenes/OI-002-tapa-salero/OI-002-A.stl) |
@@ -25,7 +25,7 @@
 
 | # | Fecha | Resultado | Real | Validación | Notas |
 | ---: | :--- | :--- | :--- | :--- | :--- |
-| 1 | 2026-12-03 | ✅ impreso | — | ⏳ pendiente — Pieza aún no recibida: falta probar el encastre en el salero. | Impresión correcta según el operador. |
+| 1 | 2026-12-03 | ✅ impreso | — | 🟧 ajustar — No entran en el salero. Se mide el cuello real (Ø 30.8–31.0 × 12.65) y se reconstruye la tapa como 1.1.0 (OI-007). | Impresión correcta según el operador. Se recibieron 2 tapas de camas distintas (rojo y azul, Ø 48.40, alturas 21 y 22 mm): no coinciden con OI-002-A.stl (50.12 × 20.00), así que el operador imprimió otro STL y les agregó soporte porque el interior de la cúpula salió con hilos. |
 
 <!-- catalogo:fin -->
 
