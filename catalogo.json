@@ -309,7 +309,7 @@
       "proyecto": "tapa-salero",
       "nombre": "Tapa de salero \"pokitín\"",
       "tipo": "repuesto",
-      "descripcion": "Réplica paramétrica de doble pared (tubo funcional + cúpula Bézier G1 + marca curva en relieve), impresa boca abajo sin soportes.",
+      "descripcion": "Réplica paramétrica de doble pared (tubo de encastre medido + cono + cúpula Bézier G1 de cima plana + marca curva en relieve), impresa boca abajo.",
       "scad": "proyectos/tapa-salero/productos/tapa-salero/tapa_salero.scad",
       "preview": "proyectos/tapa-salero/productos/tapa-salero/preview.png",
       "piezas": [
@@ -319,18 +319,25 @@
           "versiones": [
             {
               "version": "1.0.0",
-              "estado": "en-prueba",
+              "estado": "descartada",
               "fecha": "2026-12-02",
               "motivo": "Primera réplica medida con calibre.",
-              "notas": "Malla no estanca (cúpula y tubo se tocaban en un anillo en z = 12.5); se imprimió bien igual. STL original conservado en la orden OI-002 (cama A) y en el tag tapa-salero/v1.0.0."
+              "notas": "Malla no estanca (cúpula y tubo se tocaban en un anillo en z = 12.5); se imprimió bien igual. STL original conservado en la orden OI-002 (cama A) y en el tag tapa-salero/v1.0.0. Descartada 2026-12-09: no entra en el salero (tubo definido como cuello + holgura, sin medir el cuello real; ver OI-002-A#1)."
             },
             {
               "version": "1.0.1",
-              "estado": "publicada",
+              "estado": "descartada",
               "fecha": "2026-12-05",
               "motivo": "Fix de malla: tubo y carcasa se revolucionan juntos (unión 2D) y la malla queda estanca. Sin cambio funcional.",
-              "stl": "proyectos/tapa-salero/productos/tapa-salero/stl/tapa_v1.0.stl",
-              "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 --tol-xy 0.06 OK. Volumen 4806.1 → 4806.0 mm³; diferencias ≤ 0.06 mm solo en el borde superior de las letras en relieve."
+              "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 --tol-xy 0.06 OK. Volumen 4806.1 → 4806.0 mm³; diferencias ≤ 0.06 mm solo en el borde superior de las letras en relieve. Descartada 2026-12-09: misma geometría que 1.0.0, que no entra en el salero. STL recuperable desde el tag tapa-salero/v1.0.1."
+            },
+            {
+              "version": "1.1.0",
+              "estado": "publicada",
+              "fecha": "2026-12-09",
+              "motivo": "Reconstrucción desde las medidas del cuello (Ø 30.8–31.0 × 12.65): tubo interior Ø 31.18 × 12.73, ala de 5.3 mm desde la unión visible cono/ala, cúpula G1 con cima plana y pared de espesor uniforme. Customizer reducido a 7 decisiones de diseño.",
+              "stl": "proyectos/tapa-salero/productos/tapa-salero/stl/tapa_v1.1.stl",
+              "notas": "Cotas verificadas sobre el STL: Ø int 31.18 de z = 0.2 a 12.73 (abocinado de 0.2 en la boca), altura 20.00, Ø total 47.25, malla estanca de 1 componente (4579.0 mm³)."
             }
           ]
         }
@@ -338,7 +345,7 @@
       "versiones": [
         {
           "version": "1.0.0",
-          "estado": "en-prueba",
+          "estado": "descartada",
           "fecha": "2026-12-02",
           "motivo": "Primera réplica.",
           "composicion": {
@@ -347,11 +354,20 @@
         },
         {
           "version": "1.0.1",
-          "estado": "publicada",
+          "estado": "descartada",
           "fecha": "2026-12-05",
           "motivo": "PATCH: fix de malla de la pieza tapa; perfiles congelados en proceso/ (sin dependencias de lib/).",
           "composicion": {
             "tapa": "1.0.1"
+          }
+        },
+        {
+          "version": "1.1.0",
+          "estado": "publicada",
+          "fecha": "2026-12-09",
+          "motivo": "MINOR: tapa 1.1.0 reconstruida desde las medidas del cuello del salero (la 1.0.x no entraba).",
+          "composicion": {
+            "tapa": "1.1.0"
           }
         }
       ]
@@ -768,10 +784,11 @@
               "n": 1,
               "fecha": "2026-12-03",
               "resultado": "impreso",
-              "notas": "Impresión correcta según el operador.",
+              "notas": "Impresión correcta según el operador. Se recibieron 2 tapas de camas distintas (rojo y azul, Ø 48.40, alturas 21 y 22 mm): no coinciden con OI-002-A.stl (50.12 × 20.00), así que el operador imprimió otro STL y les agregó soporte porque el interior de la cúpula salió con hilos.",
               "validacion": {
-                "estado": "pendiente",
-                "notas": "Pieza aún no recibida: falta probar el encastre en el salero."
+                "estado": "ajustar",
+                "fecha": "2026-12-09",
+                "notas": "No entran en el salero. Se mide el cuello real (Ø 30.8–31.0 × 12.65) y se reconstruye la tapa como 1.1.0 (OI-007)."
               }
             }
           ]
@@ -996,6 +1013,44 @@
         }
       ],
       "notas": "Los dummies de esta cama son los definidos dentro del .scad del producto (antes de 4b), no los componentes de lib/electronica: ESP32-C3 sin bloque de chip y switches con vástago de 1.2 mm. Cumplen la misma función de prueba de ensamble."
+    },
+    {
+      "id": "OI-007",
+      "titulo": "Tapa de salero \"pokitín\" v1.1",
+      "objetivo": "Probar el encastre de la tapa 1.1.0 (reconstruida desde las medidas del cuello) en el salero real.",
+      "readme": "proyectos/tapa-salero/ordenes/OI-007-tapa-salero-v1.1/README_IMPRESION.md",
+      "camas": [
+        {
+          "id": "A",
+          "impresora": "sparkx-i7",
+          "perfil": "PLA_04",
+          "stl": "proyectos/tapa-salero/ordenes/OI-007-tapa-salero-v1.1/OI-007-A.stl",
+          "preview": "proyectos/tapa-salero/ordenes/OI-007-tapa-salero-v1.1/OI-007-A.png",
+          "contenido": [
+            {
+              "producto": "tapa-salero",
+              "pieza": "tapa",
+              "version": "1.1.0",
+              "cantidad": 1
+            }
+          ],
+          "estimado": {
+            "gramos": [
+              5.5,
+              6.5
+            ],
+            "metros": [
+              1.8,
+              2.2
+            ],
+            "minutos": [
+              20,
+              30
+            ]
+          },
+          "intentos": []
+        }
+      ]
     }
   ]
 }

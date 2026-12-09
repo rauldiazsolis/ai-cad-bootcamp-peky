@@ -26,7 +26,9 @@
 - [x] Structs de BOSL2 como objeto de configuración inmutable (`carcasa_geom()` → `struct_val`). — **Aplicado en:** `lib/carcasas/carcasa_inclinada`
 - [x] Separar geometría de layout: el `.scad` define piezas y ensamble; la cama la arma la orden. — **Aplicado en:** `control-bici`, `control-bici-slim`
 - [x] Componentes vendorizados (modelo shadcn): importar con origen, adaptar, candidatear; sin dependencias vivas. — **Aplicado en:** `control-bici/comun`
-- [x] Fichas técnicas como dato (`*_specs()`) y Customizer solo con decisiones de diseño. — **Aplicado en:** `lib/electronica` 1.1.0, `control-bici`
+- [x] Fichas técnicas como dato (`*_specs()`) y Customizer solo con decisiones de diseño. — **Aplicado en:** `lib/electronica` 1.1.0, `control-bici`, `tapa-salero` 1.1.0
+- [x] Herramienta de medir de OpenSCAD (punto, Δ y perpendicular a línea) y sets del Customizer como borrador de una personalización. — **Aplicado en:** `tapa-salero` 1.1.0
+- [~] Perfil 2D revolucionado con offset normal (pared de espesor uniforme) y Bézier G1 con tangente horizontal en el eje. — **Aplicado en:** `tapa-salero` 1.1.0
 
 ## 3. Física FDM y calibración
 
@@ -40,6 +42,7 @@
 
 - [x] Foto ortogonal de referencia + medidas críticas con calibre. — **Aplicado en:** `tapa-salero`
 - [x] Réplica de repuesto con variantes de tolerancia. — **Aplicado en:** `tapa-salero`
+- [~] Diseñar el encastre desde la medida interior objetivo (no desde la pieza + holgura) y verificar cotas sobre el STL. — **Aplicado en:** `tapa-salero` 1.1.0
 - [~] Validación del encastre real y ajuste de variables. — **Aplicado en:** `tapa-salero` (impreso, falta prueba en el salero)
 
 ## 5. Carcasas electrónicas y ergonomía
