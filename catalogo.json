@@ -333,11 +333,18 @@
             },
             {
               "version": "1.1.0",
-              "estado": "publicada",
+              "estado": "descartada",
               "fecha": "2026-12-09",
               "motivo": "Reconstrucción desde las medidas del cuello (Ø 30.8–31.0 × 12.65): tubo interior Ø 31.18 × 12.73, ala de 5.3 mm desde la unión visible cono/ala, cúpula G1 con cima plana y pared de espesor uniforme. Customizer reducido a 7 decisiones de diseño.",
+              "notas": "Cotas verificadas sobre el STL: Ø int 31.18 de z = 0.2 a 12.73 (abocinado de 0.2 en la boca), altura 20.00, Ø total 47.25, malla estanca de 1 componente (4579.0 mm³). Reemplazada por 1.1.1 antes de imprimirse (marca de versión); STL recuperable desde el tag tapa-salero/v1.1.0."
+            },
+            {
+              "version": "1.1.1",
+              "estado": "publicada",
+              "fecha": "2026-12-09",
+              "motivo": "PATCH: versión grabada bajo el ala (\"v1.1.1\", deboss 0.8 mm en la cara de la cama) para identificar la pieza impresa. Sin cambio en cotas funcionales.",
               "stl": "proyectos/tapa-salero/productos/tapa-salero/stl/tapa_v1.1.stl",
-              "notas": "Cotas verificadas sobre el STL: Ø int 31.18 de z = 0.2 a 12.73 (abocinado de 0.2 en la boca), altura 20.00, Ø total 47.25, malla estanca de 1 componente (4579.0 mm³)."
+              "notas": "Regresión contra 1.1.0: secciones idénticas por encima de z = 0.8; solo cambia el grabado (volumen 4579.0 → 4558.5 mm³). Malla estanca de 1 componente."
             }
           ]
         }
@@ -363,11 +370,20 @@
         },
         {
           "version": "1.1.0",
-          "estado": "publicada",
+          "estado": "descartada",
           "fecha": "2026-12-09",
           "motivo": "MINOR: tapa 1.1.0 reconstruida desde las medidas del cuello del salero (la 1.0.x no entraba).",
           "composicion": {
             "tapa": "1.1.0"
+          }
+        },
+        {
+          "version": "1.1.1",
+          "estado": "publicada",
+          "fecha": "2026-12-09",
+          "motivo": "PATCH: tapa 1.1.1 con la versión grabada bajo el ala.",
+          "composicion": {
+            "tapa": "1.1.1"
           }
         }
       ]
@@ -1017,7 +1033,7 @@
     {
       "id": "OI-007",
       "titulo": "Tapa de salero \"pokitín\" v1.1",
-      "objetivo": "Probar el encastre de la tapa 1.1.0 (reconstruida desde las medidas del cuello) en el salero real.",
+      "objetivo": "Probar el encastre de la tapa 1.1.1 (reconstruida desde las medidas del cuello, con la versión grabada bajo el ala) en el salero real.",
       "readme": "proyectos/tapa-salero/ordenes/OI-007-tapa-salero-v1.1/README_IMPRESION.md",
       "camas": [
         {
@@ -1030,7 +1046,7 @@
             {
               "producto": "tapa-salero",
               "pieza": "tapa",
-              "version": "1.1.0",
+              "version": "1.1.1",
               "cantidad": 1
             }
           ],

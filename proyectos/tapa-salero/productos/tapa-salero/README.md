@@ -26,23 +26,25 @@ Réplica paramétrica del tapón ("sombrerito") de un salero, medida con calibre
 - **Abocinado en la boca** contra la pata de elefante y para facilitar la entrada.
 - **Marca curva "pokitín" en relieve** (`0.6 mm`) que copia la curvatura de la cúpula.
 - **Customizer mínimo:** solo 7 decisiones de diseño; hechos medidos y ajustes finos en `[Hidden]`. Una personalización se guarda como set del Customizer y se vuelca a los defaults al aprobarse.
+- **Versión grabada bajo el ala (1.1.1):** `v<version_tapa>` en arco, deboss de 0.8 mm en la cara de la cama, espejado para leerse dando vuelta la tapa. El texto sale del `version_tapa` del `.scad` (no se copia a mano).
 - **Impresión:** boca abajo con soporte en árbol solo bajo el techo interior de la cúpula (el techo plano hace hilos sin soporte); el tubo de encastre queda sin soporte.
 
 ## Validación pendiente
 
-OI-007: probar el encastre de la 1.1.0 en el salero real. Debe entrar y salir con la mano, sin juego lateral, con el ala apoyada. Si queda duro o flojo, ajustar `d_int_tubo` y abrir una versión PATCH/MINOR con el motivo.
+OI-007: probar el encastre de la 1.1.1 en el salero real. Debe entrar y salir con la mano, sin juego lateral, con el ala apoyada. Si queda duro o flojo, ajustar `d_int_tubo` y abrir una versión PATCH/MINOR con el motivo.
 
 ## Estado y trazabilidad
 
 <!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->
 
-**Versión vigente:** `1.1.0` (publicada)
+**Versión vigente:** `1.1.1` (publicada)
 
 ### Piezas
 
 | Pieza | Versión | Estado | STL |
 | :--- | :--- | :--- | :--- |
-| `tapa` | `1.1.0` | publicada | [tapa_v1.1.stl](stl/tapa_v1.1.stl) |
+| `tapa` | `1.1.1` | publicada | [tapa_v1.1.stl](stl/tapa_v1.1.stl) |
+| `tapa` | `1.1.0` | descartada | — |
 | `tapa` | `1.0.1` | descartada | — |
 | `tapa` | `1.0.0` | descartada | — |
 
@@ -50,7 +52,8 @@ OI-007: probar el encastre de la 1.1.0 en el salero real. Debe entrar y salir co
 
 | Versión | Estado | Fecha | Motivo |
 | :--- | :--- | :--- | :--- |
-| `1.1.0` | publicada | 2026-12-09 | MINOR: tapa 1.1.0 reconstruida desde las medidas del cuello del salero (la 1.0.x no entraba). |
+| `1.1.1` | publicada | 2026-12-09 | PATCH: tapa 1.1.1 con la versión grabada bajo el ala. |
+| `1.1.0` | descartada | 2026-12-09 | MINOR: tapa 1.1.0 reconstruida desde las medidas del cuello del salero (la 1.0.x no entraba). |
 | `1.0.1` | descartada | 2026-12-05 | PATCH: fix de malla de la pieza tapa; perfiles congelados en proceso/ (sin dependencias de lib/). |
 | `1.0.0` | descartada | 2026-12-02 | Primera réplica. |
 
@@ -59,6 +62,6 @@ OI-007: probar el encastre de la 1.1.0 en el salero real. Debe entrar y salir co
 | Orden | Estado | Contenido de este producto |
 | :--- | :--- | :--- |
 | [OI-002](../../ordenes/OI-002-tapa-salero/README_IMPRESION.md) | 🟧 Impreso · requiere ajuste | 1× tapa@1.0.0 |
-| [OI-007](../../ordenes/OI-007-tapa-salero-v1.1/README_IMPRESION.md) | ⏳ Pendiente de impresión | 1× tapa@1.1.0 |
+| [OI-007](../../ordenes/OI-007-tapa-salero-v1.1/README_IMPRESION.md) | ⏳ Pendiente de impresión | 1× tapa@1.1.1 |
 
 <!-- catalogo:fin -->

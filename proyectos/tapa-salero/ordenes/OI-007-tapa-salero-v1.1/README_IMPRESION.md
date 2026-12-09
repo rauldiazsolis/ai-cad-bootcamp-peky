@@ -5,7 +5,7 @@
 | | |
 | :--- | :--- |
 | **Orden** | `OI-007` · Tapa de salero "pokitín" v1.1 |
-| **Objetivo** | Probar el encastre de la tapa 1.1.0 (reconstruida desde las medidas del cuello) en el salero real. |
+| **Objetivo** | Probar el encastre de la tapa 1.1.1 (reconstruida desde las medidas del cuello, con la versión grabada bajo el ala) en el salero real. |
 | **Estado** | ⏳ Pendiente de impresión |
 
 ### Cama A · `OI-007-A`
@@ -19,7 +19,7 @@
 
 | Cant. | Elemento | Versión |
 | ---: | :--- | :--- |
-| 1 | [tapa-salero](../../productos/tapa-salero/README.md) / `tapa` | `1.1.0` |
+| 1 | [tapa-salero](../../productos/tapa-salero/README.md) / `tapa` | `1.1.1` |
 
 **Intentos**
 
@@ -30,6 +30,7 @@ _Sin intentos registrados._
 ![Vista previa de la cama A](./OI-007-A.png)
 
 > **Imprimir solo este STL** (`OI-007-A.stl` o `OI-007-A.3mf`), 1 tapa. No usar STL de órdenes anteriores.
+> La tapa lleva grabado **`v1.1.1`** bajo el ala (cara apoyada en la cama): no tapar esa cara con brim ni raft.
 
 ---
 
@@ -75,6 +76,7 @@ _Sin intentos registrados._
 
 | Prueba | Resultado |
 | :--- | :--- |
+| **Versión grabada bajo el ala** | `[ ] Se lee v1.1.1  [ ] Otra: ______  [ ] Ilegible` |
 | **Calce sobre el cuello** | `[ ] No entra  [ ] Muy duro  [ ] Firme ideal  [ ] Flojo` |
 | **Apoyo completo** (el ala toca el hombro del salero) | `[ ] Sí  [ ] Queda alta` |
 | **Retención al invertir / agitar** | `[ ] Se sostiene firme  [ ] Se sale` |

@@ -10,6 +10,9 @@
 //     que llega horizontal al eje (cima plana). La pared interior de la cúpula es
 //     un offset normal del exterior: espesor uniforme.
 //
+// v1.1.1 — versión grabada bajo el ala (cara de la cama), legible dando vuelta la
+//   tapa: identifica la pieza impresa sin depender del registro del operador.
+//
 // Sección (medio perfil, r = radio, z = altura), boca abajo sobre la cama:
 //
 //        z = altura_total ─  ____
@@ -50,6 +53,8 @@ planitud_cima = 0.70; // [0.30:0.05:0.95]
 mostrar_marca = true;
 // Texto en relieve
 texto_marca = "pokitín";
+// Grabar la versión de la pieza bajo el ala
+grabar_version = true;
 
 /* [Vista (no afecta el STL)] */
 // Cortar a la mitad para inspeccionar la sección
@@ -58,8 +63,8 @@ ver_corte_mitad = false;
 mostrar_cuello_ref = false;
 
 /* [Hidden] */
-version      = "1.1.0"; // Versión del producto tapa-salero (METODO.md §5)
-version_tapa = "1.1.0"; // Versión de la pieza tapa
+version      = "1.1.1"; // Versión del producto tapa-salero (METODO.md §5)
+version_tapa = "1.1.1"; // Versión de la pieza tapa
 perfil_material = "PLA_04"; // Perfil congelado en proceso/perfiles.scad
 $fn          = 96;      // Facetas de revolución
 pasos_cupula = 48;      // Muestras de la curva Bézier
@@ -84,6 +89,12 @@ radio_arco_marca     = 10.5; // Radio del arco de letras
 tamano_letra_marca   = 4.5;  // >= 4.0 mm (regla de texto FDM)
 paso_angular_marca   = 22.0; // Grados por carácter ancho
 
+// Versión grabada bajo el ala (deboss en la cara de la cama, METODO.md §5.2)
+tamano_letra_version = 4.0; // Mínimo de la regla de texto FDM
+refuerzo_trazo_version = 0.1; // Engrosa el trazo (Bold 4 mm ≈ 0.6 → 0.8) y compensa la pata de elefante
+alto_cifra_rel         = 0.72; // Alto de una cifra / tamaño (centra el renglón con línea base común)
+espaciado_version      = 0.80; // Avance por carácter / tamaño: letras separadas (sin tocarse)
+
 r_int        = d_int_tubo / 2;                          // Radio interior del tubo
 r_tubo_ext   = r_int + espesor_pared;                   // Cara exterior del tubo
 r_cono_cima  = r_tubo_ext;                              // El cono termina sobre el tubo: una sola pared
@@ -91,6 +102,9 @@ r_cono_base  = r_tubo_ext + camara_aire_base + espesor_pared;
 pendiente_cono = (r_cono_base - r_cono_cima) / alto_int_tubo; // dr/dz (> 0: se cierra al subir)
 r_union_ala  = r_cono_base - pendiente_cono * espesor_ala;   // Unión visible cono/ala (cara superior del ala)
 r_ala_ext    = r_union_ala + vuelo_ala;
+esp_h_cono   = espesor_pared * sqrt(1 + pendiente_cono * pendiente_cono); // Espesor horizontal del cono
+r_cono_int_base = r_cono_base - esp_h_cono;            // Cara interior del cono en la base
+r_cara_ala   = r_ala_ext - d_borde_ala / 2;             // Fin de la cara plana inferior (centro del cordón)
 abocinado    = profile_chaflan_elefante(perfil_material) - $profile_eps; // Ensanche radial de la boca
 
 assert(d_int_tubo > d_cuello_max, "El tubo no cubre el cuello: diámetro interior <= cuello");
@@ -140,8 +154,6 @@ function cupula_interior() =
 // PERFIL 2D COMPLETO (un solo polígono revolucionado → malla estanca)
 // -----------------------------------------------------------------------------
 module perfil_tapa_2d() {
-    esp_h_cono = espesor_pared * sqrt(1 + pendiente_cono * pendiente_cono); // espesor horizontal del cono
-    r_cono_int_base = r_cono_base - esp_h_cono;
     z_cierre_camara = (r_cono_int_base - r_tubo_ext) / pendiente_cono;     // donde cono y tubo se tocan
     r_borde = d_borde_ala / 2;
 
@@ -181,7 +193,8 @@ module perfil_tapa_2d() {
 function _ancho_rel_char(c) =
     (c == "i" || c == "í" || c == "l" || c == "I") ? 0.55 :
     (c == "t" || c == "f" || c == "r") ? 0.70 :
-    (c == "m" || c == "w" || c == "M" || c == "W") ? 1.35 : 1.05;
+    (c == "m" || c == "w" || c == "M" || c == "W") ? 1.35 :
+    (c == ".") ? 0.60 : 1.05;
 
 function _angulos_arco(txt, paso) =
     let(
@@ -221,10 +234,38 @@ module cuello_referencia() {
     %color("Ivory", 0.5) cyl(h = alto_cuello, d = d_cuello_max, anchor = BOTTOM);
 }
 
+// -----------------------------------------------------------------------------
+// VERSIÓN GRABADA: "v<version_tapa>" en arco sobre la cara inferior plana del ala
+// (cono + ala, entre la cámara de aire y el cordón). Espejada en X para leerse
+// mirando la base, con la tapa dada vuelta.
+// -----------------------------------------------------------------------------
+module grabado_version() {
+    txt      = str("v", version_tapa);
+    r_texto  = (r_cono_int_base + r_cara_ala) / 2;
+    alto_txt = tamano_letra_version + 2 * refuerzo_trazo_version; // Cota radial conservadora
+    paso     = espaciado_version * tamano_letra_version / r_texto * 180 / PI; // Grados por carácter ancho
+    angulos  = _angulos_arco(txt, paso);
+    assert(r_texto - alto_txt / 2 > r_cono_int_base && r_texto + alto_txt / 2 < r_cara_ala,
+           "La versión no entra en la cara inferior del ala");
+
+    translate([0, 0, -$profile_eps])
+        linear_extrude(height = $profile_prof_grabado + $profile_eps)
+            mirror([1, 0, 0])
+                for (i = [0 : len(txt) - 1])
+                    rotate([0, 0, angulos[i]])
+                        translate([0, -r_texto - alto_cifra_rel * tamano_letra_version / 2, 0])
+                            offset(delta = refuerzo_trazo_version)
+                                text(txt[i], size = tamano_letra_version,
+                                     halign = "center", valign = "baseline", font = fuente_marca);
+}
+
 module pieza_completa() {
-    union() {
-        color("Gold") rotate_extrude() perfil_tapa_2d();
-        if (mostrar_marca) marca_pokitin();
+    difference() {
+        union() {
+            color("Gold") rotate_extrude() perfil_tapa_2d();
+            if (mostrar_marca) marca_pokitin();
+        }
+        if (grabar_version) grabado_version();
     }
 }
 
