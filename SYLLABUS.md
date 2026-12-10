@@ -14,6 +14,7 @@
 - [x] Convención **Customizer** (`/* [Grupo] */`, sliders, desplegables) y separación de constantes vs. módulos puros. — **Aplicado en:** `test_entorno`, `tapa-salero`
 - [x] Export Binary STL por CLI con backend Manifold (`scripts/export.py`). — **Aplicado en:** todas las órdenes de impresión
 - [ ] Verificación automática de mallas (`check_stl`) e integración continua.
+- [~] Control de interferencias del ensamble (`scripts/interferencias.py`): intersección de cada par de cuerpos y penetración `2·V/A` para separar apoyos de choques. — **Aplicado en:** `control-bici` 1.3.1 y `control-bici-slim` 1.0.1 (detectó las fallas de OI-005/OI-006)
 
 ## 2. Fundamentos de modelado
 
@@ -49,7 +50,8 @@
 
 - [x] BOSL2 `cuboid` con chaflanes/redondeos, *snap-fits*, cola de milano. — **Aplicado en:** `control-bici`, `control-bici-slim`
 - [x] *Dummies* paramétricos de electrónica (ESP32-C3, LiPo 402030, *switches* `6×6 mm`) para validar interferencias. — **Aplicado en:** `control-bici`, `control-bici-slim`
-- [~] Ergonomía, cierre *snap-fit* y recorrido de botones validados en físico. — **Aplicado en:** `control-bici` (v1.3 pendiente de impresión)
+- [~] Ergonomía, cierre *snap-fit* y recorrido de botones validados en físico. — **Aplicado en:** `control-bici` 1.3 y Slim 1.0 (OI-005/006: snap-fit y keycaps OK; falta ergonomía en la bici)
+- [~] Encastres entre piezas en planos distintos (pieza inclinada sobre pilares verticales): definir pernos y agujeros en el mismo sistema de coordenadas. — **Aplicado en:** `control-bici` (falla de OI-005/006)
 - [ ] Insertos metálicos *heat-set* (M2/M2.5) y *standoffs* de PCB.
 - [ ] Alivio de tensión (*strain relief*) para cables USB.
 - [ ] Redondeos orgánicos (`prismoid`, `hull()`, `minkowski()`).

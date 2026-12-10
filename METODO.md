@@ -246,7 +246,7 @@ Dentro de cualquier fase, cada cambio recorre el mismo ciclo:
 
 | Paso | Entrada | Trabajo | Salida (Definition of Done) |
 | :--- | :--- | :--- | :--- |
-| **1. Diseño** | Necesidad o medida real | Iterar solo en `.scad` | El estudiante aprueba el modelo en OpenSCAD. Estado `borrador`. |
+| **1. Diseño** | Necesidad o medida real | Iterar solo en `.scad` | `interferencias.py` sin interferencias (si hay ensamble) y el estudiante aprueba el modelo en OpenSCAD. Estado `borrador`. |
 | **2. Publicación** | `.scad` aprobado | Subir versión, exportar STL, `check_stl`, actualizar el catálogo, tag | STL binario estanco, todas las componentes en `Zmin = 0`. Estado `publicada`. |
 | **3. Orden** | Piezas publicadas + objetivo | Repartir piezas en camas por material; `python scripts/orden.py generar OI-XXX`; `README_IMPRESION.md` | Orden con sus camas generadas y registradas. |
 | **4. Intento** | Cama enviada | El operador imprime y completa el registro | Intento registrado con resultado y motivo. |
@@ -263,6 +263,7 @@ Cuando las validaciones cumplen el criterio de salida de la fase (§3.2), el pro
 | `scripts/export.py` (atajo `export.ps1`) | Exporta Binary STL multiplataforma (Manifold si está disponible) y corre `check_stl`. `--solo-preview` genera la imagen del producto. |
 | `scripts/check_stl.py check` | STL binario, malla estanca (cada arista en exactamente 2 caras), toda componente conexa en `Zmin = 0.00 ± 0.01 mm`. Caras degeneradas: aviso. |
 | `scripts/check_stl.py compare` | Regresión: igual cantidad de componentes, bounding box `± 0.05 mm`, volumen total y por componente `± 0.5 %`, y secciones horizontales cada `0.5 mm` (área `± 0.5 %`, contorno XY `± 0.05 mm`, tolerancia vertical `± 0.01 mm`). `--tol-xy` acepta explícitamente una diferencia conocida, que se registra en las notas de la versión. |
+| `scripts/interferencias.py <producto.scad>` | Ningún par de cuerpos del ensamble (piezas y *dummies* en su posición) comparte volumen: exporta cada cuerpo, descarta pares sin solape de cajas e intersecta el resto con OpenSCAD. Mide la penetración equivalente `2·V/A` de cada trozo; un apoyo deja láminas de micras (`< 0.01 mm`, ruido), un choque décimas. Los toques intencionales (encastre a presión) se declaran en el `.scad` con motivo. Requiere OpenSCAD: se corre local, no en CI. |
 | `scripts/catalogo.py validar [--stl]` | IDs únicos, archivos existentes, SemVer y orden, composiciones y contenidos de cama válidos, numeración de intentos, versión del `.scad` = catálogo, estados coherentes con los intentos. Con `--stl`: `check_stl` sobre STL publicados y camas pendientes (error); cama con intentos = registro histórico (aviso). |
 | `scripts/catalogo.py docs` | Regenera los bloques derivados de cada README (entre `<!-- catalogo:inicio -->` y `<!-- catalogo:fin -->`). |
 | `scripts/orden.py plan / generar` | Acomoda cada cama en la cama útil de la impresora, centrada, con la separación de la cama; escribe `OI-XXX-A.stl` (registro), `.3mf` (objetos con nombre) y `.png`. No sobrescribe una cama con STL o intentos. |
@@ -284,6 +285,7 @@ Cuando las validaciones cumplen el criterio de salida de la fase (§3.2), el pro
   - [ ] `check_stl` OK en todo STL nuevo o modificado.
   - [ ] Versión del `.scad` = versión en el catálogo = nombre del STL.
   - [ ] Refactor sin cambio funcional → regresión geométrica igual a la versión anterior.
+  - [ ] Producto con ensamble → `interferencias.py` OK (salida pegada en el PR).
   - [ ] Ningún dato duplicado a mano dentro del proyecto (SPOT) y ningún `use` a `lib/` u otro proyecto (autonomía).
 
 ---
@@ -295,6 +297,7 @@ Cuando las validaciones cumplen el criterio de salida de la fase (§3.2), el pro
 3. **Preview individual:** cada componente tiene Customizer y una llamada de vista previa al final (ignorada al usarse con `use`). Cada categoría de `lib/` tiene `_catalogo.scad`.
 4. **Solo geometría:** el `.scad` de un producto define parámetros, piezas (`vista = pieza`) y ensamble (`vista = ensamblado`). La disposición en la cama la arma la orden de impresión.
 5. **Customizer = decisiones de diseño.** Hechos físicos de componentes (medidas de PCB, batería, switch) y constantes van en `/* [Hidden] */` o en la ficha técnica del componente (§4.2).
+6. **Ensamble verificable.** Un producto con ensamble expone sus cuerpos para `scripts/interferencias.py`: `function cuerpos()` (lista de nombres, una instancia por nombre: `switch1`, `switch2`…), `module cuerpo(nombre)` (el cuerpo en su posición de ensamble), `function interferencias_permitidas()` (`[[a, b, motivo], …]`) y `vista = "cuerpo"` con `echo(CUERPOS = cuerpos(), PERMITIDAS = interferencias_permitidas()); cuerpo(cuerpo);`. `ensamble()` se arma recorriendo `cuerpos()`: la posición de cada cuerpo tiene un solo dueño, y lo que se verifica es lo que se ve.
 
 ---
 
