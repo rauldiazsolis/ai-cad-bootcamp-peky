@@ -6,14 +6,14 @@
 | :--- | :--- |
 | **Orden** | `OI-005` · Control remoto BLE v1.3 (con dummies de ensamble) |
 | **Objetivo** | Prototipo 1.3: validar snap-fit, recorrido de botones con keycaps centrados, calce de dummies y ergonomía en la bici. |
-| **Estado** | ⏳ Pendiente de impresión |
+| **Estado** | 🟧 Impreso · requiere ajuste |
 | **Notas** | Los dummies de esta cama son los definidos dentro del .scad del producto (antes de 4b), no los componentes de lib/electronica: ESP32-C3 sin bloque de chip y switches con vástago de 1.2 mm. Cumplen la misma función de prueba de ensamble. |
 
 ### Cama A · `OI-005-A`
 
 | | |
 | :--- | :--- |
-| **Estado** | ⏳ Pendiente de impresión |
+| **Estado** | 🟧 Impreso · requiere ajuste |
 | **Impresora / perfil** | Creality SPARKX i7 · `PLA_04` |
 | **Estimado** | ≈ 24–30 g PLA (8–10 m) · ≈ 45–65 min |
 | **Descarga** | [OI-005-A.stl](https://raw.githubusercontent.com/rauldiazsolis/ai-cad-bootcamp-peky/main/proyectos/control-bici/ordenes/OI-005-control-bici-v1.3/OI-005-A.stl) |
@@ -31,7 +31,9 @@
 
 **Intentos**
 
-_Sin intentos registrados._
+| # | Fecha | Resultado | Real | Validación | Notas |
+| ---: | :--- | :--- | :--- | :--- | :--- |
+| 1 | 2026-12-09 | ✅ impreso | — | 🟧 ajustar — OK: snap-fit tapa–carcasa, keycaps en la tapa y bandeja con los botones contra la tapa. Falla: los agujeros de la bandeja no entran en los pernos (pilares verticales en coordenadas de mundo, agujeros en el plano inclinado: quedan corridos). Falla grave: la LiPo se superpone con los rieles del PCB (bajan hasta el piso y ocupan ≈ 2 mm por lado del ancho de la batería). Observación: el USB-C del dummy no queda centrado en el calado y queda hundido dentro de la caja. scripts/interferencias.py sobre la 1.3.1 confirma ambas fallas y suma: vástago de los switches 0.2 mm dentro del keycap (pulsador precargado) y bandeja apoyada 0.05 mm sobre el ESP32. La 1.3 se descarta; sigue una variante nueva verificada con interferencias.py. | Fecha de registro (el operador no informó la de impresión). Impresión correcta. |
 
 <!-- catalogo:fin -->
 

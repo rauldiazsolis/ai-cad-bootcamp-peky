@@ -7,7 +7,7 @@
 | **Orden** | `OI-004` · Control remoto BLE v1.2 (con dummies de ensamble) |
 | **Objetivo** | Prototipo del control con la malla corregida (1.2). |
 | **Estado** | ⏳ Pendiente de impresión |
-| **Notas** | STL restaurado desde git (commit 701f6ff). El operador puede imprimirlo aunque la 1.3 lo reemplaza; si lo hace, registrar el intento. |
+| **Notas** | STL restaurado desde git (commit 701f6ff). El operador puede imprimirlo aunque la 1.3 lo reemplaza; si lo hace, registrar el intento. No imprimir (2026-12-09): la 1.2 tiene la misma geometría de rieles y pernos que falló en OI-005. |
 
 ### Cama A · `OI-004-A`
 

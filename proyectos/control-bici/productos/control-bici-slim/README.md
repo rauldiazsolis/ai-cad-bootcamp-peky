@@ -28,17 +28,17 @@ Comparte el *core* v2 ([`v2/control_bici_core.scad`](../../v2/control_bici_core.
 
 <!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->
 
-**Versión vigente:** `1.0.1` (publicada)
+**Versión vigente:** —
 
 ### Piezas
 
 | Pieza | Versión | Estado | STL |
 | :--- | :--- | :--- | :--- |
-| `carcasa` | `1.0.1` | publicada | [carcasa_v1.0.stl](stl/carcasa_v1.0.stl) |
+| `carcasa` | `1.0.1` | descartada | — |
 | `carcasa` | `1.0.0` | obsoleta | — |
 | `tapa` | `1.0.1` | publicada | [tapa_v1.0.stl](stl/tapa_v1.0.stl) |
 | `tapa` | `1.0.0` | obsoleta | — |
-| `bandeja` | `1.0.1` | publicada | [bandeja_v1.0.stl](stl/bandeja_v1.0.stl) |
+| `bandeja` | `1.0.1` | descartada | — |
 | `bandeja` | `1.0.0` | obsoleta | — |
 | `keycap` | `1.0.1` | publicada | [keycap_v1.0.stl](stl/keycap_v1.0.stl) |
 | `keycap` | `1.0.0` | obsoleta | — |
@@ -50,13 +50,13 @@ Comparte el *core* v2 ([`v2/control_bici_core.scad`](../../v2/control_bici_core.
 | Versión | Estado | Fecha | Motivo |
 | :--- | :--- | :--- | :--- |
 | `2.0.0` | borrador | 2026-12-04 | Rediseño v2: core compartido con control-bici, strain relief USB. |
-| `1.0.1` | publicada | 2026-12-05 | PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. Customizer solo con decisiones de diseño: placa, batería y pulsador se eligen por desplegable y sus medidas salen de las fichas técnicas (lib@1.1.0 reimportada); calado USB-C expresado como holguras alrededor del conector; keycap separado en comun/keycap.scad. |
+| `1.0.1` | descartada | 2026-12-05 | PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. Customizer solo con decisiones de diseño: placa, batería y pulsador se eligen por desplegable y sus medidas salen de las fichas técnicas (lib@1.1.0 reimportada); calado USB-C expresado como holguras alrededor del conector; keycap separado en comun/keycap.scad. — Descartada 2026-12-09: la bandeja no calza en los pernos y choca con el ESP32 (OI-006, scripts/interferencias.py). |
 | `1.0.0` | obsoleta | 2026-12-04 | Lanzamiento inicial: sin LiPo, altura 10.5–15.0 mm. |
 
 ### Órdenes de impresión
 
 | Orden | Estado | Contenido de este producto |
 | :--- | :--- | :--- |
-| [OI-006](../../ordenes/OI-006-control-bici-slim-v1.0/README_IMPRESION.md) | ⏳ Pendiente de impresión | 1× carcasa@1.0.0, 1× tapa@1.0.0, 1× bandeja@1.0.0, 3× keycap@1.0.0, 1× montura@1.0.0 |
+| [OI-006](../../ordenes/OI-006-control-bici-slim-v1.0/README_IMPRESION.md) | 🟧 Impreso · requiere ajuste | 1× carcasa@1.0.0, 1× tapa@1.0.0, 1× bandeja@1.0.0, 3× keycap@1.0.0, 1× montura@1.0.0 |
 
 <!-- catalogo:fin -->
