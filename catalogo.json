@@ -410,11 +410,10 @@
             },
             {
               "version": "1.3.1",
-              "estado": "publicada",
+              "estado": "descartada",
               "fecha": "2026-12-05",
-              "motivo": "PATCH: refactor (componentes importados a comun/, perfiles congelados, Customizer con grupos); sin cambio geométrico.",
-              "stl": "proyectos/control-bici/productos/control-bici/stl/carcasa_v1.3.stl",
-              "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
+              "motivo": "PATCH: refactor (componentes importados a comun/, perfiles congelados, Customizer con grupos); sin cambio geométrico. — Descartada 2026-12-09: rieles del PCB sobre la LiPo y pernos que no calzan en la bandeja (OI-005).",
+              "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección). STL fuera del árbol (recuperable con el tag control-bici/v1.3.1; lo impreso está en la cama de la orden)."
             }
           ]
         },
@@ -450,11 +449,10 @@
             },
             {
               "version": "1.3.1",
-              "estado": "publicada",
+              "estado": "descartada",
               "fecha": "2026-12-05",
-              "motivo": "PATCH: refactor (componentes importados a comun/, perfiles congelados, Customizer con grupos); sin cambio geométrico.",
-              "stl": "proyectos/control-bici/productos/control-bici/stl/bandeja_v1.3.stl",
-              "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
+              "motivo": "PATCH: refactor (componentes importados a comun/, perfiles congelados, Customizer con grupos); sin cambio geométrico. — Descartada 2026-12-09: agujeros desalineados con los pernos de la carcasa (OI-005).",
+              "notas": "Regresión contra 1.3.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección). STL fuera del árbol (recuperable con el tag control-bici/v1.3.1; lo impreso está en la cama de la orden)."
             }
           ]
         },
@@ -539,9 +537,9 @@
         },
         {
           "version": "1.3.1",
-          "estado": "publicada",
+          "estado": "descartada",
           "fecha": "2026-12-05",
-          "motivo": "PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. Customizer solo con decisiones de diseño: placa, batería y pulsador se eligen por desplegable y sus medidas salen de las fichas técnicas (lib@1.1.0 reimportada); calado USB-C expresado como holguras alrededor del conector; keycap separado en comun/keycap.scad.",
+          "motivo": "PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. Customizer solo con decisiones de diseño: placa, batería y pulsador se eligen por desplegable y sus medidas salen de las fichas técnicas (lib@1.1.0 reimportada); calado USB-C expresado como holguras alrededor del conector; keycap separado en comun/keycap.scad. — Descartada 2026-12-09: la carcasa choca con la LiPo y la bandeja no calza en los pernos (OI-005, scripts/interferencias.py).",
           "composicion": {
             "carcasa": "1.3.1",
             "tapa": "1.3.1",
@@ -580,11 +578,10 @@
             },
             {
               "version": "1.0.1",
-              "estado": "publicada",
+              "estado": "descartada",
               "fecha": "2026-12-05",
-              "motivo": "PATCH: refactor (componentes importados a comun/, perfiles congelados, Customizer con grupos); sin cambio geométrico.",
-              "stl": "proyectos/control-bici/productos/control-bici-slim/stl/carcasa_v1.0.stl",
-              "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
+              "motivo": "PATCH: refactor (componentes importados a comun/, perfiles congelados, Customizer con grupos); sin cambio geométrico. — Descartada 2026-12-09: pernos que no calzan en la bandeja (OI-006).",
+              "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección). STL fuera del árbol (recuperable con el tag control-bici-slim/v1.0.1; lo impreso está en la cama de la orden)."
             }
           ]
         },
@@ -620,11 +617,10 @@
             },
             {
               "version": "1.0.1",
-              "estado": "publicada",
+              "estado": "descartada",
               "fecha": "2026-12-05",
-              "motivo": "PATCH: refactor (componentes importados a comun/, perfiles congelados, Customizer con grupos); sin cambio geométrico.",
-              "stl": "proyectos/control-bici/productos/control-bici-slim/stl/bandeja_v1.0.stl",
-              "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección)."
+              "motivo": "PATCH: refactor (componentes importados a comun/, perfiles congelados, Customizer con grupos); sin cambio geométrico. — Descartada 2026-12-09: agujeros desalineados con los pernos y bandeja dentro de los componentes del ESP32 (OI-006, scripts/interferencias.py).",
+              "notas": "Regresión contra 1.0.0: check_stl compare --paso 0.1 idéntica (volumen, bounding box y 0.000 % de diferencia por sección). STL fuera del árbol (recuperable con el tag control-bici-slim/v1.0.1; lo impreso está en la cama de la orden)."
             }
           ]
         },
@@ -685,9 +681,9 @@
         },
         {
           "version": "1.0.1",
-          "estado": "publicada",
+          "estado": "descartada",
           "fecha": "2026-12-05",
-          "motivo": "PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. Customizer solo con decisiones de diseño: placa, batería y pulsador se eligen por desplegable y sus medidas salen de las fichas técnicas (lib@1.1.0 reimportada); calado USB-C expresado como holguras alrededor del conector; keycap separado en comun/keycap.scad.",
+          "motivo": "PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. Customizer solo con decisiones de diseño: placa, batería y pulsador se eligen por desplegable y sus medidas salen de las fichas técnicas (lib@1.1.0 reimportada); calado USB-C expresado como holguras alrededor del conector; keycap separado en comun/keycap.scad. — Descartada 2026-12-09: la bandeja no calza en los pernos y choca con el ESP32 (OI-006, scripts/interferencias.py).",
           "composicion": {
             "carcasa": "1.0.1",
             "tapa": "1.0.1",
@@ -846,7 +842,7 @@
       "titulo": "Control remoto BLE v1.2 (con dummies de ensamble)",
       "objetivo": "Prototipo del control con la malla corregida (1.2).",
       "readme": "proyectos/control-bici/ordenes/OI-004-control-bici-v1.2/README_IMPRESION.md",
-      "notas": "STL restaurado desde git (commit 701f6ff). El operador puede imprimirlo aunque la 1.3 lo reemplaza; si lo hace, registrar el intento.",
+      "notas": "STL restaurado desde git (commit 701f6ff). El operador puede imprimirlo aunque la 1.3 lo reemplaza; si lo hace, registrar el intento. No imprimir (2026-12-09): la 1.2 tiene la misma geometría de rieles y pernos que falló en OI-005.",
       "camas": [
         {
           "id": "A",
@@ -952,7 +948,19 @@
               65
             ]
           },
-          "intentos": []
+          "intentos": [
+            {
+              "n": 1,
+              "fecha": "2026-12-09",
+              "resultado": "impreso",
+              "notas": "Fecha de registro (el operador no informó la de impresión). Impresión correcta.",
+              "validacion": {
+                "estado": "ajustar",
+                "fecha": "2026-12-09",
+                "notas": "OK: snap-fit tapa–carcasa, keycaps en la tapa y bandeja con los botones contra la tapa. Falla: los agujeros de la bandeja no entran en los pernos (pilares verticales en coordenadas de mundo, agujeros en el plano inclinado: quedan corridos). Falla grave: la LiPo se superpone con los rieles del PCB (bajan hasta el piso y ocupan ≈ 2 mm por lado del ancho de la batería). Observación: el USB-C del dummy no queda centrado en el calado y queda hundido dentro de la caja. scripts/interferencias.py sobre la 1.3.1 confirma ambas fallas y suma: vástago de los switches 0.2 mm dentro del keycap (pulsador precargado) y bandeja apoyada 0.05 mm sobre el ESP32. La 1.3 se descarta; sigue una variante nueva verificada con interferencias.py."
+              }
+            }
+          ]
         }
       ],
       "notas": "Los dummies de esta cama son los definidos dentro del .scad del producto (antes de 4b), no los componentes de lib/electronica: ESP32-C3 sin bloque de chip y switches con vástago de 1.2 mm. Cumplen la misma función de prueba de ensamble."
@@ -1025,7 +1033,19 @@
               50
             ]
           },
-          "intentos": []
+          "intentos": [
+            {
+              "n": 1,
+              "fecha": "2026-12-09",
+              "resultado": "impreso",
+              "notas": "Fecha de registro (el operador no informó la de impresión). Impresión correcta.",
+              "validacion": {
+                "estado": "ajustar",
+                "fecha": "2026-12-09",
+                "notas": "OK: snap-fit tapa–carcasa, keycaps en la tapa y bandeja con los botones contra la tapa. Falla: los agujeros de la bandeja no entran en los pernos (misma causa que OI-005). Observación: el USB-C del dummy no queda centrado en el calado y queda hundido dentro de la caja. scripts/interferencias.py sobre la 1.0.1 suma choques que el dummy impreso (sin bloque de componentes) no mostró: bandeja ≈ 1 mm dentro de los componentes del ESP32, switch 3 sobre el ESP32, PCB 0.13 mm más ancho que su alojamiento y vástago 0.2 mm dentro del keycap. La Slim 1.0 se descarta; sigue una variante nueva verificada con interferencias.py."
+              }
+            }
+          ]
         }
       ],
       "notas": "Los dummies de esta cama son los definidos dentro del .scad del producto (antes de 4b), no los componentes de lib/electronica: ESP32-C3 sin bloque de chip y switches con vástago de 1.2 mm. Cumplen la misma función de prueba de ensamble."

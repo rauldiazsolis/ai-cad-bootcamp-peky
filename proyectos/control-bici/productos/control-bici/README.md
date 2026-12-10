@@ -61,17 +61,17 @@ Fuente en desarrollo: [`v2/control_bici_core.scad`](../../v2/control_bici_core.s
 
 <!-- catalogo:inicio · bloque generado por `python scripts/catalogo.py docs` · no editar a mano -->
 
-**Versión vigente:** `1.3.1` (publicada)
+**Versión vigente:** —
 
 ### Piezas
 
 | Pieza | Versión | Estado | STL |
 | :--- | :--- | :--- | :--- |
-| `carcasa` | `1.3.1` | publicada | [carcasa_v1.3.stl](stl/carcasa_v1.3.stl) |
+| `carcasa` | `1.3.1` | descartada | — |
 | `carcasa` | `1.3.0` | obsoleta | — |
 | `tapa` | `1.3.1` | publicada | [tapa_v1.3.stl](stl/tapa_v1.3.stl) |
 | `tapa` | `1.3.0` | obsoleta | — |
-| `bandeja` | `1.3.1` | publicada | [bandeja_v1.3.stl](stl/bandeja_v1.3.stl) |
+| `bandeja` | `1.3.1` | descartada | — |
 | `bandeja` | `1.3.0` | obsoleta | — |
 | `keycap` | `1.3.1` | publicada | [keycap_v1.3.stl](stl/keycap_v1.3.stl) |
 | `keycap` | `1.3.0` | obsoleta | — |
@@ -83,7 +83,7 @@ Fuente en desarrollo: [`v2/control_bici_core.scad`](../../v2/control_bici_core.s
 | Versión | Estado | Fecha | Motivo |
 | :--- | :--- | :--- | :--- |
 | `2.0.0` | borrador | 2026-12-04 | Rediseño v2: core compartido con control-bici-slim, insertos M2, membrana TPU y lote piloto en ASA. |
-| `1.3.1` | publicada | 2026-12-05 | PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. Customizer solo con decisiones de diseño: placa, batería y pulsador se eligen por desplegable y sus medidas salen de las fichas técnicas (lib@1.1.0 reimportada); calado USB-C expresado como holguras alrededor del conector; keycap separado en comun/keycap.scad. |
+| `1.3.1` | descartada | 2026-12-05 | PATCH: .scad solo geometría (sin layout de cama), componentes importados a comun/ (carcasa inclinada, montura, dummies; origen lib@1.0.0) y perfiles congelados en proceso/, sin dependencias de lib/, Customizer con grupos y sin números mágicos; fix de la pestaña snap-fit. Customizer solo con decisiones de diseño: placa, batería y pulsador se eligen por desplegable y sus medidas salen de las fichas técnicas (lib@1.1.0 reimportada); calado USB-C expresado como holguras alrededor del conector; keycap separado en comun/keycap.scad. — Descartada 2026-12-09: la carcasa choca con la LiPo y la bandeja no calza en los pernos (OI-005, scripts/interferencias.py). |
 | `1.3.0` | obsoleta | 2026-12-04 | Keycaps con rebaje ciego para centrar el vástago del switch y desplegables en el Customizer. |
 | `1.2.0` | obsoleta | 2026-12-03 | Fix de malla: penetración $profile_eps en pilares y uniones internas. Primera versión numerada. Reemplazada por la 1.3, pero el operador puede imprimirla. |
 | `1.1.0` | descartada | 2026-12-02 | Etiqueta retroactiva. Holgura a presión 0.20 mm. El slicer la rechazó por shells sueltos (intento OI-003-A#1). |
@@ -96,6 +96,6 @@ Fuente en desarrollo: [`v2/control_bici_core.scad`](../../v2/control_bici_core.s
 | :--- | :--- | :--- |
 | [OI-003](../../ordenes/OI-003-control-bici-v1.1/README_IMPRESION.md) | ❌ Último intento fallido | 1× producto@1.1.0 |
 | [OI-004](../../ordenes/OI-004-control-bici-v1.2/README_IMPRESION.md) | ⏳ Pendiente de impresión | 1× producto@1.2.0 |
-| [OI-005](../../ordenes/OI-005-control-bici-v1.3/README_IMPRESION.md) | ⏳ Pendiente de impresión | 1× carcasa@1.3.0, 1× tapa@1.3.0, 1× bandeja@1.3.0, 3× keycap@1.3.0, 1× montura@1.3.0 |
+| [OI-005](../../ordenes/OI-005-control-bici-v1.3/README_IMPRESION.md) | 🟧 Impreso · requiere ajuste | 1× carcasa@1.3.0, 1× tapa@1.3.0, 1× bandeja@1.3.0, 3× keycap@1.3.0, 1× montura@1.3.0 |
 
 <!-- catalogo:fin -->
